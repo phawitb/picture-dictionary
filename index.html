@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="fi">
+<meta charset="utf-8">
+<link rel="icon" href="data:,">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Suomea · Finnish</title>
+<link rel="stylesheet" href="lib/fonts.css">
+<script>
+  // old links went straight to a chapter (…:8000/#urheilu): send them on to the book
+  if (location.hash.length > 1) location.replace("kuvasanakirja.html" + location.hash);
+</script>
+<style>
+/* Home: the same felt desk and paper as the picture book, one card per part of the course. */
+:root {
+  color-scheme: light;
+  --desk: #1f3b3a; --desk-2: #274846; --paper: #fffdf8; --paper-edge: #ece6d8;
+  --ink: #24303a; --muted: #6b7680; --berry: #c8362f; --spruce: #2f6b5a; --sun: #f2c14e;
+  --font-display: "Baloo 2", "Nunito", system-ui, sans-serif;
+  --font-body: "Nunito", system-ui, sans-serif;
+}
+* { box-sizing: border-box; }
+html, body { min-height: 100%; }
+body {
+  margin: 0; color: var(--ink); font-family: var(--font-body); font-size: 16px;
+  background: radial-gradient(ellipse at 50% 0%, var(--desk-2), var(--desk) 70%) fixed, var(--desk);
+  padding: max(16px, env(safe-area-inset-top, 0px)) max(16px, env(safe-area-inset-right, 0px)) 24px max(16px, env(safe-area-inset-left, 0px));
+}
+.paper {
+  width: min(980px, 100%); margin: 0 auto; background: var(--paper); border-radius: 18px;
+  box-shadow: 0 1px 0 var(--paper-edge), 0 18px 40px rgba(0, 0, 0, .35); padding: clamp(18px, 4vw, 40px);
+}
+header { display: flex; align-items: center; gap: 16px; margin-bottom: 22px; }
+header svg { width: 64px; height: 64px; flex: none; }
+h1 { margin: 0; font: 800 clamp(1.8em, 5vw, 2.6em)/1 var(--font-display); }
+.sub { margin: .25em 0 0; color: var(--muted); font-weight: 700; }
+.grid { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; grid-template-columns: repeat(auto-fill, minmax(min(280px, 100%), 1fr)); }
+.card {
+  display: flex; flex-direction: column; height: 100%; text-decoration: none; color: inherit;
+  background: #fffaf0; border: 2.5px solid var(--ink); border-radius: 14px; overflow: hidden;
+  box-shadow: 0 4px 0 rgba(36, 48, 58, .25); transition: transform .12s, box-shadow .12s;
+}
+a.card:hover { transform: translateY(-2px); box-shadow: 0 6px 0 rgba(36, 48, 58, .25), 0 0 0 4px rgba(242, 193, 78, .7); }
+a.card:focus-visible { outline: 4px solid var(--sun); outline-offset: 3px; }
+.card .pic { aspect-ratio: 16 / 9; border-bottom: 2.5px solid var(--ink); display: block; width: 100%; }
+.card .body { padding: 12px 16px 16px; display: flex; flex-direction: column; gap: 4px; flex: 1; }
+.card h2 { margin: 0; font: 800 1.5em/1.1 var(--font-display); }
+.card .tag { display: inline-block; white-space: nowrap; vertical-align: .15em; font: 800 .5em/1 var(--font-body); background: var(--sun); border: 2px solid var(--ink); border-radius: 999px; padding: .3em .7em; }
+.card .en { color: var(--muted); font-weight: 700; }
+.card .meta { margin-top: auto; padding-top: 8px; display: flex; justify-content: space-between; align-items: center; font-weight: 800; font-size: .9em; }
+.card .go { background: var(--spruce); color: #fff; border-radius: 999px; padding: .3em .9em; }
+.card.soon { opacity: .72; border-style: dashed; box-shadow: none; }
+.card.soon .go { background: #e4dccb; color: var(--muted); }
+footer { margin-top: 22px; color: var(--muted); font-size: .85em; text-align: center; }
+</style>
+<body>
+<main class="paper">
+  <header>
+    <svg viewBox="0 0 64 64" aria-hidden="true"><g stroke="#24303a" stroke-width="2.5" stroke-linejoin="round">
+      <rect x="4" y="12" width="56" height="40" rx="6" fill="#fff"/><path d="M4 26H60V38H4Z" fill="#2f5aa8"/><path d="M20 12V52H32V12Z" fill="#2f5aa8"/>
+    </g></svg>
+    <div><h1>Suomea</h1></div>
+  </header>
+  <ul class="grid" id="grid"></ul>
+</main>
+<script>
+// One entry per part of the course. A part without href shows as "coming soon"; add a new one here when it is built.
+const PARTS = [
+  { fi: "Kuvasanakirja", tag: "1000 sanaa", en: "Picture dictionary · 1000 words", meta: "46 lukua · 46 chapters", href: "kuvasanakirja.html",
+    pic: `<rect width="320" height="180" fill="#cfe6f5"/><path d="M0 120Q80 100 160 118T320 112V180H0Z" fill="#a9d38e" stroke="#24303a" stroke-width="2.5"/>
+      <circle cx="262" cy="44" r="18" fill="#f2c14e" stroke="#24303a" stroke-width="2.5"/>
+      <g stroke="#24303a" stroke-width="2.5" stroke-linejoin="round"><path d="M70 150L160 136L250 150V62L160 48L70 62Z" fill="#fffdf8"/><path d="M160 48V136" fill="none"/>
+      <rect x="88" y="70" width="56" height="40" rx="4" fill="#f2a541"/><circle cx="116" cy="90" r="11" fill="#c8362f"/>
+      <path d="M178 74h52M178 88h44M178 102h50M178 116h36" stroke="#b9c4cc" stroke-width="4" stroke-linecap="round"/></g>` },
+  { fi: "100 peruslausetta", en: "100 basic sentences · with audio", meta: "10 aihetta · 10 topics", href: "lauseet.html",
+    pic: `<rect width="320" height="180" fill="#f1e3c8"/>
+      <g stroke="#24303a" stroke-width="2.5" stroke-linejoin="round">
+      <path d="M40 40H180Q192 40 192 52V96Q192 108 180 108H92L68 128V108H40Q28 108 28 96V52Q28 40 40 40Z" fill="#fff"/>
+      <path d="M140 84H280Q292 84 292 96V136Q292 148 280 148H252V166L230 148H140Q128 148 128 136V96Q128 84 140 84Z" fill="#7fc0ea"/></g>
+      <text x="110" y="82" text-anchor="middle" font-family="Baloo 2, sans-serif" font-weight="800" font-size="26" fill="#24303a">Moi!</text>
+      <text x="210" y="124" text-anchor="middle" font-family="Baloo 2, sans-serif" font-weight="800" font-size="22" fill="#24303a">Mitä kuuluu?</text>` },
+];
+document.getElementById("grid").innerHTML = PARTS.map(p => {
+  const inner = `<svg class="pic" viewBox="0 0 320 180" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${p.pic}</svg>
+    <div class="body"><h2>${p.fi}${p.tag ? ` <span class="tag">${p.tag}</span>` : ""}</h2><span class="en">${p.en}</span>
+    <span class="meta"><span>${p.meta}</span><span class="go">${p.href ? "Avaa ›" : "Pian"}</span></span></div>`;
+  return `<li>${p.href ? `<a class="card" href="${p.href}">${inner}</a>` : `<div class="card soon" aria-disabled="true">${inner}</div>`}</li>`;
+}).join("");
+</script>
+</body>
+</html>

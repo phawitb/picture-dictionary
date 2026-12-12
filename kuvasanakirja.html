@@ -1,0 +1,1212 @@
+<!doctype html>
+<html lang="fi">
+<meta charset="utf-8">
+<link rel="icon" href="data:,">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Kuvasanakirja</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="lib/fonts.css">
+<style>
+/* Layout: an open picture-book page on a felt desk. Landscape: the whole 9 × 7 page (scene in the middle, words around it) scales to fit the screen.
+   Portrait: title and picture stay put, only the word list scrolls. Single deliberate look. */
+:root {
+  color-scheme: light;
+  --desk: #1f3b3a;
+  --desk-2: #274846;
+  --paper: #fffdf8;
+  --paper-edge: #ece6d8;
+  --ink: #24303a;
+  --muted: #6b7680;
+  --berry: #c8362f;
+  --spruce: #2f6b5a;
+  --sun: #f2c14e;
+  --ok: #2f8a4c;
+  --font-display: "Baloo 2", "Nunito", system-ui, sans-serif;
+  --font-body: "Nunito", system-ui, sans-serif;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html, body { height: 100%; }
+body {
+  background: radial-gradient(ellipse at 50% 0%, var(--desk-2), var(--desk) 70%), var(--desk);
+  color: var(--ink); font-family: var(--font-body); font-size: 15px;
+  overflow: hidden;
+  padding-block: 10px;
+  padding-left: max(10px, env(safe-area-inset-left, 0px));
+  padding-right: max(10px, env(safe-area-inset-right, 0px));
+}
+.app { height: 100%; min-height: 0; }
+
+/* shared pieces */
+.paper { background: var(--paper); border-radius: 8px; box-shadow: 0 2px 0 var(--paper-edge), 0 5px 0 #ddd5c3, 0 18px 40px rgba(0,0,0,.45); }
+.head { display: flex; flex-direction: column; justify-content: center; gap: .35em; min-width: 0; }
+.eyebrow { font: 800 .75em var(--font-body); letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+.titlerow { display: flex; align-items: baseline; column-gap: .6em; flex-wrap: wrap; }
+.title-en { font: 700 1.3em var(--font-body); color: var(--spruce); }
+.title-btn {
+  all: unset; cursor: pointer; font-family: var(--font-display); font-weight: 800; font-size: calc(2.6em * var(--k, 1));
+  line-height: .95; white-space: nowrap; color: var(--ink); display: inline-flex; align-items: center; gap: .2em;
+}
+.tbtn {
+  font: 700 .82em var(--font-body); color: var(--ink); background: #f3eee2;
+  border: 1px solid #ddd5c3; border-radius: 999px; padding: .35em .85em; cursor: pointer; white-space: nowrap;
+}
+.tbtn:hover { background: #ebe4d3; }
+.tbtn[aria-pressed="true"] { background: var(--sun); border-color: var(--sun); }
+.tbtn.quizgo { background: var(--berry); border-color: var(--berry); color: #fff; }
+.tbtn:focus-visible, .card:focus-visible, .hot:focus-visible, .title-btn:focus-visible { outline: 3px solid var(--sun); outline-offset: 2px; }
+
+.scene-wrap { position: relative; min-width: 0; min-height: 0; overflow: hidden; border-radius: 4px; }
+.scene { display: block; width: 100%; height: 100%; overflow: visible; }
+.hot { cursor: pointer; transition: filter .15s; outline: none; }
+.hot:hover, .hot.lit { filter: drop-shadow(0 0 4px rgba(242,193,78,.95)) drop-shadow(0 0 2px rgba(242,193,78,.95)); }
+.hot.good { filter: drop-shadow(0 0 5px rgba(47,138,76,1)) drop-shadow(0 0 2px rgba(47,138,76,1)); }
+.hot.bad { animation: shake .35s; filter: drop-shadow(0 0 2px #d9473b) drop-shadow(0 0 2px #d9473b) drop-shadow(0 0 6px #d9473b); }
+/* the chapter's picture in the top left corner: a card lifted off the page */
+.hot.tcard { filter: drop-shadow(0 4px 3px rgba(26,38,48,.32)); }
+.hot.tcard:hover, .hot.tcard.lit { filter: drop-shadow(0 4px 3px rgba(26,38,48,.32)) drop-shadow(0 0 4px rgba(242,193,78,.95)); }
+.card.bad { background: #fbe0dc; border-color: #d9473b; }
+@keyframes shake { 25% { transform: translateX(-4px) } 75% { transform: translateX(4px) } }
+/* first-time guide: dim everything except the thing to tap, dashed ring + bouncing arrow */
+.coach-dim { fill: rgba(36, 48, 58, .55); }
+.coach-ring { fill: none; stroke: #fff; stroke-width: 4; stroke-dasharray: 10 7; animation: march 1s linear infinite; }
+.coach-arrow { fill: none; stroke: #fff; stroke-width: 3.5; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1; stroke-dashoffset: 1; animation: draw 2.6s ease-in-out infinite; }
+.coach-arrow.head { animation-name: drawhead; }
+@keyframes march { to { stroke-dashoffset: -17; } }
+/* the curly line draws itself in, then the arrow head, hold, repeat */
+@keyframes draw { 0% { stroke-dashoffset: 1; } 45%, 90% { stroke-dashoffset: 0; opacity: 1; } 100% { stroke-dashoffset: 0; opacity: 0; } }
+@keyframes drawhead { 0%, 45% { stroke-dashoffset: 1; } 55%, 90% { stroke-dashoffset: 0; opacity: 1; } 100% { stroke-dashoffset: 0; opacity: 0; } }
+#coach { pointer-events: none; }
+#spot { pointer-events: none; opacity: 0; transition: opacity .3s; }
+.spot-dim { fill: rgba(253, 251, 245, .7); }
+.app.spotlit #spot { opacity: 1; transition-duration: .15s; }
+.app .hot.lit { filter: drop-shadow(0 0 2px #f2c14e) drop-shadow(0 0 2px #f2c14e) drop-shadow(0 0 6px #f2c14e); }
+.app.spotlit .card:not(.lit), .app.spotlit .scene:not(.nolabels) .lbl:not(.lit) { opacity: .35; }
+.card, .lbl { transition: background .15s, border-color .15s, transform .1s, opacity .3s; }
+.app.coach .head, .app.coach .card, .app.coach .quizbar { opacity: .3; transition: opacity .3s; }
+.lbl { pointer-events: none; transition: opacity .2s; }
+.lbl rect { fill: rgba(255,253,248,.92); stroke: var(--ink); stroke-width: 1; }
+.lbl text { font: 800 16px var(--font-body); fill: var(--ink); }
+.lbl.lit rect { fill: var(--sun); }
+.lbl text.en { font: 700 14px var(--font-body); fill: var(--spruce); stroke: var(--paper); stroke-width: 3.5; stroke-linejoin: round; paint-order: stroke; display: none; }
+.lbl.lit text.en { display: inline; }
+.lbl.lit rect, .lbl.lit text:not(.en) { transform: translateY(var(--dy, 0px)); }
+.nolabels .lbl:not(.lit) { opacity: 0; }
+.lbl text.eq { font: 800 15px var(--font-body); fill: var(--spruce); stroke: var(--paper); stroke-width: 4; stroke-linejoin: round; paint-order: stroke; display: none; }
+.scene.qen .lbl { opacity: 1; }
+.scene.qen .lbl > rect, .scene.qen .lbl > text:not(.eq) { display: none; }
+.scene.qen .lbl text.eq { display: inline; }
+.quiz .scene.qen .cap { opacity: 1; }
+
+/* small quiz pill in the top-right corner of the picture so it covers as little as possible */
+.quizbar {
+  position: absolute; top: 2%; right: 1.5%; z-index: 2;
+  display: flex; align-items: center; gap: .3em; background: var(--ink); color: #fff;
+  border-radius: 999px; padding: .3em; box-shadow: 0 4px 12px rgba(0,0,0,.25); transition: background .2s;
+}
+.quizbar .msg { font-weight: 800; padding: 0 .3em 0 .5em; white-space: nowrap; }
+.quizbar .msg:empty { display: none; }
+.quizbar .score { font-weight: 800; font-variant-numeric: tabular-nums; padding: 0 .5em; }
+.qbtn {
+  width: 2.2em; height: 2.2em; display: grid; place-items: center; border-radius: 50%; cursor: pointer;
+  color: #fff; background: rgba(255,255,255,.12); border: 0; font: 700 1em var(--font-body);
+}
+.qbtn:hover { background: rgba(255,255,255,.24); }
+.qbtn.play { background: var(--sun); color: var(--ink); }
+.qbtn svg { width: 1.1em; height: 1.1em; }
+.qbtn[aria-pressed="true"] { background: var(--sun); color: var(--ink); }
+.qbtn[aria-pressed="true"] .slash { display: none; }
+.quizbar.ok { background: var(--ok); }
+/* listen & find, play all and the label toggle sit in the header beside the chapter nav */
+.scene-tools { display: flex; align-items: center; gap: .35em; margin-left: .6em; font-size: 1.333em; letter-spacing: 0; text-transform: none; color: var(--ink); }
+.scene-tools .quizgo { font-size: .85em; padding: .4em .9em; border: 2px solid var(--ink); white-space: nowrap; }
+.scene-tools .eye { width: 2.2em; height: 2.2em; padding: .4em; box-shadow: none; }
+.eye {
+  width: 2.6em; height: 2.6em; padding: .5em;
+  display: grid; place-items: center; border-radius: 50%; cursor: pointer;
+  background: rgba(255,255,255,.88); color: var(--ink); border: 2px solid var(--ink); box-shadow: 0 2px 6px rgba(0,0,0,.15);
+}
+.eye svg { width: 100%; height: 100%; }
+.eye:hover { background: #fff; }
+.eye[aria-pressed="true"] { background: var(--sun); }
+.eye[aria-pressed="true"] .slash { display: none; }
+.playall .stop, .playall[aria-pressed="true"] .go { display: none; }
+.playall[aria-pressed="true"] .stop { display: inline; }
+.scene-eye { position: absolute; top: .6em; right: .6em; z-index: 5; width: 2.4em; height: 2.4em; padding: .45em; }
+.quiz .scene-eye { display: none; }
+.eye:focus-visible { outline: 3px solid var(--sun); outline-offset: 2px; }
+.quiz .scene-tools { display: none; }
+.quizbar.no { background: var(--berry); }
+
+.card {
+  all: unset; box-sizing: border-box; cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  text-align: center; gap: .1em; padding: .3em .1em; border-radius: 10px; min-width: 0; min-height: 0;
+  border: 1.5px solid transparent; transition: background .15s, border-color .15s, transform .1s;
+}
+.card:hover { background: #f6f1e4; }
+.card.lit { background: #fdf0c8; border-color: var(--sun); }
+.card:active { transform: scale(.97); }
+.icon { width: 100%; }
+.fi { font-weight: 800; color: var(--ink); line-height: 1.1; overflow-wrap: anywhere; }
+.th { color: var(--spruce); line-height: 1.15; }
+.quiz .card .th { filter: blur(6px); }
+.quiz .card .fi { display: none; }
+.quiz.qen .card .th { filter: none; }
+.quiz .scene .cap { opacity: 0; }
+
+/* the two-page copy that turns over the real page */
+.app { position: relative; }
+
+/* ---------- landscape: the whole page fits the screen ---------- */
+/* the four-page copy of the book that turns over the real one: each page cut down the middle */
+.app { position: relative; }
+.app > .book { position: absolute !important; z-index: 5; pointer-events: none; margin: 0; }
+.leafpg { overflow: hidden; background: var(--paper); }
+/* StPageFlip's own layout, restated so it holds whichever stylesheet comes last */
+.app > .book .stf__block { position: absolute; width: 100%; height: 100%; box-sizing: border-box; perspective: 2000px; }
+.app > .book .stf__item { display: none; position: absolute; transform-style: preserve-3d; }
+.app > .book .stf__outerShadow, .app > .book .stf__innerShadow, .app > .book .stf__hardShadow, .app > .book .stf__hardInnerShadow { position: absolute; left: 0; top: 0; }
+.app .leafpg > .page { display: flex !important; }
+@media (orientation: landscape) { .app .leafpg > .page { display: grid !important; } }
+.app .leafpg > .wl { display: flex !important; flex-direction: column; gap: 10px; }
+@media (orientation: landscape) {
+  .app { container-type: size; display: grid; place-items: center; }
+  .page {
+    /* the page fills the screen; the tile frame is the same thickness (--t) on all four sides
+       and the scene in the middle takes whatever shape is left */
+    --h: min(100cqh - 10px, 100cqw * 7.45 / 9);
+    --gc: 7; --gr: 5;
+    --t: calc(var(--h) * .75 / var(--gr));
+    height: var(--h); width: min(100cqw, var(--h) * 2.4);
+    padding: calc(var(--h) * .015);
+    display: grid; gap: calc(var(--h) * .005);
+    grid-template-columns: var(--t) repeat(var(--gc), minmax(0, 1fr)) var(--t);
+    grid-template-rows: var(--t) repeat(var(--gr), minmax(0, 1fr)) var(--t);
+  }
+  .page > *, .card { font-size: clamp(8px, calc(var(--h) * .021), 26px); }
+  .head { grid-column: 1 / 4; grid-row: 1; padding-left: .4em; gap: .25em; justify-content: flex-start; }
+  /* the word list sits in the same box as a chapter page so its buttons line up with theirs */
+  .app.listmode .wl.paper, .app .flip .front > .wl.paper, .app .leafpg > .wl.paper { --h: min(100cqh - 10px, 100cqw * 7.45 / 9); padding: calc((100cqh - var(--h)) / 2 + var(--h) * .015) calc((100cqw - min(100cqw, var(--h) * 2.4)) / 2 + var(--h) * .015) 0; }
+  .wl .head { font-size: clamp(8px, calc(var(--h) * .021), 26px); padding-left: .4em; }
+  .wl .nav { min-height: 2.93em; }
+  .title-btn { font-size: calc(3em * var(--k, 1)); }
+  .scene-wrap { grid-column: 2 / -2; grid-row: 2 / -2; }
+  .words { display: contents; }
+  .card { grid-column: var(--c); grid-row: var(--r); }
+  .icon { flex: 1 1 0; min-height: 0; height: auto; max-width: var(--t); }
+  .fi { font-size: 1.1em; }
+  .th { font-size: .85em; }
+  @container (max-height: 440px) {
+    .th, .eyebrow { display: none; }
+    .quiz.qen .card .th { display: block; }
+    .card { padding: .15em 0; }
+  }
+}
+
+/* ---------- portrait: picture stays, word list scrolls ---------- */
+@media (orientation: portrait) {
+  .quizbar { font-size: 11px; top: 3%; right: 2%; gap: 5px; }
+  .scene-tools { margin-left: auto; }
+  .page { height: 100%; display: flex; flex-direction: column; gap: 10px; padding: 12px; min-height: 0; }
+  .head { flex: none; flex-direction: row; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; font-size: 14px; }
+  .head .eyebrow { flex-basis: 100%; }
+  .app.listmode .wl.paper, .app .flip .front > .wl.paper, .app .leafpg > .wl.paper { padding: 16px 12px 0; }
+  .title-btn { font-size: calc(2.6em * var(--k, 1)); }
+  .scene-wrap { flex: none; width: 100%; max-width: calc(48dvh * 4 / 3); align-self: center; aspect-ratio: 4 / 3; }
+  .words {
+    flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain;
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); align-content: start; gap: 4px;
+    border-top: 2px dashed var(--paper-edge); padding-top: 8px;
+  }
+  .words { grid-auto-rows: max-content; }
+  /* explicit rows: Safari lets a flex-column SVG grow past its set height and the cards overlap */
+  .card { font-size: 14px; display: grid; grid-template-rows: 56px auto auto; justify-items: center; align-content: start; }
+  .icon { display: block; width: 100%; height: 56px; max-height: 56px; }
+  .th { font-size: 12.5px; }
+}
+@media (orientation: portrait) and (max-width: 420px) {
+  .words { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .card { grid-template-rows: 48px auto auto; }
+  .icon { height: 48px; max-height: 48px; }
+}
+/* ---------- word-list pages: no picture, just the cards in order ---------- */
+/* the label toggle keeps its place so the buttons sit in the same spot on every page */
+.listpage .scene { display: none; }
+.listpage #labels { visibility: hidden; }
+.pair { display: grid; grid-template-columns: 1fr 1fr; gap: .2em; border: 2px dashed #d6cab0; border-radius: 12px; padding: .15em; min-width: 0; min-height: 0; position: relative; }
+.pair::after { content: "↔"; position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); color: var(--spruce); font-weight: 800; opacity: .6; pointer-events: none; }
+@media (orientation: landscape) {
+  .listpage .scene-wrap { grid-column: 4 / -1; grid-row: 1; overflow: visible; }
+  .listpage .quizbar { top: 50%; transform: translateY(-50%); }
+  .listpage .words { display: grid; grid-column: 1 / -1; grid-row: 2 / -1; grid-template-columns: repeat(var(--cols), minmax(0, 1fr)); grid-auto-rows: minmax(0, 1fr); gap: calc(var(--h) * .012); min-height: 0; }
+  .listpage .card { grid-column: auto; grid-row: auto; border-color: var(--paper-edge); }
+  .listpage .pair .card { border-color: transparent; }
+}
+@media (orientation: portrait) {
+  .listpage .scene-wrap { aspect-ratio: auto; height: 0; overflow: visible; }
+  .listpage .quizbar { top: 0; }
+  .listpage .words.pairs { grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); }
+}
+@media (prefers-reduced-motion: reduce) { .hot.bad, .coach-ring, .coach-arrow { animation: none; stroke-dashoffset: 0; } .card, .hot { transition: none; } }
+</style><style>
+/* chapter navigation: ‹ Luku 2 / 32 › above the title, ☰ opens the contents */
+.nav { display: flex; align-items: center; gap: .3em; font: 800 .75em var(--font-body); letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+.nbtn {
+  all: unset; cursor: pointer; box-sizing: border-box; display: inline-grid; place-items: center;
+  min-width: 2em; height: 2em; padding: 0 .55em; border-radius: 999px; background: #f3eee2; border: 1px solid #ddd5c3; color: var(--ink);
+}
+.nbtn:hover { background: #ebe4d3; }
+.nbtn:focus-visible { outline: 3px solid var(--sun); outline-offset: 2px; }
+.nbtn svg { width: 1.1em; height: 1.1em; }
+.nav .where { padding: 0 .35em; white-space: nowrap; min-width: 8.6em; text-align: center; font-variant-numeric: tabular-nums; }
+.toc {
+  position: fixed; inset: 0; z-index: 10; display: grid; place-items: center; padding: 16px;
+  background: rgba(20, 34, 33, .7);
+}
+.toc-panel { width: min(1040px, 100%); max-height: 100%; overflow: auto; padding: 18px 18px 22px; }
+.toc-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+.toc-acts { display: flex; gap: 6px; }
+.nbtn.home { font: 800 .9em var(--font-body); text-decoration: none; display: inline-flex; align-items: center; }
+.toc-top h2 { margin: 0; font: 800 1.8em var(--font-display); }
+.toc-list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(210px, 100%), 1fr)); grid-auto-rows: 1fr; gap: 6px; }
+.toc-list button {
+  all: unset; box-sizing: border-box; cursor: pointer; width: 100%; height: 100%; display: grid; grid-template-columns: 2.2em 52px 1fr; column-gap: .55em; align-content: center; align-items: center;
+  padding: .55em .6em; border-radius: 10px; border: 1.5px solid #ece6d8;
+}
+.toc-list button:hover { background: #f6f1e4; }
+.toc-list button[aria-current="true"] { background: #fdf0c8; border-color: var(--sun); }
+.toc-list button:focus-visible { outline: 3px solid var(--sun); outline-offset: 2px; }
+.toc-list .n { grid-row: span 2; white-space: nowrap; font: 800 1.1em var(--font-display); color: var(--berry); }
+.toc-list .ic { grid-row: span 2; width: 52px; height: 46px; }
+.toc-list .f { grid-column: 3; align-self: end; font-weight: 800; line-height: 1.15; }
+.toc-list .e { grid-column: 3; align-self: start; font-size: .85em; color: var(--spruce); }
+@media (orientation: portrait) { .head .nav { flex-basis: 100%; } }
+/* long words shrink to fit their card instead of breaking mid-word */
+.card .fi { font-size: calc(1em * var(--k, 1)); overflow-wrap: normal; white-space: nowrap; }
+@media (orientation: landscape) { .card .fi { font-size: calc(1.1em * var(--k, 1)); } }
+/* Sanasto — the word list after the last chapter */
+.wl { display: none; }
+.app.listmode .page { display: none; }
+.app.listmode .wl { display: flex; flex-direction: column; height: 100%; width: 100%; min-height: 0; padding: 14px 16px 0; gap: 10px; }
+.app.listmode { display: block; }
+.wl, .wl * { box-sizing: border-box; }
+.wl-cols { min-width: 0; }
+.wl-row { min-width: 0; }
+.wl .titlerow { align-items: baseline; }
+.wl .wl-title { font: 800 2.2em var(--font-display); color: var(--ink); margin: 0; }
+.wl-search { font: 600 1em var(--font-body); padding: .45em .8em; border: 2px solid #d8cfb8; border-radius: 999px; background: #fffdf6; color: var(--ink); width: min(320px, 100%); }
+.wl-search:focus-visible { outline: 3px solid var(--sun); outline-offset: 1px; }
+.wl-count { color: var(--spruce); font-weight: 700; font-size: .9em; }
+.wl-body { flex: 1; min-height: 0; overflow: auto; padding-bottom: 24px; }
+.wl-cols { columns: 300px; column-gap: 28px; }
+.wl-letter { font: 800 1.6em var(--font-display); color: var(--berry); margin: .5em 0 .15em; break-after: avoid; }
+.wl-row { display: grid; grid-template-columns: 44px auto 1fr auto; align-items: center; gap: .5em; width: 100%; padding: .32em .4em; border: 0; border-bottom: 1px dotted #d8cfb8; background: none; text-align: left; font: inherit; color: var(--ink); cursor: pointer; break-inside: avoid; border-radius: 4px; }
+.wl-row:hover, .wl-row.on { background: #fdf0c8; }
+.wl-row:focus-visible { outline: 3px solid var(--sun); outline-offset: -2px; }
+.wl-row .fi { font-weight: 800; }
+.wl-ic { width: 44px; height: 44px; display: block; }
+.wl-row .en { color: var(--spruce); font-size: .92em; }
+.wl-row .ch { font-size: .78em; color: #8a7f6a; white-space: nowrap; }
+.wl-row .ch a { color: inherit; text-decoration: none; padding: 0 .15em; border-radius: 3px; }
+.wl-row .ch a:hover { color: var(--berry); text-decoration: underline; }
+.wl-empty { color: #8a7f6a; padding: 1em 0; }
+/* chapter strip: index tabs along the foot of the book, scroll sideways, the open chapter stands out */
+body { display: flex; flex-direction: column; gap: 8px; }
+.app { flex: 1 1 0; height: auto; }
+.strip { flex: none; position: relative; min-width: 0; order: 2; padding-bottom: env(safe-area-inset-bottom, 0px); }
+.strip ol { list-style: none; margin: 0; padding: 6px 26px 5px; display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; scroll-behavior: smooth;
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 28px, #000 calc(100% - 28px), transparent); mask-image: linear-gradient(to right, transparent, #000 28px, #000 calc(100% - 28px), transparent); }
+.strip ol::-webkit-scrollbar { display: none; }
+.strip li { flex: none; }
+.strip button {
+  all: unset; box-sizing: border-box; cursor: pointer; display: grid; justify-items: center; gap: 1px; min-width: 70px; padding: 4px 9px 3px;
+  border-radius: 10px; background: rgba(255, 253, 246, .9); border: 2px solid transparent; box-shadow: 0 2px 0 rgba(0, 0, 0, .25);
+  font: 800 12px var(--font-body); color: var(--ink); white-space: nowrap; transition: transform .15s, background .15s;
+}
+.strip button:hover { background: #fff; transform: translateY(-2px); }
+.strip button:focus-visible { outline: 3px solid var(--sun); outline-offset: 1px; }
+.strip button[aria-current="true"] { background: #fdf0c8; border-color: var(--sun); box-shadow: 0 0 0 3px rgba(242, 193, 78, .45), 0 3px 0 #b8892a; transform: translateY(-3px); }
+.strip svg { width: 60px; height: 30px; display: block; }
+.strip .n { color: var(--berry); margin-right: 3px; }
+@media (max-width: 560px) { .strip button { min-width: 60px; padding: 3px 7px 2px; font-size: 11px; } .strip svg { width: 48px; height: 24px; } }
+@media (max-height: 500px) { .strip svg { display: none; } .strip button { padding: 3px 9px; } }
+/* page turning: a copy of the old page lifts from its outer edge and swings over the hinge like a book leaf */
+.app { touch-action: pan-y pinch-zoom; }
+.flip { position: absolute; z-index: 5; perspective: 3200px; pointer-events: none; }
+.flip .cast { position: absolute; inset: 0; border-radius: 8px; opacity: 0; }
+.flip[data-dir="1"] .cast { background: linear-gradient(to left, rgba(40,30,10,.32), rgba(40,30,10,0) 65%); }
+.flip[data-dir="-1"] .cast { background: linear-gradient(to right, rgba(40,30,10,.32), rgba(40,30,10,0) 65%); }
+.flip .leaf { position: absolute; inset: 0; transform-style: preserve-3d; }
+.flip[data-dir="1"] .leaf { transform-origin: 0 50%; }
+.flip[data-dir="-1"] .leaf { transform-origin: 100% 50%; }
+.flip .front, .flip .back { position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden; border-radius: 8px; overflow: hidden; }
+.flip .front > * { box-shadow: none; }
+.app .flip .front > .page { display: flex; }
+@media (orientation: landscape) { .app .flip .front > .page { display: grid; } }
+.app .flip .front > .wl { display: flex; flex-direction: column; width: 100%; height: 100%; padding: 14px 16px 0; gap: 10px; }
+.flip .shade { position: absolute; inset: 0; opacity: 0; }
+.flip[data-dir="1"] .shade { background: linear-gradient(to right, rgba(255,255,255,0) 30%, rgba(60,45,20,.3)); }
+.flip[data-dir="-1"] .shade { background: linear-gradient(to left, rgba(255,255,255,0) 30%, rgba(60,45,20,.3)); }
+.flip .back { transform: rotateY(180deg); background: var(--paper); box-shadow: 0 18px 40px rgba(0,0,0,.35); }
+.flip[data-dir="1"] .back { background-image: linear-gradient(to left, rgba(60,45,20,.22), rgba(60,45,20,0) 35%, rgba(255,255,255,.5) 80%, rgba(60,45,20,.06)); }
+.flip[data-dir="-1"] .back { background-image: linear-gradient(to right, rgba(60,45,20,.22), rgba(60,45,20,0) 35%, rgba(255,255,255,.5) 80%, rgba(60,45,20,.06)); }
+</style>
+
+<nav class="strip" aria-label="Luvut — chapters"><ol id="strip"></ol></nav>
+<div class="app" id="app">
+  <div class="page paper">
+    <div class="head">
+      <div class="nav">
+        <a class="nbtn" href="index.html" aria-label="Etusivu — home" title="Etusivu — home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11l8-6 8 6M6 10v9h12v-9"/></svg></a>
+        <button class="nbtn" id="prev" type="button" aria-label="Previous chapter"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+        <span class="where">Luku <span id="chn">1</span> / <span id="chtot"></span></span>
+        <button class="nbtn" id="next" type="button" aria-label="Next chapter"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+        <button class="nbtn" id="tocbtn" type="button" aria-label="All chapters" title="Sisällys — contents"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" aria-hidden="true"><path d="M5 7h14M5 12h14M5 17h14"/></svg></button>
+        <div class="scene-tools">
+          <button class="tbtn quizgo" id="quizgo" type="button" title="Kuuntele ja etsi">▶ Game</button>
+          <button class="eye playall" id="playall" aria-pressed="false" type="button" aria-label="Play all words" title="Kuuntele kaikki — play all words">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <g class="go"><path d="M4 9h3l4-3.5v13L7 15H4z" fill="currentColor"/><path d="M15 9a4 4 0 0 1 0 6M17.5 6.5a7.5 7.5 0 0 1 0 11"/></g>
+              <rect class="stop" x="7" y="7" width="10" height="10" rx="1.5" fill="currentColor"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+      <div class="titlerow">
+        <button class="title-btn" id="title" type="button"></button>
+        <span class="title-en" id="titleen"></span>
+      </div>
+    </div>
+
+    <div class="scene-wrap">
+      <button class="eye scene-eye" id="labels" aria-pressed="false" type="button" aria-label="Show words in the picture" title="Näytä sanat — show words in the picture">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/>
+          <path class="slash" d="M4 4l16 16"/>
+        </svg>
+      </button>
+      <div class="quizbar" id="quizbar" hidden>
+        <span class="msg" id="qmsg" aria-live="polite"></span>
+        <button class="qbtn play" id="qagain" type="button" aria-label="Play again" title="Kuuntele uudelleen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg></button>
+        <button class="qbtn" id="qeye" aria-pressed="false" type="button" aria-label="Show the things in the picture in English" title="Englanniksi — show the picture in English"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/><path class="slash" d="M4 4l16 16"/></svg></button>
+        <span class="score" id="qscore">0/0</span>
+        <button class="qbtn" id="qskip" type="button" aria-label="Skip" title="Ohita"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 5l9 7-9 7z" fill="currentColor"/><path d="M19 5v14"/></svg></button>
+        <button class="qbtn" id="qstop" type="button" aria-label="End" title="Lopeta"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+      </div>
+      <svg class="scene nolabels" id="scene" viewBox="0 0 800 600" role="group">
+        <defs id="defs"></defs>
+        <g class="art" id="art"></g>
+        <g id="spot"></g>
+        <g id="lblayer"></g>
+        <g id="coach"></g>
+      </svg>
+    </div>
+
+    <div class="words" id="words"></div>
+  </div>
+
+  <div class="wl paper" id="wl">
+    <div class="head">
+      <div class="nav">
+        <a class="nbtn" href="index.html" aria-label="Etusivu — home" title="Etusivu — home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11l8-6 8 6M6 10v9h12v-9"/></svg></a>
+        <button class="nbtn" id="wlprev" type="button" aria-label="Previous chapter"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+        <span class="where">Sanasto</span>
+        <button class="nbtn" id="wlnext" type="button" aria-label="First chapter"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+        <button class="nbtn" id="wltoc" type="button" aria-label="All chapters" title="Sisällys — contents"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" aria-hidden="true"><path d="M5 7h14M5 12h14M5 17h14"/></svg></button>
+      </div>
+      <div class="titlerow">
+        <h1 class="wl-title">Sanasto</h1><span class="title-en">Word list</span>
+        <input class="wl-search" id="wlq" type="search" placeholder="Etsi — search" aria-label="Search words" autocomplete="off">
+        <span class="wl-count" id="wlcount"></span>
+      </div>
+    </div>
+    <div class="wl-body" id="wlbody"><div class="wl-cols" id="wlcols"></div></div>
+  </div>
+</div>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs id="wldefs"></defs></svg>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs id="tocdefs"></defs></svg>
+
+<div class="toc" id="toc" hidden>
+  <div class="toc-panel paper" role="dialog" aria-modal="true" aria-labelledby="toch">
+    <div class="toc-top"><h2 id="toch">Sisällys</h2><span class="toc-acts"><a class="nbtn home" href="index.html" title="Etusivu — home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11l8-6 8 6M6 10v9h12v-9"/></svg>&nbsp;Etusivu</a><button class="nbtn" id="tocclose" type="button" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></span></div>
+    <ul class="toc-list" id="toclist"></ul>
+  </div>
+</div>
+
+<script src="lib/page-flip.browser.js"></script>
+<script>
+// [id, Finnish title, English] — each chapter's pictures, words and sounds live in ch/<id>.js and load on demand
+const CHAPTERS = [["olohuone", "Olohuone", "Living room"], ["kodinhoito", "Makuuhuone", "Bedroom"], ["kylpyhuone", "Kylpyhuone ja siivous", "Bathroom and cleaning"], ["keittio", "Keittiö", "Kitchen"], ["puutarha", "Puutarha", "Garden"], ["tyopaja", "Työpaja", "Workshop"], ["mina", "Minä", "Body and face"], ["perhe", "Perhe", "Family"], ["vaatteet", "Vaatteet", "Clothes"], ["vaatteet2", "Asusteet", "Accessories"], ["ruoka", "Ruoka", "Food"], ["ruoka2", "Ateriat ja vihannekset", "Meals and vegetables"], ["kauppa", "Kauppa", "Shop"], ["juhlat", "Juhlat", "Party"], ["juhlapaivat", "Juhlapäivät", "Special days"], ["katu", "Katu", "Street"], ["kaupunki", "Kaupunki", "Town"], ["asema", "Asema ja lentokenttä", "Station and airport"], ["huoltoasema", "Huoltoasema", "Petrol station"], ["sairaala", "Sairaala", "Hospital"], ["koulu", "Koulu", "School"], ["lelukauppa", "Lelukauppa", "Toy shop"], ["tivoli", "Tivoli ja leikit", "Fair and play"], ["sirkus", "Sirkus", "Circus"], ["urheilu", "Urheilu", "Sports · 1"], ["urheilu2", "Urheilu", "Sports · 2"], ["lemmikit", "Lemmikit", "Pets"], ["elaintarha", "Eläintarha", "Zoo"], ["elaintarha2", "Villieläimet", "Wild animals"], ["maatila", "Maatila", "Farm · 1"], ["maatila2", "Maatila", "Farm · 2"], ["maaseutu", "Maaseutu", "Countryside"], ["puisto", "Puisto", "Park"], ["ranta", "Ranta", "Beach"], ["ranta2", "Meri", "Sea"], ["saa", "Sää ja vuodenajat", "Weather and seasons"], ["paiva", "Viikonpäivät", "Days of the week"], ["avaruus", "Avaruus", "Space"], ["varit", "Värit ja muodot", "Colours and shapes"], ["luvut", "Luvut", "Numbers"], ["ammatit", "Ammatit", "Jobs"], ["vastakohdat", "Vastakohdat", "Opposites · 1"], ["vastakohdat2", "Vastakohdat", "Opposites · 2"], ["toiminnat", "Toiminnat", "Actions · 1"], ["toiminnat2", "Toiminnat", "Actions · 2"], ["sanasto", "Sanasto", "Word list"]];
+const NS = "http://www.w3.org/2000/svg";
+const $ = s => document.querySelector(s);
+const scene = $("#scene"), defsEl = $("#defs"), artEl = $("#art"), grid = $("#words"), labelsG = $("#lblayer"), app = $("#app");
+const wrap = scene.parentElement, coachG = $("#coach"), titleBtn = $("#title");
+const sid = w => "i-" + w.replace(/\s+/g, "_");
+let cur = null, AUDIO = {}, WORDS = [];
+
+// audio
+const player = new Audio();
+function play(w) {
+  if (!AUDIO[w]) return;
+  try { player.pause(); player.src = AUDIO[w]; player.play().catch(() => {}); } catch (e) {}
+}
+// short rising chime for a right answer
+let actx;
+function ding() {
+  try {
+    actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+    const t = actx.currentTime;
+    [784, 1047, 1319].forEach((f, i) => {
+      const o = actx.createOscillator(), g = actx.createGain(), at = t + i * .09;
+      o.type = "triangle"; o.frequency.value = f;
+      g.gain.setValueAtTime(0, at); g.gain.linearRampToValueAtTime(.22, at + .015); g.gain.exponentialRampToValueAtTime(.001, at + .45);
+      o.connect(g).connect(actx.destination); o.start(at); o.stop(at + .5);
+    });
+  } catch (e) {}
+}
+// low double buzz for a wrong answer
+function buzz() {
+  try {
+    actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+    const t = actx.currentTime;
+    [0, .16].forEach(d => {
+      const o = actx.createOscillator(), g = actx.createGain(), at = t + d;
+      o.type = "square"; o.frequency.setValueAtTime(196, at); o.frequency.linearRampToValueAtTime(150, at + .14);
+      g.gain.setValueAtTime(0, at); g.gain.linearRampToValueAtTime(.08, at + .01); g.gain.exponentialRampToValueAtTime(.001, at + .15);
+      o.connect(g).connect(actx.destination); o.start(at); o.stop(at + .16);
+    });
+  } catch (e) {}
+}
+
+// ---------- chapters ----------
+const LOADED = {};
+let want = null;
+window.CH = d => { LOADED[d.id] = d; if (want === d.id && d.words) show(d); (WAITING[d.id] || []).forEach(f => f(d)); delete WAITING[d.id]; };
+const WAITING = {};
+function need(id, f) {
+  if (LOADED[id]) return f(LOADED[id]);
+  if (!WAITING[id]) { WAITING[id] = []; const s = document.createElement("script"); s.src = `ch/${id}.js`; document.head.append(s); }
+  WAITING[id].push(f);
+}
+function go(i) {
+  i = (i + CHAPTERS.length) % CHAPTERS.length;
+  const id = CHAPTERS[i][0];
+  want = id;
+  markStrip(i);
+  try { if (location.hash.slice(1) !== id) history.replaceState(null, "", "#" + id); } catch (e) {}
+  if (id === "sanasto") return showList();
+  app.classList.remove("listmode");
+  if (LOADED[id]) return show(LOADED[id]);
+  const s = document.createElement("script");
+  s.src = `ch/${id}.js`; document.head.append(s);
+}
+const chIndex = () => CHAPTERS.findIndex(c => c[0] === (want || (cur && cur.id)));
+$("#chtot").textContent = CHAPTERS.length - 1;
+$("#prev").addEventListener("click", () => turn(chIndex() - 1, -1));
+$("#next").addEventListener("click", () => turn(chIndex() + 1, 1));
+
+// contents
+const toc = $("#toc"), tocList = $("#toclist");
+tocList.innerHTML = CHAPTERS.map(([id, fi, en], i) =>
+  `<li><button type="button" data-i="${i}"><span class="n">${id === "sanasto" ? "A–Ö" : i + 1}</span><svg class="ic" aria-hidden="true"><use href="#t-${id}"/></svg><span class="f">${fi}</span><span class="e">${en}</span></button></li>`).join("");
+$("#tocbtn").addEventListener("click", () => {
+  need("toc", d => { if (!$("#tocdefs").childElementCount) $("#tocdefs").innerHTML = d.defs; });
+  toc.hidden = false;
+  tocList.querySelectorAll("button").forEach((b, i) => b.setAttribute("aria-current", i === chIndex()));
+  (tocList.querySelector('[aria-current="true"]') || tocList.querySelector("button")).focus();
+});
+const closeToc = () => { toc.hidden = true; $("#tocbtn").focus(); };
+$("#tocclose").addEventListener("click", closeToc);
+toc.addEventListener("click", e => {
+  const b = e.target.closest("button[data-i]");
+  if (b) { toc.hidden = true; turn(+b.dataset.i, +b.dataset.i < chIndex() ? -1 : 1); } else if (e.target === toc) closeToc();
+});
+document.addEventListener("keydown", e => { if (e.key === "Escape" && !toc.hidden) closeToc(); });
+
+// chapter strip: every chapter as a tab; the open one is marked and slides to the middle
+const strip = $("#strip");
+strip.innerHTML = CHAPTERS.map(([id, fi, en], i) =>
+  `<li><button type="button" data-i="${i}" title="${id === "sanasto" ? "" : "Luku " + (i + 1) + " · "}${fi} — ${en}"><svg aria-hidden="true"><use href="#t-${id}"/></svg><span>${id === "sanasto" ? "" : `<span class="n">${i + 1}</span>`}${fi}</span></button></li>`).join("");
+function markStrip(i) {
+  i = (i + CHAPTERS.length) % CHAPTERS.length;
+  strip.querySelectorAll("button").forEach((b, j) => b.setAttribute("aria-current", j === i));
+  const b = strip.children[i].firstChild;
+  strip.scrollTo({ left: b.offsetLeft - (strip.clientWidth - b.offsetWidth) / 2 });
+}
+strip.addEventListener("click", e => {
+  const b = e.target.closest("button"), i = b ? +b.dataset.i : -1;
+  if (b && i !== chIndex()) turn(i, i < chIndex() ? -1 : 1);
+});
+// an upright mouse wheel scrolls the tabs sideways
+strip.addEventListener("wheel", e => { if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) { e.preventDefault(); strip.scrollBy({ left: e.deltaY }); } }, { passive: false });
+need("toc", d => { if (!$("#tocdefs").childElementCount) $("#tocdefs").innerHTML = d.defs; });
+
+function show(d) {
+  stopQuiz();
+  cur = d; AUDIO = d.audio; WORDS = d.words;
+  app.classList.toggle("listpage", !!d.list);
+  $("#chn").textContent = chIndex() + 1;
+  document.title = `${d.fi} · Kuvasanakirja`;
+  titleBtn.textContent = d.fi; titleBtn.style.setProperty("--k", Math.max(.5, Math.min(1, 12 / d.fi.length))); $("#titleen").textContent = d.en; titleBtn.dataset.w = d.tw; titleBtn.setAttribute("aria-label", `${d.fi} — play sound`);
+  scene.setAttribute("aria-label", `${d.en} picture — tap a thing to hear its name`);
+  stopAll(); unlight(); defsEl.innerHTML = d.defs;
+  // words that carry a position get their picture placed in the scene; others are drawn in the chapter art
+  let hots = d.nb ? "" : d.mid || "", nh = 0, tcard = "";
+  // an 8th field of 1 mirrors the picture (things facing each other in the scene)
+  for (let [w, , x, y, ww, hh, sx, fl, solid] of WORDS) if (ww != null) {
+    // the chapter's own picture (the bedroom tile on Makuuhuone) sits in the top left corner and stays there on wide screens;
+    // a big thing that is part of the scene (the petrol station) or one already up there (the family) keeps its place
+    const corner = w === d.tw && ww <= 160 && !(x < 120 && y < 200);
+    if (corner) {
+      const k = 90 / Math.max(ww, hh);  // always 90 on the long side, so every corner card is filled
+      [x, y, ww, hh, sx] = [14, 14, +(ww * k).toFixed(1), +(hh * k).toFixed(1), -1];
+    }
+    // the chapter's picture in the top left corner is a raised card over everything else
+    if (corner || (sx === -1 && x < 120 && y < 200 && ww <= 160)) {  // its own corner, or hand-placed there
+      const fx = Math.max(4, x - 10), fy = Math.max(4, y - 10), fw = +(Math.max(x + ww + 10 - fx, corner ? 0 : 104)).toFixed(1), fh = +(Math.max(y + hh + 10 - fy, corner ? 0 : 104)).toFixed(1);
+      tcard = `<g class="hot tcard" data-w="${w}"${corner ? " data-corner" : ""}${sx != null ? ` data-sx="${sx}"` : ""}>`
+        + `<rect x="${fx}" y="${fy}" width="${fw}" height="${fh}" rx="10" fill="#fffaf0" stroke="#24303a" stroke-width="2.5"/>`
+        + `<rect x="${fx + 6}" y="${fy + 6}" width="${fw - 12}" height="${fh - 12}" rx="7" fill="none" stroke="#e0cfa8" stroke-width="1.2"/>`
+        + `<use href="#${sid(w)}" x="${x}" y="${y}" width="${ww}" height="${hh}"${fl ? ` transform="matrix(-1 0 0 1 ${2 * x + ww} 0)"` : ""}/></g>`;
+      if (++nh === d.nb) hots += d.mid || "";
+      continue;
+    }
+    hots += `<g class="hot" data-w="${w}"${corner ? " data-corner" : ""}${sx != null ? ` data-sx="${sx}"` : ""}><use href="#${sid(w)}" x="${x}" y="${y}" width="${ww}" height="${hh}"${fl ? ` transform="matrix(-1 0 0 1 ${2 * x + ww} 0)"` : ""}/>${solid ? `<rect x="${x}" y="${y}" width="${ww}" height="${hh}" fill="transparent"/>` : ""}</g>`;
+    if (++nh === d.nb) hots += d.mid || "";  // the room's own surfaces come first, then what hangs on them
+  }
+  artEl.innerHTML = (d.art || "") + hots + (d.fg || "") + tcard;
+  artEl.querySelectorAll(".hot").forEach(g => {
+    const w = g.dataset.w, entry = WORDS.find(x => x[0] === w);
+    g.setAttribute("tabindex", "0"); g.setAttribute("role", "button");
+    g.setAttribute("aria-label", entry ? `${w} — ${entry[1]}` : w);
+    // open scenes: things near the sides drift outwards on wide screens
+    if (d.spread && g.dataset.sx == null) {
+      const b = g.getBBox();
+      g.dataset.sx = ((b.x + b.width / 2 - 400) / 400 * d.spread).toFixed(2);
+    }
+  });
+  // picture panels (boards of separate pictures): each panel and what is in it slides with the panel's middle
+  for (const pn of artEl.querySelectorAll(".pnl")) {
+    const x0 = +pn.dataset.x0, x1 = +pn.dataset.x1, sx = ((x0 + x1) / 800 - 1).toFixed(3);
+    pn.querySelectorAll(".pin, .ptab").forEach(g => g.dataset.sx = sx);
+    artEl.querySelectorAll(".hot:not([data-corner])").forEach(g => { const b = g.getBBox(), c = b.x + b.width / 2; if (c > x0 && c < x1) g.dataset.sx = sx; });
+  }
+  buildLabels(d);
+  buildCards(d);
+  layoutScene();
+  // the chapters either side load now, so a page can be turned (and dragged) straight away
+  const i = chIndex(), N = CHAPTERS.length;
+  for (const j of [i - 1, i + 1]) need(CHAPTERS[(j + N) % N][0], () => {});
+}
+
+// ---------- labels in the scene ----------
+function buildLabels(d) {
+  labelsG.innerHTML = "";
+  // chapters with the English already drawn in their tiles don't need it again
+  const capped = !!artEl.querySelector(".cap");
+  for (const [w, en] of WORDS) {
+    const hot = artEl.querySelector(`.hot[data-w="${w}"]`);
+    if (!hot) continue;
+    const b = hot.getBBox(), cx = b.x + b.width / 2;
+    const g = document.createElementNS(NS, "g"); g.setAttribute("class", "lbl"); g.dataset.for = w;
+    // places to try, in order: given spot, above the thing, below it, on it
+    g._spots = d.labels && d.labels[w] ? [d.labels[w]]
+      : [[cx, b.y - 11], [cx, b.y + b.height + 11], [cx, b.y + b.height / 2]].filter(([, y]) => y > 12 && y < 588);
+    if (!g._spots.length) g._spots = [[cx, b.y + b.height / 2]];
+    if (hot.dataset.sx) g.dataset.sx = hot.dataset.sx;
+    if (hot.hasAttribute("data-corner")) g.setAttribute("data-corner", "");
+    const t = document.createElementNS(NS, "text");
+    t.setAttribute("text-anchor", "middle"); t.setAttribute("dominant-baseline", "central");
+    t.textContent = w;
+    // the English, smaller, shows just under the Finnish box while the word is lit
+    let e = null;
+    if (!capped) {
+      e = document.createElementNS(NS, "text");
+      e.setAttribute("class", "en"); e.setAttribute("text-anchor", "middle"); e.setAttribute("dominant-baseline", "central");
+      e.textContent = en; g._cy = b.y + b.height / 2;
+    }
+    g.append(document.createElementNS(NS, "rect"), t);
+    if (e) {
+      // in the game the eye swaps every Finnish label for its English, in the same place
+      const q = e.cloneNode(true); q.setAttribute("class", "eq");
+      g.append(e, q);
+    }
+    labelsG.append(g);
+  }
+  sizeLabels();
+}
+function sizeLabels() {
+  const boxes = [];
+  const hits = (a, s) => boxes.some(o => o.s === s && a.x < o.x + o.w && o.x < a.x + a.w && a.y < o.y + o.h && o.y < a.y + a.h);
+  for (const g of labelsG.children) {
+    const t = g.querySelector("text"), r = g.querySelector("rect"), en = g.querySelector(".en");
+    let box = null;
+    for (const [x, y] of g._spots) {
+      t.setAttribute("x", x); t.setAttribute("y", y);
+      let b; try { b = t.getBBox(); } catch (e) { break; }
+      if (!b.width) break;
+      box = { x: b.x - 7, y: b.y - 3, w: b.width + 14, h: b.height + 6, s: g.dataset.sx || "" };
+      if (!hits(box, box.s)) break;
+    }
+    if (!box) continue;
+    boxes.push(box);
+    r.setAttribute("x", box.x); r.setAttribute("y", box.y); r.setAttribute("width", box.w); r.setAttribute("height", box.h); r.setAttribute("rx", box.h / 2);
+    // the English goes under the box; when the label sits above the thing, the box lifts to make room
+    const eq = g.querySelector(".eq");
+    if (eq) { eq.setAttribute("x", box.x + box.w / 2); eq.setAttribute("y", box.y + box.h / 2); }
+    if (en) {
+      const up = box.y + box.h / 2 < g._cy && box.y > 20 ? -18 : 0;
+      en.setAttribute("x", box.x + box.w / 2); en.setAttribute("y", box.y + up + box.h + 10);
+      g.style.setProperty("--dy", up + "px");
+    }
+  }
+}
+document.fonts && document.fonts.ready.then(() => cur && sizeLabels());
+
+// ---------- word cards around the picture ----------
+// the frame of cards round the picture: 9 × 7 cells hold 25 cards (the title takes the top-left three);
+// a page with more words gets a wider, then taller frame so every card still sits next to the picture
+let PERIM, FILL, FC = 9, FR = 7;
+function frame(n) {
+  let C = 9, R = 7;
+  for (let k = 0; 2 * C + 2 * R - 7 < n; k++) k % 3 == 2 ? R++ : C++;
+  FC = C; FR = R;
+  const page = grid.closest(".page");
+  page.style.setProperty("--gc", C - 2); page.style.setProperty("--gr", R - 2);
+  // clockwise from the top for matching directions
+  PERIM = [];
+  for (let c = 4; c <= C; c++) PERIM.push([1, c]);
+  for (let r = 2; r <= R; r++) PERIM.push([r, C]);
+  for (let c = C - 1; c >= 1; c--) PERIM.push([R, c]);
+  for (let r = R - 1; r >= 2; r--) PERIM.push([r, 1]);
+  // cards fill the left side, the bottom and the right side first, then the top row from the right
+  FILL = [];
+  for (let r = 2; r <= R; r++) FILL.push([r, 1]);
+  for (let c = 2; c <= C; c++) FILL.push([R, c]);
+  for (let r = R - 1; r >= 1; r--) FILL.push([r, C]);
+  for (let c = C - 1; c >= 4; c--) FILL.push([1, c]);
+}
+frame(25);
+const ang = (x, y) => Math.atan2(y, x);
+const U = 19;
+// put each card in a frame cell close (by direction from the middle) to where its thing is in the picture, keeping the circular order
+function autoSlots() {
+  const ws = WORDS.slice(0, PERIM.length).map(([w]) => {
+    const h = artEl.querySelector(`.hot[data-w="${w}"]`), b = h ? h.getBBox() : { x: 400, y: 300, width: 0, height: 0 };
+    return { w, a: ang((b.x + b.width / 2 - 400) / 400, (b.y + b.height / 2 - 300) / 300) };
+  }).sort((p, q) => p.a - q.a);
+  const N = ws.length;
+  const cells = FILL.slice(0, N);
+  const sel = cells.map(([r, c]) => PERIM.findIndex(([pr, pc]) => pr === r && pc === c)).sort((p, q) => p - q);
+  const sa = sel.map(i => ang((PERIM[i][1] - (FC + 1) / 2) / ((FC - 1) / 2), (PERIM[i][0] - (FR + 1) / 2) / ((FR - 1) / 2)));
+  let best, bc = Infinity;
+  for (let j = 0; j < N; j++) {
+    let c = 0;
+    for (let i = 0; i < N; i++) { let dd = Math.abs(ws[(i + j) % N].a - sa[i]); dd = Math.min(dd, 2 * Math.PI - dd); c += dd * dd; }
+    if (c < bc) { bc = c; best = sel.map((s, i) => [ws[(i + j) % N].w, s]); }
+  }
+  // the cards go in anticlockwise, the way the frame fills
+  const fi = s => FILL.findIndex(([r, c]) => r === PERIM[s][0] && c === PERIM[s][1]);
+  return best.sort((p, q) => fi(p[1]) - fi(q[1])).map(([w, s]) => [w, ...PERIM[s]]);
+}
+function card(w, r, c) {
+  const [, en] = WORDS.find(x => x[0] === w);
+  const sym = defsEl.querySelector(`#${CSS.escape(sid(w))}`);
+  const b = document.createElement("button");
+  b.className = "card"; b.type = "button"; b.dataset.w = w;
+  if (r) { b.style.setProperty("--r", r); b.style.setProperty("--c", c); }
+  b.setAttribute("aria-label", `${w} — ${en}`);
+  const vb = sym ? sym.getAttribute("viewBox") : "0 0 10 10", [vx, vy, vw, vh] = vb.split(/[\s,]+/);
+  b.innerHTML = `<svg class="icon" viewBox="${vb}" aria-hidden="true"><use href="#${sid(w)}" x="${vx}" y="${vy}" width="${vw}" height="${vh}"/></svg><span class="fi"${w.length > 10 ? ` style="--k:${Math.max(.68, 10.5 / w.length).toFixed(2)}"` : ""}>${w}</span><span class="th">${en}</span>`;
+  return b;
+}
+function buildCards(d) {
+  grid.innerHTML = "";
+  grid.classList.toggle("pairs", !!d.pairs);
+  frame(d.list || d.slots ? 25 : WORDS.length);
+  if (d.list) {
+    // word-list pages: the cards in reading order; opposites side by side in one box
+    const n = d.pairs ? Math.ceil(WORDS.length / 2) : WORDS.length;
+    grid.style.setProperty("--cols", d.pairs ? (n <= 9 ? 3 : 4) : n <= 12 ? 4 : n <= 20 ? 5 : 6);
+    if (d.pairs) for (let i = 0; i < WORDS.length; i += 2) {
+      // an odd word out (the page's own topic word) gets a card of its own
+      if (!WORDS[i + 1]) { grid.append(card(WORDS[i][0])); break; }
+      const g = document.createElement("div"); g.className = "pair";
+      g.append(card(WORDS[i][0]), card(WORDS[i + 1][0])); grid.append(g);
+    }
+    else for (const [w] of WORDS) grid.append(card(w));
+    return;
+  }
+  for (const [w, r, c] of d.slots || autoSlots()) grid.append(card(w, r, c));
+}
+
+// ---------- wide picture cells: widen the viewBox and spread things out ----------
+function layoutScene() {
+  const w = wrap.clientWidth, h = wrap.clientHeight;
+  const wide = t => w && h && w / h > 800 / (600 + t) ? (w / h * (600 + t) - 800) / 2 : 0;
+  // the chapter's picture in the corner needs room of its own: a picture too narrow to have it at the side grows a band on top
+  let t = 0, e = wide(0);
+  if (artEl.querySelector("[data-corner]") && e < 110) e = wide(t = 110);
+  scene.setAttribute("viewBox", `${-e} ${-t} ${800 + 2 * e} ${600 + t}`);
+  for (const el of scene.querySelectorAll("[data-sx]")) el.setAttribute("transform", `translate(${el.dataset.sx * e} ${el.hasAttribute("data-corner") ? -t : 0})`);
+  // and the panels themselves stretch to fill the wider picture
+  const m = x => -e + x * (800 + 2 * e) / 800;
+  for (const pn of scene.querySelectorAll(".pnl"))
+    pn.querySelectorAll(".pclip, .pedge").forEach(r => { r.setAttribute("x", m(+pn.dataset.x0)); r.setAttribute("width", m(+pn.dataset.x1) - m(+pn.dataset.x0)); });
+  if (cur && cur.layout) cur.layout(e, $("#extra"));
+  drawCoach();
+}
+new ResizeObserver(() => cur && layoutScene()).observe(wrap);
+
+// highlight
+let litTimer;
+function unlight() {
+  document.querySelectorAll(".lit").forEach(e => e.classList.remove("lit"));
+  app.classList.remove("spotlit");
+}
+function light(w, hold) {
+  clearTimeout(litTimer);
+  unlight();
+  document.querySelectorAll(`[data-w="${w}"], .lbl[data-for="${w}"]`).forEach(e => e.classList.add("lit"));
+  // the thing glows yellow, everything else fades back
+  // a word can have more than one thing in the picture (both ears, both hands)
+  const els = artEl.querySelectorAll(`.hot[data-w="${w}"]`);
+  if (els.length) {
+    $("#spot").innerHTML = `<rect class="spot-dim" x="-4000" y="-4000" width="8800" height="8600"/>`;
+    els.forEach(el => $("#spot").append(el.cloneNode(true)));
+    app.classList.add("spotlit");
+  }
+  if (!hold) litTimer = setTimeout(unlight, 1800);
+}
+
+// taps
+scene.addEventListener("click", e => { const g = e.target.closest(".hot"); if (g) pick(g.dataset.w, g); });
+scene.addEventListener("keydown", e => {
+  const g = e.target.closest(".hot");
+  if (g && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); pick(g.dataset.w, g); }
+});
+grid.addEventListener("click", e => { const c = e.target.closest(".card"); if (c) pick(c.dataset.w, c); });
+titleBtn.addEventListener("click", () => play(titleBtn.dataset.w));
+function pick(w, el) {
+  stopAll();
+  if (quiz.on) return answer(w, el);
+  play(w); light(w);
+}
+
+// labels toggle
+const labelsBtn = $("#labels");
+labelsBtn.addEventListener("click", () => {
+  const on = labelsBtn.getAttribute("aria-pressed") !== "true";
+  labelsBtn.setAttribute("aria-pressed", on); labelsBtn.setAttribute("aria-label", on ? "Hide words in the picture" : "Show words in the picture"); scene.classList.toggle("nolabels", !on);
+});
+
+// ---------- quiz: hear a word, find it in the picture ----------
+const quiz = { on: false, target: null, right: 0, total: 0, order: [] };
+const qbar = $("#quizbar"), qmsg = $("#qmsg"), qscore = $("#qscore");
+function shuffle(a) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+// show the guide on the first game after the page loads
+let coaching = false, coachSeen = false;
+function drawCoach() {
+  coachG.innerHTML = "";
+  if (!coaching || !quiz.target) return;
+  const el = scene.querySelector(`.hot[data-w="${quiz.target}"]`), b = el.getBBox();
+  const m = el.transform.baseVal.consolidate(), dx = m ? m.matrix.e : 0, dy = m ? m.matrix.f : 0;
+  const p = 12, x = b.x + dx - p, y = b.y + dy - p, w = b.width + 2 * p, h = b.height + 2 * p;
+  // hand-drawn curl that ends at the top corner of the ring; mirrored when there's no room above or to the right
+  const up = y > 140, right = x + w + 140 < 800 + (parseFloat(scene.getAttribute("viewBox").split(" ")[2]) - 800) / 2;
+  const tx = right ? x + w * .8 : x + w * .2, ty = up ? y - 4 : y + h + 4;
+  coachG.innerHTML =
+    `<path class="coach-dim" fill-rule="evenodd" d="M-4000 -4000H4800V4600H-4000Z M${x} ${y}h${w}v${h}h${-w}Z"/>`
+    + `<rect class="coach-ring" x="${x}" y="${y}" width="${w}" height="${h}" rx="12"/>`
+    + `<g transform="translate(${tx} ${ty}) scale(${right ? 1 : -1} ${up ? 1 : -1})">`
+    + `<path class="coach-arrow" pathLength="1" d="M128 -132C86 -140 46 -116 62 -88C76 -64 108 -76 98 -98C88 -118 48 -108 30 -78C18 -58 10 -32 3 -6"/>`
+    + `<path class="coach-arrow head" pathLength="1" d="M-10 -20L3 -5L18 -16"/></g>`;
+}
+function endCoach() {
+  if (!coaching) return;
+  coaching = false; coachG.innerHTML = ""; app.classList.remove("coach");
+  coachSeen = true;
+}
+// start the guide on a big, easy thing: the chapter's pick, or the largest one in the picture
+function easiest() {
+  if (cur.first) return cur.first;
+  let best, area = 0;
+  for (const g of artEl.querySelectorAll(".hot")) { const b = g.getBBox(); if (b.width * b.height > area) { area = b.width * b.height; best = g.dataset.w; } }
+  return best;
+}
+function startQuiz() {
+  stopAll();
+  clearTimeout(litTimer); unlight();
+  Object.assign(quiz, { on: true, right: 0, total: 0, order: shuffle(WORDS.map(x => x[0])) });
+  tries = 0;
+  if (!coachSeen && !cur.list) {
+    coaching = true; app.classList.add("coach");
+    const f = easiest();
+    quiz.order = quiz.order.filter(w => w !== f); quiz.order.push(f);
+  }
+  app.classList.add("quiz"); scene.classList.add("nolabels"); qbar.hidden = false;
+  hug(true);
+  next();
+}
+function next() {
+  qbar.classList.remove("ok", "no");
+  if (!quiz.order.length) {
+    qmsg.textContent = "Hienoa! 🎉"; quiz.target = null; return;
+  }
+  quiz.target = quiz.order.pop();
+  hint();
+  qscore.textContent = `${quiz.right}/${WORDS.length}`;
+  drawCoach();
+  play(quiz.target);
+}
+let tries = 0, nextTimer;
+let badTimer, againTimer;
+function answer(w, el) {
+  if (!quiz.target) return;
+  if (coaching && w !== quiz.target) { play(quiz.target); return; }
+  endCoach();
+  if (w === quiz.target) {
+    if (tries === 0) quiz.right++;
+    quiz.total++; tries = 0;
+    player.pause(); ding();
+    qbar.classList.add("ok"); qbar.classList.remove("no");
+    qmsg.textContent = `✓ ${w}`;
+    qscore.textContent = `${quiz.right}/${WORDS.length}`;
+    document.querySelectorAll(`.hot[data-w="${w}"]`).forEach(g => g.classList.add("good"));
+    quiz.target = null;
+    nextTimer = setTimeout(() => { document.querySelectorAll(".good").forEach(g => g.classList.remove("good")); next(); }, 1300);
+  } else {
+    tries++;
+    qbar.classList.add("no");
+    hint();
+    player.pause(); buzz();
+    const wrong = document.querySelectorAll(`.hot[data-w="${w}"], .card[data-w="${w}"]`);
+    wrong.forEach(e => { e.classList.remove("bad"); void e.getBoundingClientRect(); e.classList.add("bad"); });
+    clearTimeout(badTimer); badTimer = setTimeout(() => wrong.forEach(e => e.classList.remove("bad")), 900);
+    clearTimeout(againTimer); againTimer = setTimeout(() => quiz.target && play(quiz.target), 450);
+  }
+}
+// in the game the Finnish is gone from the cards, so each picture sits down on its English
+function hug(on) {
+  grid.querySelectorAll(".icon").forEach(s => s.setAttribute("preserveAspectRatio", on ? "xMidYMax meet" : "xMidYMid meet"));
+}
+function stopQuiz() {
+  endCoach(); clearTimeout(nextTimer); scene.classList.remove("qen"); app.classList.remove("qen");
+  quiz.on = false; quiz.target = null; qbar.hidden = true; app.classList.remove("quiz");
+  hug(false);
+  scene.classList.toggle("nolabels", labelsBtn.getAttribute("aria-pressed") !== "true");
+}
+$("#quizgo").addEventListener("click", startQuiz);
+
+// play all: read every word of the page in turn, each one lit while it sounds
+const allBtn = $("#playall");
+let allRun = 0, allTimer;
+function stopAll() {
+  if (!allRun) return;
+  allRun = 0; clearTimeout(allTimer); player.onended = player.onerror = null;
+  player.pause(); unlight(); allBtn.setAttribute("aria-pressed", "false");
+}
+function playAll() {
+  // go clockwise round the frame: top row, right side, bottom row, left side
+  let cards = [...grid.querySelectorAll(".card")].map(c => ({ w: c.dataset.w, el: c, r: c.getBoundingClientRect() }));
+  const sr = scene.getBoundingClientRect(), mid = r => (r.top + r.bottom) / 2;
+  if (cur.list) {
+    // word-list pages read in order
+  } else if (matchMedia("(orientation: portrait)").matches) {
+    // portrait: the words are a list under the picture, so read it in order
+    cards.sort((a, b) => Math.abs(a.r.top - b.r.top) < a.r.height / 2 ? a.r.left - b.r.left : a.r.top - b.r.top);
+  } else {
+    const side = c => mid(c.r) < sr.top ? 0 : mid(c.r) > sr.bottom ? 2 : c.r.left > sr.left ? 1 : 3;
+    const key = [c => c.r.left, c => c.r.top, c => -c.r.left, c => -c.r.top];
+    cards = [0, 1, 2, 3].flatMap(k => cards.filter(c => side(c) === k).sort((a, b) => key[k](a) - key[k](b)));
+  }
+  const run = ++allRun, list = cards.map(c => c.w);
+  allBtn.setAttribute("aria-pressed", "true");
+  let i = 0;
+  const step = () => {
+    if (run !== allRun) return;
+    if (i >= list.length) { stopAll(); return; }
+    const w = list[i++];
+    light(w, true); play(w);
+    cards[i - 1].el.scrollIntoView({ block: "nearest", behavior: "smooth" });
+    player.onended = () => { allTimer = setTimeout(step, 900); };
+    player.onerror = () => { allTimer = setTimeout(step, 300); };
+  };
+  step();
+}
+allBtn.addEventListener("click", () => allRun ? stopAll() : playAll());
+$("#qagain").addEventListener("click", () => quiz.target && play(quiz.target));
+$("#qskip").addEventListener("click", () => { if (quiz.target) { quiz.total++; tries = 0; } next(); });
+$("#qstop").addEventListener("click", stopQuiz);
+// the eye in the game bar: every thing in the picture shows its English name
+const qeye = $("#qeye");
+function hint() {
+  const on = quiz.on && qeye.getAttribute("aria-pressed") === "true";
+  scene.classList.toggle("qen", on); app.classList.toggle("qen", on);
+  if (quiz.target) qmsg.textContent = "";
+}
+qeye.addEventListener("click", () => { qeye.setAttribute("aria-pressed", qeye.getAttribute("aria-pressed") !== "true"); hint(); });
+
+// Sanasto: [Finnish, English, [chapter numbers]] for every word of the book, A–Ö;
+// a word's sound comes from its chapter, or from ch/sanasto.js when no chapter pictures it
+const WORDLIST = [["aakkoset", "alphabet", [20]], ["aallot", "waves", [34]], ["aamiainen", "breakfast", [10]], ["aamiaismurot", "cereal", [10]], ["aamu", "morning", [36]], ["aamutakki", "bathrobe", [9]], ["aasi", "donkey", [30]], ["aikataulu", "timetable", [17]], ["airo", "oar", [34]], ["aita", "fence", [29, 32]], ["aitta", "loft", [29]], ["ajatella", "think", [44]], ["ajovalot", "headlights", [18]], ["akku", "battery", [18]], ["akrobaatit", "acrobats", [23]], ["akvaario", "aquarium", [26]], ["alaosa", "bottom", [42]], ["alhaalla", "down", [41]], ["alla", "under", [42]], ["alushousut", "pants", [8]], ["aluslautaset", "saucers", [3]], ["aluspaita", "vest", [8]], ["ambulanssi", "ambulance", [15]], ["amerikkalainen jalkapallo", "American football", [25]], ["ampiainen", "wasp", [31]], ["ampumarata", "rifle range", [22]], ["ananas", "pineapple", [12]], ["ankanpojat", "ducklings", [30]], ["ankat", "ducks", [30]], ["ankka", "duck", [32]], ["ankkuri", "anchor", [34]], ["antenni", "aerial", [16]], ["apina", "monkey", [27]], ["appelsiini", "orange", [10]], ["aprikoosi", "apricot", [12]], ["arpakuutiot", "dice", [21]], ["ase", "gun", [22]], ["asemalaituri", "platform", [17]], ["astronautti", "astronaut", [22, 37, 40]], ["asuntovaunu", "caravan", [31]], ["auki", "open", [42]], ["aura", "plough", [30]], ["aurinko", "sun", [35, 37]], ["aurinkolasit", "sunglasses", [33]], ["aurinkotuoli", "deck chair", [33]], ["aurinkovarjo", "umbrella", [33]], ["aurinkovoide", "sun cream", [33]], ["auto", "car", [16]], ["autopesula", "car wash", [18]], ["avain", "key", [0]], ["avaruus", "space", [37]], ["avaruusalus", "spaceship", [37]], ["avaruusasema", "space station", [37]], ["avaruusolento", "alien", [37]], ["aviomies", "husband", [7]], ["aviovaimo", "wife", [7]], ["banaani", "banana", [10]], ["bensiini", "petrol", [18]], ["bensiinipumppu", "petrol pump", [18]], ["biisoni", "bison", [28]], ["CD-levy", "CD", [0]], ["collegepaita", "sweatshirt", [8]], ["delfiini", "dolphin", [27]], ["eilen", "yesterday", [36]], ["elokuvateatteri", "cinema", [16]], ["eläinlääkäri", "vet", [26]], ["eläintarha", "zoo", [27]], ["elävä", "alive", [41]], ["ensimmäinen", "first", [42]], ["esiliina", "apron", [3]], ["etana", "snail", [4]], ["eteinen", "hall", [0]], ["etuosa", "front", [41]], ["eväsretki", "picnic", [11]], ["farkut", "jeans", [8]], ["gorilla", "gorilla", [27]], ["greippi", "grapefruit", [12]], ["haarukat", "forks", [3]], ["hai", "shark", [28]], ["hame", "skirt", [8]], ["hammasharja", "toothbrush", [2]], ["hammaslääkäri", "dentist", [40]], ["hammastahna", "toothpaste", [2]], ["hampaat", "teeth", [6]], ["hampurilainen", "hamburger", [11]], ["hamsteri", "hamster", [26]], ["hanhet", "geese", [29]], ["hansikkaat", "gloves", [9]], ["harava", "rake", [4]], ["harja", "brush", [2]], ["harmaa", "grey", [38]], ["hattara", "candy floss", [23]], ["hattu", "hat", [8]], ["hedelmäkori", "fruit basket", [3]], ["hedelmämehu", "fruit juice", [14]], ["hedelmät", "fruit", [10]], ["hedelmätarha", "orchard", [30]], ["hehkulamppu", "bulb", [14]], ["heinä", "hay", [30]], ["heinäsuova", "haystack", [29]], ["heittää", "throw", [44]], ["helikopteri", "helicopter", [17]], ["hellehattu", "sunhat", [33]], ["helmet", "beads", [21]], ["helppo", "easy", [41]], ["herneet", "peas", [12]], ["herätyskello", "alarm clock", [1]], ["hevonen", "horse", [24, 30]], ["hidas", "slow", [41]], ["hiekka", "sand", [33]], ["hiekkalaatikko", "sandpit", [22]], ["hiekkalinna", "sandcastle", [33]], ["hiekkapaperi", "sandpaper", [5]], ["hiihto", "skiing", [24]], ["hiihtosauva", "ski pole", [24]], ["hiiri", "mouse", [26]], ["hillo", "jam", [10]], ["hinausauto", "breakdown lorry", [18]], ["hissi", "lift", [19]], ["hiukset", "hair", [6]], ["hiusharja", "brush", [2]], ["hopeinen", "silver", [38]], ["hotelli", "hotel", [15]], ["housut", "trousers", [8]], ["hunaja", "honey", [10]], ["huoltoasema", "garage", [18]], ["huomenna", "tomorrow", [36]], ["huono", "bad", [42]], ["huopakynät", "felt-tips", [20]], ["huulet", "lips", [6]], ["huuliharppu", "mouth organ", [21]], ["hylje", "seal", [28]], ["hymyillä", "smile", [43]], ["hyppiä", "skip", [43]], ["hyppynaru", "skipping rope", [25]], ["hypätä", "jump", [44]], ["hyvä", "good", [42]], ["häkki", "cage", [26]], ["hämähäkinseitti", "cobweb", [1]], ["hämähäkki", "spider", [1]], ["häntä", "tail", [27]], ["hääpäivä", "wedding day", [14]], ["hölkkä", "jogging", [24]], ["höylä", "plane", [5]], ["höyläpenkki", "workbench", [5]], ["ihmiset", "people", [33]], ["ikkuna", "window", [0]], ["ilmapallo", "balloon", [13]], ["ilotulitteet", "fireworks", [13]], ["ilta", "evening", [36]], ["iltapäivä", "afternoon", [36]], ["isoisä", "grandfather", [7]], ["isovanhemmat", "grandparents", [7]], ["isoäiti", "grandmother", [7]], ["istua", "sit", [43]], ["istuin", "seat", [18]], ["istutuslapio", "trowel", [4]], ["isä", "father", [7]], ["itkeä", "cry", [44]], ["jakkara", "stool", [3]], ["jakoavain", "spanner", [18]], ["jalkakäytävä", "pavement", [15]], ["jalkapallo", "football", [24]], ["jalkaterä", "foot", [6]], ["jauhot", "flour", [12]], ["jogurtti", "yoghurt", [12]], ["joki", "river", [31]], ["jonglööri", "juggler", [23]], ["joulu", "Christmas day", [14]], ["joulukuusi", "Christmas tree", [14]], ["joulupukki", "Father Christmas", [14]], ["jousi", "bow", [22]], ["jousiammunta", "archery", [24]], ["joutsenet", "swans", [28]], ["judo", "judo", [24]], ["juhla", "party", [13]], ["juhlapäivät", "special days", [14]], ["juliste", "poster", [1]], ["juna", "train", [31]], ["junankuljettaja", "train driver", [17]], ["juoda", "drink", [44]], ["juoksija", "runner", [32]], ["juomalasit", "glasses", [3]], ["juomapilli", "straw", [13]], ["juosta", "run", [43]], ["Jupiter", "Jupiter", [37]], ["juusto", "cheese", [13]], ["jälkiruoka", "pudding", [14]], ["järvi", "lake", [32]], ["jää", "ice", [35]], ["jääkaappi", "fridge", [3]], ["jääkarhu", "polar bear", [28]], ["jäätelö", "ice cream", [11]], ["jäävuori", "iceberg", [27]], ["kaakelit", "tiles", [2]], ["kaali", "cabbage", [11]], ["kaappi", "cupboard", [3]], ["kaatua", "fall", [43]], ["kahdeksan", "eight", [39]], ["kahdeksantoista", "eighteen", [39]], ["kahvi", "coffee", [10]], ["kahvila", "café", [15]], ["kaivaa", "dig", [44]], ["kaivinkone", "digger", [15]], ["kakku", "cake", [13]], ["kaksi", "two", [39]], ["kaksikymmentä", "twenty", [39]], ["kaksitoista", "twelve", [39]], ["kaksoset", "twins", [7]], ["kala", "fish", [34]], ["kalastaja", "fisherman", [31]], ["kalastus", "fishing", [25]], ["kalastusalus", "fishing boat", [34]], ["kalenteri", "calendar", [0, 36]], ["kalkkunat", "turkeys", [30]], ["kalliot", "rocks", [31]], ["kameli", "camel", [28]], ["kamera", "camera", [14, 21]], ["kampa", "comb", [2]], ["kana", "chicken", [11]], ["kanala", "hen house", [29]], ["kananpojat", "chicks", [29]], ["kanarialintu", "canary", [26]], ["kanat", "hens", [29]], ["kanava", "canal", [31]], ["kani", "rabbit", [23, 26]], ["kanootti", "canoe", [34]], ["kantaa", "carry", [44]], ["kapteeni", "captain", [34]], ["karate", "karate", [25]], ["karhu", "bear", [27]], ["karitsat", "lambs", [29]], ["kartio", "cone", [38]], ["kartta", "map", [20]], ["karttapallo", "globe", [20]], ["karuselli", "roundabout", [22]], ["kasetti", "cassette tape", [0]], ["kassa", "checkout", [12]], ["kaste", "dew", [35]], ["kastelukannu", "watering can", [4]], ["kasteluletku", "hosepipe", [4]], ["kastike", "sauce", [11]], ["kasvi", "plant", [1]], ["kasvihuone", "greenhouse", [4]], ["kasvomaalit", "face paints", [21]], ["kasvot", "face", [6]], ["katsoa", "watch", [43]], ["kattilat", "saucepans", [3]], ["katto", "roof", [15]], ["katu", "street", [15]], ["katupora", "road drill", [15]], ["kaukana", "far", [42]], ["kaukoputki", "telescope", [37]], ["kaula", "neck", [6]], ["kaulahuivi", "scarf", [9]], ["kaulakoru", "necklace", [9]], ["kaulanauha", "necklace", [21]], ["kauppa", "shop", [15]], ["keinuhevonen", "rocking horse", [22]], ["keinulauta", "seesaw", [23]], ["keinut", "swings", [22]], ["keitetty muna", "boiled egg", [10]], ["keittiö", "kitchen", [3]], ["keittiöpyyhe", "tea towel", [3]], ["keitto", "soup", [10]], ["keksi", "biscuit", [13]], ["kello", "clock", [0]], ["keltainen", "yellow", [38]], ["kenguru", "kangaroo", [27]], ["kengännauhat", "shoelaces", [9]], ["kengät", "shoes", [8]], ["kepit", "sticks", [4]], ["kerma", "cream", [10]], ["kerrossänky", "bunk bed", [1]], ["kerrostalo", "flats", [16]], ["keskiviikko", "Wednesday", [36]], ["keskiyö", "midnight", [36]], ["kesä", "summer", [35]], ["kettu", "fox", [28]], ["ketunpennut", "fox cubs", [28]], ["kevät", "spring", [35]], ["kieli", "tongue", [6]], ["kiinni", "closed", [42]], ["kiipeily", "climbing", [24]], ["kiitorata", "runway", [17]], ["kiivetä", "climb", [43]], ["kilpa-auto", "racing car", [23]], ["kilpajuoksu", "race", [25]], ["kilpikonna", "tortoise", [28]], ["kinkku", "ham", [10]], ["kipsi", "cast", [19]], ["kirahvi", "giraffe", [27]], ["kirja", "book", [1]], ["kirjat", "books", [20]], ["kirjeet", "letters", [0]], ["kirjoittaa", "write", [44]], ["kirjoituspöytä", "desk", [20]], ["kirjoitustaulu", "board", [20]], ["kirsikka", "cherry", [12]], ["kirves", "axe", [5]], ["kissa", "cat", [26]], ["kissanpentu", "kitten", [26]], ["kitara", "guitar", [21]], ["kivet", "stones", [30]], ["koira", "dog", [23, 26, 32]], ["koirankoppi", "kennel", [26]], ["koiranpentu", "puppy", [26]], ["kokki", "chef", [15]], ["kokko", "bonfire", [4]], ["kokolattiamatto", "carpet", [0]], ["kolme", "three", [39]], ["kolmetoista", "thirteen", [39]], ["kolmio", "triangle", [38]], ["kolmipyörä", "tricycle", [23]], ["komeetta", "comet", [37]], ["konepelti", "bonnet", [18]], ["kori", "basket", [19, 26]], ["koripallo", "basketball", [25]], ["koristeköynnös", "paper chains", [13]], ["korkea", "high", [41]], ["kortit", "get well cards", [19]], ["korvakorut", "earrings", [9]], ["korvat", "ears", [6]], ["koti", "home", [16]], ["kotka", "eagle", [27]], ["kottikärry", "wheelbarrow", [4]], ["koulu", "school", [15]], ["kova", "hard", [41]], ["kraatteri", "crater", [37]], ["kriketti", "cricket", [25]], ["krokotiili", "crocodile", [27]], ["kuiva", "dry", [42]], ["kukat", "flowers", [4]], ["kukkakaali", "cauliflower", [11]], ["kukkapenkki", "flower bed", [32]], ["kukkaro", "purse", [12]], ["kukko", "cockerel", [29]], ["kukkula", "hill", [30]], ["kulhot", "bowls", [3]], ["kuljettaja", "driver", [18]], ["kulkutie", "path", [32]], ["kulmakarva", "eyebrow", [6]], ["kultainen", "gold", [38]], ["kultakala", "goldfish", [26]], ["kumisaappaat", "boots", [8]], ["kummitusjuna", "ghost train", [22]], ["kuokka", "hoe", [4]], ["kuollut", "dead", [41]], ["kuorma-auto", "lorry", [16]], ["kuorma-autonkuljettaja", "lorry driver", [40]], ["kupit", "cups", [3]], ["kurkku", "cucumber", [11]], ["kurpitsa", "pumpkin", [12]], ["kuu", "moon", [37]], ["kuukausi", "month", [36]], ["kuulat", "marbles", [22]], ["kuuma", "hot", [42]], ["kuuma kaakao", "hot chocolate", [10]], ["kuumailmapallo", "hot-air balloon", [31]], ["kuunnella", "listen", [44]], ["kuusi", "six", [39]], ["kuusitoista", "sixteen", [39]], ["kuutio", "cube", [38]], ["kuvat", "pictures", [0]], ["kylmä", "cold", [42]], ["kylpyamme", "bath", [2]], ["kylpyhuone", "bathroom", [2]], ["kylä", "village", [30]], ["kymmenen", "ten", [39]], ["kynttilä", "candle", [13, 14]], ["kypärä", "helmet", [24]], ["kyyhkynen", "pigeon", [16]], ["kyynärpää", "elbow", [6]], ["kyynärsauvat", "crutches", [19]], ["käpälät", "paws", [27]], ["kärpänen", "fly", [3]], ["kärry", "cart", [29]], ["kärsä", "trunk", [28]], ["käsi", "hand", [6]], ["käsilaukku", "handbag", [12]], ["käsivarsi", "arm", [6]], ["kävellä", "walk", [43]], ["kävelykeppi", "walking stick", [19]], ["käärme", "snake", [28]], ["köysi", "rope", [34]], ["köysitikkaat", "rope ladder", [23]], ["laastari", "sticking plaster", [19]], ["laatikko", "box, drawer", [1]], ["lahja", "present", [13, 14]], ["laiha", "thin", [42]], ["laittaa ruokaa", "cook", [43]], ["laituri", "pier", [34]], ["laiva", "ship", [34]], ["lakaista", "sweep", [43]], ["lakana", "sheet", [1]], ["lammikko", "pond", [29, 32]], ["lampaat", "sheep", [30]], ["lapaset", "mittens", [9]], ["lapio", "spade", [33]], ["lapset", "children", [32]], ["lapsi", "child", [7]], ["laskenta", "sums", [20]], ["laskuvarjo", "parachute", [22]], ["lastenrattaat", "pushchair", [32]], ["lastenvaunut", "pram", [0]], ["lastut", "shavings", [5]], ["lato", "barn", [29]], ["lattia", "floor", [1]], ["lattiaharja", "broom", [2]], ["lauantai", "Saturday", [36]], ["laukku", "bag", [9]], ["laulaa", "sing", [43]], ["laulaja", "singer", [40]], ["lauta", "plank", [5]], ["lautaset", "plates", [3]], ["lavuaari", "washbasin", [2]], ["lehdet", "leaves", [4]], ["lehmä", "cow", [29]], ["lehtisalaatti", "lettuce", [11]], ["leija", "kite", [22]], ["leijona", "lion", [27]], ["leijonanpennut", "lion cubs", [27]], ["leikata", "cut", [44]], ["leikkikenttä", "playground", [15]], ["leipuri", "baker", [15]], ["leipä", "bread", [13]], ["lelukauppa", "toyshop", [21]], ["lelut", "toys", [13, 19]], ["lemmikkieläimet", "pets", [26]], ["lennonjohtotorni", "control tower", [17]], ["lentoemäntä", "air hostess", [17]], ["lentokenttä", "airport", [17]], ["lentokone", "plane", [17]], ["lentäjä", "pilot", [17]], ["leopardi", "leopard", [28]], ["lepakko", "bat", [27]], ["leppäkerttu", "ladybug", [4]], ["leuka", "chin", [6]], ["liesi", "cooker", [3]], ["liha", "meat", [12]], ["lihakauppias", "butcher", [15]], ["lihava", "fat", [42]], ["liikennevalot", "traffic lights", [16]], ["liima", "glue", [20]], ["liitu", "chalk", [20]], ["liitutaulu", "chalkboard", [20]], ["likainen", "dirty", [42]], ["linja-auto", "bus", [15]], ["linja-autonkuljettaja", "bus driver", [40]], ["linkkuveitsi", "penknife", [5]], ["linna", "castle", [21]], ["linnunpelätin", "scarecrow", [30]], ["linnunpesä", "bird's nest", [4]], ["Linnunrata", "Milky Way", [37]], ["linnut", "birds", [28]], ["lintu", "bird", [32]], ["lipasto", "chest of drawers", [1]], ["lippalakki", "cap", [8]], ["lippu", "flag", [33]], ["lipunmyyntiautomaatti", "ticket machine", [17]], ["lipuntarkastaja", "ticket inspector", [17]], ["lisko", "lizard", [28]], ["liukumäki", "slide, helter-skelter", [22, 32]], ["lokki", "seagull", [33]], ["loma", "holiday", [14]], ["lompakko", "wallet", [9]], ["lounas", "lunch", [10]], ["luistelu", "ice-skating", [24]], ["luistimet", "ice skates", [24]], ["lukea", "read", [43]], ["lumi", "snow", [35]], ["lumihiutale", "snowflake", [35]], ["lumilautailu", "snowboarding", [25]], ["lumiukko", "snowman", [35]], ["lusikat", "spoons", [3]], ["luu", "bone", [26]], ["luumu", "plum", [12]], ["luvut", "numbers", [39]], ["lyhtypylväs", "lamp post", [16]], ["lyhyt", "short", [41]], ["lyijykynä", "pencil", [20]], ["lähellä", "near", [42]], ["lämmin", "warm", [35]], ["lämpömittari", "thermometer", [19]], ["lämpöpatteri", "radiator", [0]], ["lätäkkö", "puddle", [35]], ["lääke", "medicine", [19]], ["lääkäri", "doctor", [19]], ["maa", "earth", [32]], ["maailmanpyörä", "big wheel", [22]], ["maalari", "painter", [15]], ["maalata", "paint", [44]], ["maalipurkki", "paint pot", [5]], ["maalit", "paints", [20, 21]], ["maalitaulu", "target", [24]], ["maanantai", "Monday", [36]], ["maanviljelijä", "farmer", [29]], ["maaseutu", "country", [31]], ["maatila", "farm", [29]], ["maatilatalo", "farmhouse", [30]], ["maila", "racket, bat", [25]], ["maito", "milk", [10, 26]], ["majakka", "lighthouse", [34]], ["majava", "beaver", [28]], ["makeinen", "sweet", [13]], ["makkara", "salami", [13]], ["makuuhuone", "bedroom", [1]], ["mandariini", "mandarine", [13]], ["mansikka", "strawberry", [12]], ["Mars", "Mars", [37]], ["marsu", "guinea pig", [26]], ["matala", "low", [41]], ["matkalaukku", "suitcase", [17]], ["matkustaja", "passenger", [17]], ["matkustus", "travel", [17]], ["mato", "worm", [4]], ["matto", "mat, rug", [0]], ["mehiläinen", "bee", [31]], ["mehiläispesä", "beehive", [4]], ["mekaanikko", "mechanic", [18]], ["mekko", "dress", [8]], ["mela", "paddle", [34]], ["meloni", "melon", [12]], ["meri", "sea", [34]], ["merilevä", "seaweed", [33]], ["merimies", "sailor", [34]], ["meritähti", "starfish", [33]], ["merkkivalot", "signals", [17]], ["Merkurius", "Mercury", [37]], ["metsä", "forest", [31]], ["mies", "man", [15]], ["minuutti", "minute", [36]], ["minä", "me", [7]], ["mittanauha", "tape measure", [5]], ["moottori", "engine", [18]], ["moottoripyörä", "motorcycle", [16]], ["moottorivene", "motor boat", [34]], ["moppi", "mop", [2]], ["morsian", "bride", [14]], ["morsiusneito", "bridesmaid", [14]], ["munakas", "omelette", [10]], ["munat", "eggs", [12]], ["muodot", "shapes", [38]], ["muovailuvaha", "modelling clay", [20]], ["musta", "black", [38]], ["mustekala", "octopus", [34]], ["mustekynä", "pen", [20]], ["muta", "mud", [29]], ["mutterit", "nuts", [5]], ["myrsky", "storm", [35]], ["myyrä", "mole", [31]], ["märkä", "wet", [42]], ["mäyrä", "badger", [28]], ["naamarit", "masks", [21]], ["naamiaisasu", "fancy dress", [14]], ["nainen", "woman", [16]], ["nakki", "sausage", [13]], ["nallekarhu", "teddy bear", [13]], ["napinlävet", "button holes", [9]], ["napit", "buttons", [9]], ["naru", "string", [32]], ["nastat", "pins", [5]], ["nauha", "ribbon", [13]], ["naulat", "nails", [5]], ["nauraa", "laugh", [44]], ["navetta", "cowshed", [29]], ["neliö", "square", [38]], ["neljä", "four", [39]], ["neljätoista", "fourteen", [39]], ["nenä", "nose", [6]], ["nenäliina", "handkerchief", [8]], ["Neptunus", "Neptune", [37]], ["neuloa", "knit", [44]], ["nokka", "beak", [26]], ["nokkahuilu", "recorder", [21]], ["nopea", "fast", [41]], ["norsu", "elephant", [28]], ["nosturi", "crane", [22]], ["nuijapäät", "tadpoles", [31]], ["nuket", "dolls", [21]], ["nukkekoti", "doll's house", [21]], ["nukkua", "sleep", [43]], ["nukkumatyyny", "pillow", [19]], ["nuolet", "arrows", [22]], ["nuora", "tightrope", [23]], ["nuorallatanssija", "tightrope walker", [23]], ["nurmikko", "lawn", [32]], ["näyttelijä", "actor, actress", [40]], ["odottaa", "wait", [43]], ["odotushuone", "waiting room", [19]], ["ohukaiset", "pancakes", [10]], ["oikea", "right", [41]], ["olkapäät", "shoulders", [6]], ["olkipaalit", "straw bales", [30]], ["olohuone", "living room", [0]], ["omena", "apple", [10]], ["ommella", "sew", [43]], ["onkivapa", "fishing rod", [25]], ["opettaja", "teacher", [20]], ["oranssi", "orange", [38]], ["orava", "squirrel", [31]], ["orkesteri", "band", [23]], ["ostaa", "buy", [43]], ["ostoskassi", "carrier bag", [12]], ["ostoskori", "shopping basket", [12]], ["ostoskärry", "trolley", [12]], ["ottaa", "take", [43]], ["ottaa kiinni", "catch", [44]], ["ovenkahva", "door handle", [1]], ["ovi", "door", [0]], ["paahtoleipä", "toast", [10]], ["paimen", "shepherd", [30]], ["paimenkoira", "sheepdog", [29]], ["paistettu muna", "fried egg", [10]], ["paistinpannu", "frying pan", [3]], ["paita", "shirt", [8]], ["pakettiauto", "van", [16]], ["pakkanen", "frost", [35]], ["palapeli", "jigsaw", [19]], ["palikat", "bricks", [21]], ["paljon", "many", [42]], ["pallo", "ball", [23, 25]], ["paloauto", "fire engine", [16]], ["palomies", "fireman", [16]], ["panda", "panda", [27]], ["paperi", "paper", [20]], ["paperikori", "wastepaper bin", [1]], ["paperinenäliinat", "tissues", [19]], ["papukaija", "parrot", [26]], ["parkkipaikka", "car park", [18]], ["parturi", "hairdresser", [15]], ["patja", "mattress", [1]], ["patsas", "statue", [15]], ["pavut", "beans", [11]], ["pehmeä", "soft", [41]], ["peili", "mirror", [2]], ["peitto", "duvet", [1]], ["pelastusliivi", "life jacket", [34]], ["pelata", "play", [43]], ["pelikaani", "pelican", [27]], ["pelikortit", "playing cards", [21]], ["pelle", "clown", [23]], ["pelto", "field", [29]], ["penkki", "bench", [32]], ["pensas", "bush", [32]], ["pensasaita", "hedge", [4]], ["perhe", "family", [7]], ["perhonen", "butterfly", [31]], ["perhosen toukka", "caterpillar", [4]], ["perjantai", "Friday", [36]], ["persikka", "peach", [12]], ["perunalastut", "crisps", [13]], ["perunasose", "mashed potatoes", [11]], ["perunat", "potatoes", [11]], ["peräkärry", "trailer", [16]], ["pestä", "wash", [44]], ["pesuaine", "washing powder", [2]], ["pesukone", "washing machine", [2]], ["pesusieni", "sponge", [2]], ["pesäpallo", "baseball", [25]], ["peukalo", "thumb", [6]], ["peura", "deer", [27]], ["piano", "piano", [21]], ["pieni", "small", [42]], ["piiloutua", "hide", [43]], ["piirros", "drawing", [20]], ["pikkukivet", "pebbles", [33]], ["pilkkoa", "chop", [44]], ["pilli", "whistle", [21]], ["pilvet", "clouds", [35]], ["pimeä", "dark", [41]], ["pinaatti", "spinach", [11]], ["pingviini", "penguin", [27]], ["pipo", "beanie", [9]], ["pippuri", "pepper", [10]], ["pitkä", "long", [41]], ["pitsa", "pizza", [11]], ["planeetta", "planet", [37]], ["poika", "boy, son", [7]], ["poimia", "pick", [43]], ["poliisi", "policeman", [16, 40]], ["poliisiauto", "police car", [15]], ["polkupyörä", "bicycle", [16]], ["polkupyöräily", "cycling", [24]], ["polvi", "knee", [6]], ["poni", "pony", [24]], ["popcorn", "popcorn", [23]], ["pora", "drill", [5]], ["porkkana", "carrot", [11]], ["poro", "reindeer", [14]], ["porsaat", "piglets", [30]], ["portaat", "stairs", [0]], ["portti", "gate", [32]], ["poski", "cheek", [6]], ["postinkantaja", "postman", [15]], ["proomu", "barge", [31]], ["puhaltaa", "blow", [43]], ["puhdas", "clean", [42]], ["puhelin", "telephone", [0]], ["puhua", "talk", [44]], ["puisto", "park", [32]], ["pukuhuone", "changing room", [24]], ["pullot", "bottles", [12]], ["pultit", "bolts", [5]], ["punainen", "red", [38]], ["puolikuu", "crescent", [37]], ["purjehdus", "sailing", [25]], ["purjelautailu", "windsurfing", [25]], ["purjevene", "sailing boat", [22, 34]], ["purjo", "leek", [11]], ["purkit", "jars", [5, 12]], ["puro", "stream", [30]], ["pusero", "jacket", [8]], ["puskurit", "buffers", [17]], ["putket", "pipes", [15]], ["puu", "tree, wood", [4]], ["puuseppä", "carpenter", [40]], ["puut", "trees", [32]], ["puutarha", "garden", [4]], ["puuvillavanu", "cotton", [19]], ["pyyhe", "towel", [2]], ["pyyhekumi", "rubber", [20]], ["pyörä", "wheel", [18]], ["pyörätuoli", "wheelchair", [19]], ["päivä", "day", [36]], ["päivällinen", "dinner", [10]], ["päivät", "days", [36]], ["pää", "head", [6]], ["päärynä", "pear", [10]], ["pöllö", "owl", [28]], ["pölynimuri", "vacuum cleaner", [2]], ["pöytä", "table", [3]], ["pöytäliina", "tablecloth", [13]], ["pöytätennis", "table tennis", [24]], ["radio", "radio", [0]], ["rahalipas", "money box", [21]], ["rahat", "money", [12]], ["raketti", "rocket", [22, 37]], ["rannekello", "watch", [9]], ["ranskanperunat", "chips", [11]], ["ranta", "beach", [33]], ["rantapallo", "beach ball", [33]], ["rantapyyhe", "beach towel", [33]], ["rantatörmä", "cliff", [33]], ["rapu", "crab", [33]], ["raput", "steps", [16]], ["ratsastus", "riding", [24]], ["ratti", "steering wheel", [18]], ["rautatie", "railway track", [17]], ["rautatieasema", "railway station", [17]], ["reikä", "hole", [15]], ["reki", "sleigh", [14]], ["rekisterikilpi", "number plate", [18]], ["rengas", "tyre, hoop", [18, 23]], ["renkaanheitto", "hoop-la", [22]], ["riippuliito", "hang-gliding", [24]], ["riisi", "rice", [11]], ["rikkalapio", "dustpan", [2]], ["rikkoa", "break", [44]], ["rinta", "chest", [6]], ["rintanappi", "badge", [20]], ["risti", "cross", [38]], ["robotti", "robot", [21]], ["roskakori", "trashcan", [2]], ["roskat", "rubbish", [2]], ["rugby", "rugby", [25]], ["ruisku", "syringe", [19]], ["rullalauta", "skateboard", [25]], ["rullaluistimet", "roller blades", [24]], ["rummut", "drums", [21]], ["ruoho", "grass", [4]], ["ruohonleikkuri", "lawn mower", [4]], ["ruoka", "food", [26]], ["rupikonna", "toad", [31]], ["rusetti", "bow tie", [23]], ["ruskea", "brown", [38]], ["ruuvipenkki", "vice", [5]], ["ruuvit", "screws", [5]], ["ruuvitaltta", "screwdriver", [5]], ["ryömiä", "crawl", [44]], ["rätti", "duster", [2]], ["saappaat", "boots", [9]], ["saari", "island", [34]], ["sade", "rain", [35]], ["sadetakki", "raincoat", [35]], ["sadetin", "sprinkler", [4]], ["saha", "saw", [5]], ["sahanpuru", "sawdust", [5]], ["saippua", "soap", [2]], ["sairaala", "hospital", [19]], ["sairaanhoitaja", "nurse", [19]], ["sakset", "scissors", [20]], ["salaatti", "salad", [10]], ["salama", "lightning", [35]], ["sammakko", "frog", [31]], ["sandaalit", "sandals", [8]], ["sanko", "bucket", [33]], ["sanomalehti", "newspaper", [0]], ["sarjakuva", "comic", [19]], ["sarvet", "antlers", [27]], ["sarvikuono", "rhinoceros", [28]], ["satama", "harbour", [34]], ["sateenkaari", "rainbow", [35]], ["sateenvarjo", "umbrella", [32]], ["satelliitti", "satellite", [37]], ["satula", "saddle", [29]], ["Saturnus", "Saturn", [37]], ["savu", "smoke", [4]], ["savupiippu", "chimney", [15]], ["seepra", "zebra", [28]], ["seinä", "wall", [1]], ["seitsemän", "seven", [39]], ["seitsemäntoista", "seventeen", [39]], ["sekunti", "second", [36]], ["selkä", "back", [6]], ["selkäreppu", "backpack", [17]], ["selleri", "celery", [11]], ["serkku", "cousin", [7]], ["setä", "uncle", [7]], ["shampoo", "shampoo", [2]], ["siat", "pigs", [30]], ["side", "bandage", [19]], ["siemenet", "seeds", [4]], ["sieni", "mushroom", [11]], ["siili", "hedgehog", [31]], ["siipi", "wing", [27]], ["sikala", "pigsty", [29]], ["silinterihattu", "top hat", [23]], ["silityslauta", "ironing board", [2]], ["silitysrauta", "iron", [2]], ["silmä", "eye", [6]], ["silmälasit", "glasses", [9]], ["silta", "bridge", [31]], ["simpukankuori", "shell", [33]], ["sininen", "blue", [38]], ["sipuli", "onion", [11]], ["sirkus", "circus", [23]], ["sirkustirehtööri", "ring master", [23]], ["sisar", "sister", [7]], ["sisarukset", "siblings", [7]], ["sisäkatto", "ceiling", [1]], ["sisäpuolella", "in", [41]], ["sitruuna", "lemon", [12]], ["sivellin", "brush", [20]], ["sivupeili", "wing mirror", [18]], ["sohva", "sofa", [0]], ["soikio", "oval", [38]], ["sokeri", "sugar", [10]], ["solki", "buckle", [9]], ["solmio", "tie", [8]], ["sonni", "bull", [29]], ["sormet", "fingers", [6]], ["sormus", "ring", [21]], ["sortsit", "shorts", [8]], ["sotilaat", "soldiers", [21]], ["soutu", "rowing", [25]], ["soutuvene", "rowing boat", [34]], ["spagetti", "spaghetti", [11]], ["strutsi", "ostrich", [27]], ["stuertti", "air steward", [17]], ["suihku", "shower", [2]], ["suihkulähde", "fountain", [32]], ["sukat", "socks", [8]], ["sukellus", "diving", [25]], ["sukellusvene", "submarine", [22]], ["sukeltaja", "frogman", [40]], ["sukkahousut", "tights", [8]], ["suklaa", "chocolate", [13]], ["suksi", "ski", [24]], ["sulat", "feathers", [27]], ["sulhanen", "bridegroom", [14]], ["sulkapallo", "badminton", [24]], ["sulku", "lock", [31]], ["sumopaini", "sumo wrestling", [24]], ["sumu", "fog", [35]], ["sunnuntai", "Sunday", [36]], ["suojatie", "crossing", [16]], ["suola", "salt", [10]], ["suorakulmio", "rectangle", [38]], ["susi", "wolf", [27]], ["suu", "mouth", [6]], ["suuri", "big", [42]], ["sydän", "heart", [38]], ["syksy", "autumn", [35]], ["syntymäpäivä", "birthday", [14]], ["syntymäpäiväkakku", "birthday cake", [14]], ["syntymäpäiväkortti", "birthday card", [14]], ["syödä", "eat", [44]], ["syömäpuikot", "chopsticks", [11]], ["syötti", "bait", [25]], ["sähköautot", "dodgems", [22]], ["sähköjuna", "train set", [22]], ["säiliöauto", "tanker", [18, 29]], ["säilyketölkit", "tins", [12]], ["säilytyskaappi", "locker", [24]], ["sälekaihdin", "blind", [1]], ["sämpylät", "rolls", [10]], ["sänky", "bed", [1]], ["sätkynuket", "puppets", [21]], ["sää", "weather", [35]], ["sääri", "leg", [6]], ["T-paita", "T-shirt", [8]], ["tabletit", "pills", [19]], ["taiteilija", "artist", [40]], ["taitopyöräilijä", "trick cyclist", [23]], ["taitoratsastaja", "bareback rider", [23]], ["taivas", "sky", [35]], ["takaosa", "back", [41]], ["takapuoli", "bottom", [6]], ["takki", "coat", [8]], ["taksi", "taxi", [16]], ["talikko", "fork", [4]], ["talli", "stable", [30]], ["talo", "house", [16]], ["talutushihna", "lead", [32]], ["talvi", "winter", [35]], ["tankki", "fuel tank", [18]], ["tankkilaiva", "tanker", [34]], ["tanko", "pole", [23]], ["tanssi", "dance", [25]], ["tanssia", "dance", [44]], ["tanssija", "dancer", [40]], ["tapella", "fight", [43]], ["tarjoilija", "waiter, waitress", [15]], ["tarjotin", "tray", [19]], ["taskut", "pockets", [9]], ["tavarajuna", "goods train", [17]], ["tavaratila", "boot", [18]], ["tee", "tea", [10]], ["teelusikat", "teaspoons", [3]], ["teepannu", "teapot", [10]], ["tehdas", "factory", [16]], ["tehdä", "make", [44]], ["televisio", "television", [0]], ["teltat", "tents", [31]], ["tennis", "tennis", [25]], ["tennistossut", "trainers", [8]], ["tie", "road", [30]], ["tiejyrä", "roller", [16, 22]], ["tienviitta", "signpost", [30]], ["tietokone", "computer", [19]], ["tiikeri", "tiger", [28]], ["tiilet", "bricks", [4]], ["tiistai", "Tuesday", [36]], ["tikkaat", "ladder", [5]], ["tiskipöytä", "sink", [3]], ["tivoli", "fair", [22]], ["tohvelit", "slippers", [9]], ["toiminnat", "actions", [44]], ["tomaatti", "tomato", [11]], ["tori", "market", [16]], ["torstai", "Thursday", [36]], ["traktori", "tractor", [29]], ["trapetsi", "trapeze", [23]], ["trumpetti", "trumpet", [21]], ["tukit", "logs", [30]], ["tulitikut", "matches", [3]], ["tunneli", "tunnel", [31]], ["tunti", "hour", [36]], ["tuoli", "chair", [0]], ["tuolihissi", "chairlift", [24]], ["tuomari", "judge", [40]], ["turvaverkko", "safety net", [23]], ["turvavyö", "seat belt", [18]], ["tuuli", "wind", [35]], ["tuulilasi", "windscreen", [18]], ["tuulivoimala", "windmill", [30]], ["tyhjä", "empty", [41]], ["tynnyri", "barrel", [5]], ["tyttö", "girl", [7]], ["tytär", "daughter", [7]], ["tyyny", "cushion", [0]], ["työkalulaatikko", "tool box", [5]], ["työntää", "push", [43]], ["työpaja", "workshop", [5]], ["tähdenlento", "shooting star", [37]], ["tähti", "star", [37, 38]], ["tänään", "today", [36]], ["täti", "aunt", [7]], ["täysi", "full", [41]], ["uima-allas", "swimming pool", [25]], ["uimapuku", "swimsuit", [33]], ["uimarengas", "swim ring", [33]], ["uimaräpylät", "flippers", [33]], ["uinti", "swimming", [25]], ["ukkonen", "thunder", [35]], ["ulkopuolella", "out", [41]], ["undulaatti", "budgerigar", [26]], ["Uranus", "Uranus", [37]], ["urheilu", "sport", [24]], ["usva", "mist", [35]], ["uusi", "new", [41]], ["vaaka", "scales", [12]], ["vaaleanpunainen", "pink", [38]], ["vaatekaappi", "wardrobe", [1]], ["vaatenaulakot", "pegs", [1]], ["vaatteet", "clothes", [8]], ["vadelma", "raspberry", [12]], ["vahaliidut", "crayons", [20]], ["vaikea", "difficult", [41]], ["vaippa", "nappy", [9]], ["vaja", "shed", [4]], ["valaisin", "lamp", [1]], ["valas", "whale", [28]], ["valkoinen", "white", [38]], ["valoisa", "light", [41]], ["valokuvaaja", "photographer", [14]], ["valokuvat", "photographs", [1]], ["valonkatkaisin", "switch", [0]], ["vanha", "old", [41]], ["vanhemmat", "parents", [7]], ["varpaat", "toes", [6]], ["varvassandaalit", "flip-flops", [33]], ["vasara", "hammer", [5]], ["vasen", "left", [41]], ["vasikka", "calf", [29]], ["vastakohdat", "opposites", [42]], ["vatsa", "tummy", [6]], ["vaunut", "carriages", [17]], ["vauva", "baby", [32]], ["veitset", "knives", [3]], ["veli", "brother", [7]], ["vene", "boat", [32]], ["Venus", "Venus", [37]], ["verho", "curtain", [19]], ["verkko", "net", [34]], ["vesi", "water", [3]], ["vesihana", "tap", [3]], ["vesihiihtäjä", "water-skier", [34]], ["vesipannu", "kettle", [3]], ["vesiputous", "waterfall", [31]], ["vetoketju", "zip", [9]], ["veturi", "engine", [17]], ["vetää", "pull", [43]], ["videokasetti", "video", [0]], ["vihannekset", "vegetables", [11]], ["vihko", "notebook", [20]], ["vihreä", "green", [38]], ["viikko", "week", [36]], ["viikonloppu", "weekend", [36]], ["viila", "file", [5]], ["viimeinen", "last", [42]], ["viinirypäleet", "grapes", [10]], ["viisi", "five", [39]], ["viisitoista", "fifteen", [39]], ["viivain", "ruler", [20]], ["villapaita", "jumper", [8]], ["villasukat", "wool socks", [9]], ["villatakki", "cardigan", [8]], ["vinoneliö", "diamond", [38]], ["violetti", "purple", [38]], ["virtahepo", "hippopotamus", [27]], ["voi", "butter", [13]], ["voileipä", "sandwich", [13]], ["voimistelu", "gym", [25]], ["vuodenajat", "seasons", [35]], ["vuohi", "goat", [30]], ["vuori", "mountain", [31]], ["vuoristorata", "big dipper", [22]], ["vuosi", "year", [36]], ["vyö", "belt", [9]], ["vähän", "few", [42]], ["värit", "colours", [38]], ["wc", "toilet", [2]], ["wc-paperi", "toilet paper", [2]], ["yhdeksän", "nine", [39]], ["yhdeksäntoista", "nineteen", [39]], ["yksi", "one", [39]], ["yksitoista", "eleven", [39]], ["ylhäällä", "up", [41]], ["yllä", "over", [42]], ["yläosa", "top", [42]], ["ympyrä", "circle", [38]], ["yö", "night", [36]], ["yöpaita", "nightdress", [9]], ["yöperhonen", "moth", [28]], ["yöpuku", "pyjamas", [9]], ["yöpöytä", "bedside table", [1]], ["äiti", "mother", [7]], ["öljy", "oil", [18]]];
+const wlCols = $("#wlcols"), wlQ = $("#wlq");
+const WL_BY = Object.fromEntries(WORDLIST.map(e => [e[0], e]));
+const fold = s => s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+function renderList() {
+  const q = fold(wlQ.value.trim());
+  const hits = WORDLIST.filter(([fi, en]) => !q || fold(fi).includes(q) || fold(en).includes(q));
+  let html = "", last = "";
+  const pics = LOADED.kuvat;
+  for (const [fi, en, chs] of hits) {
+    const L = fi[0].toUpperCase();
+    if (L !== last) { html += `<h2 class="wl-letter">${L}</h2>`; last = L; }
+    const pic = pics ? `<use href="#k${pics.map[WORDLIST.indexOf(WL_BY[fi])]}" width="100%" height="100%"/>` : "";
+    html += `<button class="wl-row" type="button" data-w="${fi}" data-c="${chs.length ? CHAPTERS[chs[0]][0] : "sanasto"}"><svg class="wl-ic" aria-hidden="true">${pic}</svg><span class="fi">${fi}</span><span class="en">${en}</span>`
+      + `<span class="ch">${chs.map(c => `<a href="#${CHAPTERS[c][0]}" data-go="${c}" title="${CHAPTERS[c][1]} — ${CHAPTERS[c][2]}">${c + 1}</a>`).join("")}</span></button>`;
+  }
+  wlCols.innerHTML = html || `<p class="wl-empty">Ei sanoja — no words found</p>`;
+  $("#wlcount").textContent = `${hits.length} / ${WORDLIST.length}`;
+}
+function showList() {
+  stopQuiz(); stopAll(); unlight();
+  app.classList.add("listmode");
+  document.title = "Sanasto · Kuvasanakirja";
+  if (!wlCols.childElementCount) renderList();
+  // every word's picture, in one file (ch/kuvat.js) loaded the first time the list opens
+  need("kuvat", d => { if (!$("#wldefs").childElementCount) { $("#wldefs").innerHTML = d.defs; renderList(); } });
+}
+wlQ.addEventListener("input", renderList);
+wlCols.addEventListener("click", e => {
+  const a = e.target.closest("a[data-go]");
+  if (a) { e.preventDefault(); go(+a.dataset.go); return; }
+  const r = e.target.closest(".wl-row");
+  if (!r) return;
+  wlCols.querySelectorAll(".wl-row.on").forEach(x => x.classList.remove("on"));
+  r.classList.add("on");
+  const w = r.dataset.w;
+  need(r.dataset.c, d => { player.src = d.audio[w]; player.play().catch(() => {}); });
+});
+$("#wlprev").addEventListener("click", () => turn(CHAPTERS.length - 2, -1));
+$("#wlnext").addEventListener("click", () => turn(0, 1));
+$("#wltoc").addEventListener("click", () => $("#tocbtn").click());
+
+// ---------- page turning ----------
+// ‹ › and a sideways swipe turn the page like a book: a copy of the old page (its picture symbols renamed so
+// they don't clash with the new page's) is laid over the new one and swung over its hinge, with paper shadows.
+// dir 1 = forward (swipe right-to-left, hinge on the left), -1 = back.
+const still = matchMedia("(prefers-reduced-motion: reduce)");
+let leaf = null;
+function lift(dir) {
+  const src = app.classList.contains("listmode") ? $("#wl") : $(".page");
+  const r = src.getBoundingClientRect(), a = app.getBoundingClientRect();
+  const f = document.createElement("div");
+  f.className = "flip"; f.dataset.dir = dir; f.setAttribute("aria-hidden", "true");
+  f.style.cssText = `left:${r.left - a.left}px;top:${r.top - a.top}px;width:${r.width}px;height:${r.height}px`;
+  f.innerHTML = `<div class="cast"></div><div class="leaf"><div class="front"><div class="shade"></div></div><div class="back"></div></div>`;
+  const copy = src.cloneNode(true);
+  copy.querySelectorAll("defs [id]").forEach(e => e.id = "pf-" + e.id);
+  copy.querySelectorAll("use").forEach(u => { const h = u.getAttribute("href"); if (copy.querySelector(`[id="pf-${h.slice(1)}"]`)) u.setAttribute("href", "#pf-" + h.slice(1)); });
+  f.querySelector(".front").prepend(copy);
+  app.append(f);
+  const body = f.querySelector(".wl-body");
+  if (body) body.scrollTop = $("#wlbody").scrollTop;
+  return f;
+}
+function bend(f, p) {
+  // the free edge stays under the finger: it sits at cos(angle) of the page width from the hinge
+  const d = +f.dataset.dir, deg = Math.acos(1 - p) * 180 / Math.PI;
+  f.querySelector(".leaf").style.transform = `rotateY(${-d * deg}deg)`;
+  f.querySelector(".shade").style.opacity = Math.min(1, p * 2.2);
+  f.querySelector(".cast").style.opacity = Math.min(1, p * 5) * (1 - p);
+  f.style.opacity = p > .92 ? (1 - p) / .08 : 1;
+}
+function settle(f, from, to, done) {
+  const t0 = performance.now(), ms = 120 + 480 * Math.abs(to - from);
+  (function step(t) {
+    if (f !== leaf) return;
+    const k = Math.min(1, (t - t0) / ms), p = from + (to - from) * (1 - (1 - k) ** 3);
+    bend(f, p);
+    if (k < 1) requestAnimationFrame(step); else { f.remove(); leaf = null; done && done(); }
+  })(t0);
+}
+function drop() { if (leaf) { leaf.remove(); leaf = null; } }
+function turn(i, dir) {
+  drop();
+  if (still.matches || !toc.hidden) return go(i);
+  if (bookable()) {
+    if (book) return;
+    const id = CHAPTERS[(i + CHAPTERS.length) % CHAPTERS.length][0];
+    return need(id, () => { if (!book) open(i, dir).flip(); });
+  }
+  leaf = lift(dir);
+  go(i);
+  settle(leaf, 0, 1);
+}
+
+// ---------- the page turns its leaf like paper (StPageFlip, page-flip@2.0.7), upright or sideways alike ----------
+// copies of the old and the new page, each cut down the middle into two halves, make a four-page book
+// laid exactly over the real one; when the leaf comes down the copy goes and the real page is already the new one
+const bookable = () => window.St && St.PageFlip && !app.classList.contains("listmode");   // the word list keeps the simple turn
+let book = null;
+function bookRect() {
+  // the open book is exactly where the real spread lies
+  const a = app.getBoundingClientRect(), p = $(".page").getBoundingClientRect();
+  return { a, x: p.left - a.left, y: p.top - a.top, w: p.width, h: p.height };
+}
+// a copy's picture symbols, gradients and clips get their own names, so each copy draws from its own and none clashes
+function rename(copy, p) {
+  const ids = new Set();
+  copy.querySelectorAll("[id]").forEach(e => { ids.add(e.id); e.id = p + e.id; });
+  copy.querySelectorAll("use").forEach(u => { const h = (u.getAttribute("href") || "").slice(1); if (ids.has(h)) u.setAttribute("href", "#" + p + h); });
+  copy.querySelectorAll("[fill*='url('], [stroke*='url('], [clip-path], [mask], [filter]").forEach(e => {
+    for (const k of ["fill", "stroke", "clip-path", "mask", "filter"]) {
+      const v = e.getAttribute(k);
+      if (v && v.includes("url(#")) e.setAttribute(k, v.replace(/url\(#([^)]+)\)/g, (m, id) => ids.has(id) ? `url(#${p}${id})` : m));
+    }
+  });
+  return copy;
+}
+function snap(p, B) {
+  const src = app.classList.contains("listmode") ? $("#wl") : $(".page");
+  const r = src.getBoundingClientRect(), copy = rename(src.cloneNode(true), p);
+  copy.style.cssText += `;position:absolute;margin:0;box-shadow:none;border-radius:0;left:${r.left - B.a.left - B.x}px;top:${r.top - B.a.top - B.y}px;width:${r.width}px;height:${r.height}px`;
+  // the scrolled part (the word list, or the cards under an upright picture) stays where it was scrolled to
+  const sc = src.querySelector(".wl-body, .words");
+  copy._scroll = sc ? sc.scrollTop : 0;
+  return copy;
+}
+function leafOf(copy, side, B) {
+  const pg = document.createElement("div"), c = side ? rename(copy.cloneNode(true), "r-") : copy;
+  pg.className = "leafpg"; pg.style.cssText = `width:${B.w / 2}px;height:${B.h}px`;
+  if (side) { c.style.left = parseFloat(copy.style.left) - B.w / 2 + "px"; c._scroll = copy._scroll; }
+  pg.append(c);
+  return pg;
+}
+function open(i, dir) {
+  const B = bookRect(), from = chIndex(), old = snap("pa-", B);
+  go(i);
+  const neu = snap("pb-", B), pair = dir > 0 ? [old, neu] : [neu, old];
+  const el = document.createElement("div");
+  el.className = "book"; el.setAttribute("aria-hidden", "true");
+  el.style.cssText = `left:${B.x}px;top:${B.y}px;width:${B.w}px;height:${B.h}px`;
+  app.append(el);
+  const pages = pair.flatMap(c => [leafOf(c, 0, B), leafOf(c, 1, B)]);
+  const pf = new St.PageFlip(el, {
+    width: B.w / 2, height: B.h, size: "fixed", startPage: dir > 0 ? 0 : 2, showCover: false, usePortrait: false,
+    useMouseEvents: false, drawShadow: true, maxShadowOpacity: .45, flippingTime: 850, mobileScrollSupport: false
+  });
+  pf.loadFromHTML(pages);
+  pages.forEach(pg => { const b = pg.querySelector(".wl-body, .words"); if (b) b.scrollTop = pg.firstChild._scroll; });
+  const start = pf.getCurrentPageIndex();
+  book = { pf, el, dir, from, to: i };
+  pf.on("changeState", e => {
+    if (e.data !== "read" || !book || book.pf !== pf) return;
+    // the leaf fell back: the old chapter comes back under it
+    if (pf.getCurrentPageIndex() === start) go(from);
+    shut();
+  });
+  book.flip = () => { requestAnimationFrame(() => dir > 0 ? pf.flipNext("bottom") : pf.flipPrev("bottom")); book.watch(); };
+  // a leaf the library never lays down (a touch the browser took over midway) is put away rather than left on the page
+  book.watch = () => setTimeout(() => {
+    if (!book || book.pf !== pf || drag) return;
+    if (pf.getCurrentPageIndex() === start) go(from);
+    shut();
+  }, 1600);
+  return book;
+}
+function shut() {
+  if (!book) return;
+  const { pf, el } = book; book = null;
+  try { pf.destroy(); } catch (e) {}
+  el.remove();
+}
+// where a finger is on the book's own drawing surface
+function bookPos(x, y) {
+  const r = book.el.querySelector(".stf__block").getBoundingClientRect();
+  return { x: x - r.left, y: y - r.top };
+}
+document.addEventListener("keydown", e => {
+  if (!toc.hidden || e.target.closest("input") || e.altKey || e.ctrlKey || e.metaKey) return;
+  if (e.key === "ArrowRight") turn(chIndex() + 1, 1);
+  else if (e.key === "ArrowLeft") turn(chIndex() - 1, -1);
+});
+
+let drag = null, dragged = 0;
+app.addEventListener("pointerdown", e => {
+  if (e.button > 0 || !e.isPrimary || e.target.closest("input")) return;
+  drag = { x: e.clientX, y: e.clientY, id: e.pointerId };
+});
+app.addEventListener("pointermove", e => {
+  if (!drag || e.pointerId !== drag.id) return;
+  const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+  if (!drag.f && !drag.b) {
+    if (Math.abs(dy) > 14 && Math.abs(dy) > Math.abs(dx)) { drag = null; return; }   // scrolling, not turning
+    if (Math.abs(dx) < 14) return;
+    drop();
+    drag.dir = dx < 0 ? 1 : -1; drag.from = chIndex();
+    if (bookable()) {
+      // the leaf is taken by its nearer outer corner, which then moves as the finger does (the library bends the
+      // page from a corner, so a point halfway up the edge would drag the whole leaf off the page); a chapter still loading can't be turned yet
+      const N = CHAPTERS.length, id = CHAPTERS[(drag.from + drag.dir + N) % N][0];
+      if (book || !LOADED[id] || still.matches) { need(id, () => {}); drag = null; return; }
+      open(drag.from + drag.dir, drag.dir);
+      const R = book.pf.getBoundsRect(), p = bookPos(drag.x, drag.y);
+      drag.b = { x: drag.dir > 0 ? R.left + R.width - 2 : R.left + 2, y: p.y < R.top + R.height / 2 ? R.top + 2 : R.top + R.height - 2 };
+      book.pf.startUserTouch(drag.b);
+    } else {
+      drag.f = leaf = lift(drag.dir); drag.w = drag.f.offsetWidth;
+      go(drag.from + drag.dir);
+    }
+    try { app.setPointerCapture(e.pointerId); } catch (err) {}
+  }
+  if (drag.b) {
+    drag.vx = (e.clientX - (drag.lx ?? drag.x)) / Math.max(1, e.timeStamp - (drag.lt ?? e.timeStamp - 16));
+    drag.lx = e.clientX; drag.ly = e.clientY; drag.lt = e.timeStamp;
+    if (book) book.pf.userMove({ x: drag.b.x + dx * 1.4, y: drag.b.y + dy }, false);
+    return;
+  }
+  const p = Math.max(0, Math.min(1, -drag.dir * dx / drag.w));
+  drag.v = (p - (drag.p || 0)) / Math.max(1, e.timeStamp - (drag.t || e.timeStamp - 16));
+  drag.p = p; drag.t = e.timeStamp;
+  bend(drag.f, p);
+});
+function release(e) {
+  const d = drag; drag = null;
+  if (d && d.b) {
+    dragged = Date.now();
+    if (!book) return;
+    book.watch();
+    // a cancelled touch reports no place, so the last place it moved to stands in
+    if (e.type === "pointercancel") e = { clientX: d.lx ?? d.x, clientY: d.ly ?? d.y };
+    // a third of a page, or a flick, turns it: the leaf is let go past the spine; otherwise it falls back
+    const R = book.pf.getBoundsRect(), dx = (e.clientX - d.x) * 1.4, go = -d.dir * dx > R.pageWidth / 3 || -d.dir * (d.vx || 0) > .5;
+    const pf = book.pf, p0 = { x: d.b.x + dx, y: d.b.y + e.clientY - d.y };
+    if (!go) return pf.userStop(p0);
+    // the library lets the leaf go from where it was last moved, so it is carried over the spine first
+    const p1 = { x: d.dir > 0 ? R.left + R.pageWidth / 2 : R.left + R.width - R.pageWidth / 2, y: p0.y }, t0 = performance.now();
+    (function carry(t) {
+      const k = Math.min(1, (t - t0) / 120);
+      pf.userMove({ x: p0.x + (p1.x - p0.x) * k, y: p0.y }, false);
+      k < 1 ? requestAnimationFrame(carry) : pf.userStop(p1);
+    })(t0);
+    return;
+  }
+  if (!d || !d.f) return;
+  dragged = Date.now();
+  if (d.f !== leaf) return;
+  const p = d.p || 0;
+  if (p > .35 || d.v > .0015) settle(d.f, p, 1);
+  else settle(d.f, p, 0, () => go(d.from));   // let go too early: the page falls back
+}
+app.addEventListener("pointerup", release);
+app.addEventListener("pointercancel", release);
+// once a page is being turned, the finger turns it: the card list mustn't start scrolling and steal the touch
+app.addEventListener("touchmove", e => { if (drag && (drag.b || drag.f)) e.preventDefault(); }, { passive: false });
+// the tap that ends a swipe shouldn't also press whatever it lands on
+app.addEventListener("click", e => { if (Date.now() - dragged < 350) { e.stopPropagation(); e.preventDefault(); } }, true);
+
+// open the chapter named in the address (#keittio), else the first
+const start = CHAPTERS.findIndex(c => c[0] === decodeURIComponent(location.hash.slice(1)));
+go(start < 0 ? 0 : start);
+</script>
