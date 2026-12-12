@@ -330,6 +330,13 @@ body {
 .wl-search:focus-visible { outline: 3px solid var(--sun); outline-offset: 1px; }
 .wl-count { color: var(--spruce); font-weight: 700; font-size: .9em; }
 .wl-body { flex: 1; min-height: 0; overflow: auto; padding-bottom: 24px; }
+/* phone: the nav already says "Word list", so the big title goes and search + switch share one line; the count sits in the search box */
+@media (max-width: 760px) {
+  .wl .wl-title, .wl .wl-count { display: none; }
+  .wl .titlerow { flex-wrap: nowrap; gap: 6px; align-items: center; }
+  .wl .wl-search:not(.wl-seg) { flex: 1; min-width: 0; width: auto; padding: .35em .75em; }
+  .wl-seg { padding: 2px; } .wl-seg span { padding: .28em .65em; font-size: .82em; }
+}
 .wl-cols { columns: 300px; column-gap: 28px; }
 .wl-letter { font: 800 1.6em var(--font-display); color: var(--berry); margin: .5em 0 .15em; break-after: avoid; }
 .wl-row { display: grid; grid-template-columns: 44px auto 1fr auto; align-items: center; gap: .5em; width: 100%; padding: .32em .4em; border: 0; border-bottom: 1px dotted #d8cfb8; background: none; text-align: left; font: inherit; color: var(--ink); cursor: pointer; break-inside: avoid; border-radius: 4px; }
@@ -1041,7 +1048,9 @@ function renderList() {
       + `<span class="ch">${chs.map(c => `<a href="#${CHAPTERS[c][0]}" data-go="${c}" title="${CHAPTERS[c][1]} — ${CHAPTERS[c][2]}">${c + 1}</a>`).join("")}</span></button>`;
   }
   wlCols.innerHTML = html || `<p class="wl-empty">No words found</p>`;
-  $("#wlcount").textContent = `${by === "by" ? new Set(hits.map(e => e[0])).size : hits.length} / ${WORDLIST.length}`;
+  const n = by === "by" ? new Set(hits.map(e => e[0])).size : hits.length;
+  $("#wlcount").textContent = `${n} / ${WORDLIST.length}`;
+  wlQ.placeholder = `Search ${WORDLIST.length} words`;
 }
 function showList() {
   stopQuiz(); stopAll(); unlight();
