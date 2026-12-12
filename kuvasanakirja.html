@@ -364,7 +364,7 @@ body { display: flex; flex-direction: column; gap: 8px; }
   border-radius: 10px; background: var(--berry); border: 2px solid var(--berry); box-shadow: 0 2px 0 #8e2420; transition: transform .15s, background .15s; }
 .strip .shome:hover { background: #d9453d; transform: translateY(-2px); }
 .strip .shome:focus-visible { outline: 3px solid var(--sun); outline-offset: 1px; }
-.strip .shome svg { width: 24px; height: 23px; }
+.strip .shome svg { width: 22px; height: 22px; }
 /* game mode: just the picture and the cards, no header */
 .app.quiz .head { display: none; }
 /* the paper fills the whole screen in every mode; no desk around it */
@@ -410,7 +410,7 @@ body { margin: 0; padding: env(safe-area-inset-top, 0px) env(safe-area-inset-rig
 .flip[data-dir="-1"] .back { background-image: linear-gradient(to right, rgba(60,45,20,.22), rgba(60,45,20,0) 35%, rgba(255,255,255,.5) 80%, rgba(60,45,20,.06)); }
 </style>
 
-<nav class="strip" aria-label="Chapters"><a class="shome" href="index.html" aria-label="Home" title="Home"><svg viewBox="2 3 28 26" aria-hidden="true" stroke="#24303a" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"><path d="M21.5 6.5h3.5v6l-3.5-3z" fill="#fffdf6"/><path d="M6.5 14.5V27h19V14.5L16 6z" fill="#fffdf6"/><path d="M3.5 16L16 5l12.5 11z" fill="#f2c14e"/><path d="M13.2 27v-7h5.6v7" fill="#2f6b5a"/><rect x="8.6" y="18.4" width="3" height="3" rx=".4" fill="#bfe3f5" stroke-width="1.2"/><rect x="20.4" y="18.4" width="3" height="3" rx=".4" fill="#bfe3f5" stroke-width="1.2"/></svg></a><ol id="strip"></ol></nav>
+<nav class="strip" aria-label="Chapters"><a class="shome" href="index.html" aria-label="Home" title="Home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 11h12v9.5H14v-5h-4v5H6z" fill="#fffdf6"/><path d="M2.5 12L12 3.5l9.5 8.5" fill="none" stroke="#f2c14e" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></a><ol id="strip"></ol></nav>
 <div class="app" id="app">
   <div class="page paper">
     <div class="head">
