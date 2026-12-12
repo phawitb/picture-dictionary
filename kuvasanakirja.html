@@ -884,8 +884,11 @@ function startQuiz() {
   hug(true);
   next();
 }
+// takes the red off every wrong pick, not just the last one (a quick second wrong tap restarts the timer)
+const unbad = () => { clearTimeout(badTimer); document.querySelectorAll(".bad").forEach(e => e.classList.remove("bad")); };
 function next() {
   qbar.classList.remove("ok", "no");
+  unbad();
   if (!quiz.order.length) {
     qmsg.textContent = "Well done! 🎉"; quiz.target = null; return;
   }
@@ -917,8 +920,9 @@ function answer(w, el) {
     hint();
     player.pause(); buzz();
     const wrong = document.querySelectorAll(`.hot[data-w="${w}"], .card[data-w="${w}"]`);
-    wrong.forEach(e => { e.classList.remove("bad"); void e.getBoundingClientRect(); e.classList.add("bad"); });
-    clearTimeout(badTimer); badTimer = setTimeout(() => wrong.forEach(e => e.classList.remove("bad")), 900);
+    unbad();
+    wrong.forEach(e => { void e.getBoundingClientRect(); e.classList.add("bad"); });
+    badTimer = setTimeout(unbad, 900);
     clearTimeout(againTimer); againTimer = setTimeout(() => quiz.target && play(quiz.target), 450);
   }
 }
@@ -928,7 +932,7 @@ function hug(on) {
 }
 function stopQuiz() {
   endCoach(); clearTimeout(nextTimer); scene.classList.remove("qen"); app.classList.remove("qen");
-  quiz.on = false; quiz.target = null; qbar.hidden = true; app.classList.remove("quiz"); strip.parentNode.hidden = false;
+  quiz.on = false; quiz.target = null; unbad(); qbar.hidden = true; app.classList.remove("quiz"); strip.parentNode.hidden = false;
   hug(false);
   scene.classList.toggle("nolabels", labelsBtn.getAttribute("aria-pressed") !== "true");
 }
