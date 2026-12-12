@@ -185,27 +185,30 @@ body { background: var(--paper) !important; }
   .prog { gap: 6px; font-size: .8em; } .prog .lbl { display: none; } .bar { width: 54px; height: 10px; }
   .main { grid-template-columns: 1fr; }
   .topics { position: sticky; top: 0; z-index: 5; background: var(--paper); flex-direction: row; overflow-x: auto; scrollbar-width: none;
-    border-right: 0; border-bottom: 2px dashed var(--line); padding: 6px 8px; gap: 4px; scroll-snap-type: x proximity; 
+    border-right: 0; border-bottom: 2px dashed var(--line); padding: 4px 8px; gap: 4px; scroll-snap-type: x proximity; 
     /* the installed app draws under the phone's status bar: keep the strip below it when it sticks to the top */
-    padding-top: calc(6px + env(safe-area-inset-top, 0px)); }
+    padding-top: calc(4px + env(safe-area-inset-top, 0px)); }
   .topics::-webkit-scrollbar { display: none; }
   /* scrolling down tucks the strip away; scrolling up brings it back */
   .topics { transition: transform .25s ease; }
   .topics.away { transform: translateY(-100%); }
   .topics li { flex: none; scroll-snap-align: start; }
-  .topic { grid-template-columns: auto; justify-items: center; width: auto; min-width: 64px; gap: 1px; padding: 4px 6px; border-radius: 10px; text-align: center; }
+  /* compact chips: small picture beside the name, the progress dots under it */
+  .topic { grid-template-columns: auto auto; align-items: center; width: auto; gap: 0 5px; padding: 3px 8px 3px 5px; border-radius: 10px; }
   .topic[aria-current="true"] { box-shadow: none; }
-  .topic .n { display: none; } .topic svg { width: 26px; height: 26px; }
-  .topic .t { align-items: center; } .topic .f { font-size: .7em; } .topic .e { display: none; } .dots { gap: 2px; margin-top: 2px; } .dots b { width: 4px; height: 4px; }
+  .topic .n { display: none; } .topic svg { width: 22px; height: 22px; }
+  .topic .f { font-size: .72em; white-space: nowrap; } .topic .e { display: none; } .dots { gap: 2px; margin-top: 2px; } .dots b { width: 3px; height: 3px; }
   .panel { padding: 10px 12px 14px; scroll-margin-top: var(--tsh, 60px); }
-  .phead { gap: 8px; margin: -10px -12px 10px; padding: 8px 12px 10px; }
+  /* one line: the topic's name (English under it) on the left, the buttons on the right */
+  .phead { gap: 8px; margin: -10px -12px 10px; padding: 6px 12px; flex-wrap: nowrap; }
+  .phead > div:not(.acts) { flex: 1; min-width: 0; }
   /* the topic's name and buttons ride along under the topic strip: both slide away going down, both come back going up */
   .phead { position: sticky; top: var(--tsh, 60px); z-index: 4; background: var(--paper); border-bottom: 2px dashed var(--line); transition: transform .25s ease; }
   .phead.away { transform: translateY(calc(-100% - var(--tsh, 60px))); }
   .phead .pic, .phead .k { display: none; }
-  .phead h2 { font-size: 1.45em; display: inline; } .phead .en { display: inline; font-size: .95em; margin-left: 6px; }
-  .acts { margin-left: 0; width: 100%; gap: 6px; flex-wrap: nowrap; } .acts .tbtn { height: 2.2em; padding: 0 .8em; justify-content: center; box-shadow: 0 2px 0 rgba(36, 48, 58, .25); }
-  #all span { display: none; } #prac { flex: 1; }
+  .phead h2 { font-size: 1.15em; line-height: 1.1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .phead .en { display: block; font-size: .72em; line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .acts { margin-left: auto; flex: none; gap: 5px; flex-wrap: nowrap; } .acts .tbtn { height: 2em; padding: 0 .65em; font-size: .9em; justify-content: center; box-shadow: 0 2px 0 rgba(36, 48, 58, .25); }
+  #all span { display: none; }
   .list { gap: 12px; } .row .fi { font-size: 1.2em; }
   .row { display: grid; grid-template-columns: 1fr auto; grid-template-areas: "pic pic" "txt btns"; align-items: center; gap: 8px 6px; padding: 8px 8px 10px; }
   .row .pic { grid-area: pic; } .row .txt { grid-area: txt; padding: 0 2px 0 4px; } .row .btns { grid-area: btns; padding: 0; gap: 4px; }
