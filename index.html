@@ -72,7 +72,7 @@ body { background: var(--paper); padding: var(--top, env(safe-area-inset-top, 0p
    Phones and computers are untouched: their inset is either small enough or 0. */
 @media (min-width: 700px) and (min-height: 700px) { :root { --top: calc(env(safe-area-inset-top, 0px) * 2.3); } }
 /* the iPad app may report no safe area at all while its status bar still sits over the page */
-@media (display-mode: standalone) and (pointer: coarse) and (min-width: 700px) and (min-height: 700px) { :root { --top: max(48px, calc(env(safe-area-inset-top, 0px) * 2.3)); } }
+@media (display-mode: standalone) and (pointer: coarse) and (min-width: 700px) and (min-height: 700px) { :root { --top: max(38px, calc(env(safe-area-inset-top, 0px) * 2.3)); } }
 .paper { border-radius: 0; box-shadow: none; }
 @media (max-width: 600px) {
   header { gap: 10px; flex-wrap: wrap; }
