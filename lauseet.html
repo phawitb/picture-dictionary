@@ -32,7 +32,9 @@ body {
   padding: max(12px, env(safe-area-inset-top, 0px)) max(12px, env(safe-area-inset-right, 0px)) 20px max(12px, env(safe-area-inset-left, 0px));
 }
 button { font: inherit; color: inherit; }
-.paper { width: min(1180px, 100%); margin: 0 auto; background: var(--paper); border-radius: 18px; box-shadow: 0 1px 0 var(--paper-edge), 0 18px 40px rgba(0, 0, 0, .35); }
+/* the paper fills the whole screen in every mode; no desk around it */
+body { background: var(--paper) !important; }
+.paper { width: min(1180px, 100%); margin: 0 auto; background: var(--paper); }
 
 /* top bar */
 .top { display: flex; align-items: center; gap: 14px; padding: 18px 24px 14px; border-bottom: 2px dashed var(--line); }
@@ -153,9 +155,6 @@ button { font: inherit; color: inherit; }
 @media (max-width: 540px) { .list { grid-template-columns: 1fr; } }
 /* phones: topics become a strip that scrolls sideways */
 @media (max-width: 760px) {
-  /* the paper fills the whole screen; no desk around it */
-  body { padding: 0; background: var(--paper); }
-  .paper { border-radius: 0; box-shadow: none; padding-top: env(safe-area-inset-top, 0px); padding-bottom: env(safe-area-inset-bottom, 0px); }
   .top { padding: 8px 12px; gap: 10px; }
   .top h1 { font-size: 1.3em; } .top .sub { display: none; } .nbtn { height: 2.1em; min-width: 2.1em; }
   .prog { gap: 6px; font-size: .8em; } .prog .lbl { display: none; } .bar { width: 54px; height: 10px; }
