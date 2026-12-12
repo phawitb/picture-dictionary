@@ -67,7 +67,10 @@ a.card:focus-visible { outline: 4px solid var(--sun); outline-offset: 3px; }
 .ioshint svg { width: 1.1em; height: 1.1em; vertical-align: -.2em; }
 .ioshint button { all: unset; cursor: pointer; position: absolute; right: .7em; top: 50%; transform: translateY(-50%); font-weight: 800; color: var(--muted); }
 /* the paper fills the whole screen in every mode; no desk around it */
-body { background: var(--paper); padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px) env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px); }
+body { background: var(--paper); padding: var(--top, env(safe-area-inset-top, 0px)) env(safe-area-inset-right, 0px) env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px); }
+/* iPad (iPadOS 26) blurs the page under the status bar well past the safe area, so big screens keep clear of the whole blur.
+   Phones and computers are untouched: their inset is either small enough or 0. */
+@media (min-width: 700px) and (min-height: 700px) { :root { --top: calc(env(safe-area-inset-top, 0px) * 2.3); } }
 .paper { border-radius: 0; box-shadow: none; }
 @media (max-width: 600px) {
   header { gap: 10px; flex-wrap: wrap; }

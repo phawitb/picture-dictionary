@@ -31,6 +31,9 @@ body {
   background: radial-gradient(ellipse at 50% 0%, var(--desk-2), var(--desk) 70%) fixed, var(--desk);
   padding: max(12px, env(safe-area-inset-top, 0px)) max(12px, env(safe-area-inset-right, 0px)) 20px max(12px, env(safe-area-inset-left, 0px));
 }
+/* iPad (iPadOS 26) blurs the page under the status bar well past the safe area, so big screens keep clear of the whole blur.
+   Phones and computers are untouched: their inset is either small enough or 0. */
+@media (min-width: 700px) and (min-height: 700px) { :root { --top: calc(env(safe-area-inset-top, 0px) * 2.3); } }
 button { font: inherit; color: inherit; }
 /* the paper fills the whole screen in every mode; no desk around it */
 body { background: var(--paper) !important; }
@@ -156,7 +159,7 @@ body { background: var(--paper) !important; }
 /* wider screens: the header and the topic list stay put; only the sentences scroll */
 @media (min-width: 761px) {
   body { padding-top: 0; }
-  .top { position: sticky; top: 0; z-index: 6; background: var(--paper); padding-top: max(18px, env(safe-area-inset-top, 0px)); }
+  .top { position: sticky; top: 0; z-index: 6; background: var(--paper); padding-top: max(18px, var(--top, env(safe-area-inset-top, 0px))); }
   .topics { position: sticky; top: var(--toph, 90px); align-self: start; max-height: calc(100vh - var(--toph, 90px)); overflow-y: auto; scrollbar-width: thin; box-sizing: border-box; }
   /* the open topic's name and its buttons sit in the header (moved there by the script below) */
   .top .sub { display: none; }

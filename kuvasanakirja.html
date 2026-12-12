@@ -372,7 +372,10 @@ body { display: flex; flex-direction: column; gap: 8px; }
 /* game mode: just the picture and the cards, no header */
 .app.quiz .head { display: none; }
 /* the paper fills the whole screen in every mode; no desk around it */
-body { margin: 0; padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px) 0 env(safe-area-inset-left, 0px); gap: 0; background: var(--paper); }
+body { margin: 0; padding: var(--top, env(safe-area-inset-top, 0px)) env(safe-area-inset-right, 0px) 0 env(safe-area-inset-left, 0px); gap: 0; background: var(--paper); }
+/* iPad (iPadOS 26) blurs the page under the status bar well past the safe area, so big screens keep clear of the whole blur.
+   Phones and computers are untouched: their inset is either small enough or 0. */
+@media (min-width: 700px) and (min-height: 700px) { :root { --top: calc(env(safe-area-inset-top, 0px) * 2.3); } }
 .paper { border-radius: 0; box-shadow: none; }
 .strip { background: var(--paper); border-top: 2px dashed var(--paper-edge); padding-top: 2px; padding-bottom: max(14px, env(safe-area-inset-bottom, 0px)); }
 .strip button { background: #f6f1e4; box-shadow: none; border-color: #e4dccb; }
