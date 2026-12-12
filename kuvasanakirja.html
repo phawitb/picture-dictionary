@@ -198,7 +198,9 @@ body {
   .app.listmode .wl.paper, .app .flip .front > .wl.paper, .app .leafpg > .wl.paper { --h: min(100cqh - 10px, 100cqw * 7.45 / 9); padding: calc((100cqh - var(--h)) / 2 + var(--h) * .015) calc((100cqw - min(100cqw, var(--h) * 2.4)) / 2 + var(--h) * .015) 0; }
   .wl .head { font-size: clamp(8px, calc(var(--h) * .021), 26px); padding-left: .4em; }
   .wl .nav { min-height: 2.93em; }
-  .title-btn { font-size: calc(3em * var(--k, 1)); }
+  /* three lines: Finnish, English, the buttons; every title at the size the longest one needs */
+  .head > .titlerow { flex-direction: column; align-items: flex-start; row-gap: 0; }
+  .title-btn { font-size: calc(1.72em * var(--k3, 1)); }
   .scene-wrap { grid-column: 2 / -2; grid-row: 2 / -2; }
   .words { display: contents; }
   .card { grid-column: var(--c); grid-row: var(--r); }
@@ -222,7 +224,7 @@ body {
   .page > *, .card { font-size: 11px; }
   .head { grid-column: 1; grid-row: 1; flex-direction: row; flex-wrap: nowrap; align-items: center; gap: .6em; padding-left: 0; }
   .head .nav { flex: none; }
-  .titlerow { min-width: 0; flex-wrap: nowrap; overflow: hidden; }
+  .titlerow, .head > .titlerow { min-width: 0; flex-direction: row; align-items: baseline; flex-wrap: nowrap; overflow: hidden; }
   .title-btn { font-size: calc(2em * var(--k, 1)); white-space: nowrap; }
   .scene-wrap { grid-column: 1; grid-row: 2; min-height: 0; }
   .words {
@@ -569,7 +571,7 @@ function show(d) {
   cur = d; AUDIO = d.audio; WORDS = d.words;
   app.classList.toggle("listpage", !!d.list);
   document.title = `${d.fi} · Kuvasanakirja`;
-  titleBtn.textContent = d.fi; titleBtn.style.setProperty("--k", Math.max(.5, Math.min(1, 12 / d.fi.length))); $("#titleen").textContent = d.en; titleBtn.dataset.w = d.tw; titleBtn.setAttribute("aria-label", `${d.fi} — play sound`);
+  titleBtn.textContent = d.fi; titleBtn.style.setProperty("--k", Math.max(.5, Math.min(1, 12 / d.fi.length))); titleBtn.style.setProperty("--k3", Math.min(1, 21 / d.fi.length)); $("#titleen").textContent = d.en; titleBtn.dataset.w = d.tw; titleBtn.setAttribute("aria-label", `${d.fi} — play sound`);
   scene.setAttribute("aria-label", `${d.en} picture — tap a thing to hear its name`);
   stopAll(); unlight(); defsEl.innerHTML = d.defs;
   // words that carry a position get their picture placed in the scene; others are drawn in the chapter art
