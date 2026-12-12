@@ -153,7 +153,9 @@ button { font: inherit; color: inherit; }
 @media (max-width: 540px) { .list { grid-template-columns: 1fr; } }
 /* phones: topics become a strip that scrolls sideways */
 @media (max-width: 760px) {
-  body { padding-top: 8px; }
+  /* the paper fills the whole screen; no desk around it */
+  body { padding: 0; background: var(--paper); }
+  .paper { border-radius: 0; box-shadow: none; padding-top: env(safe-area-inset-top, 0px); padding-bottom: env(safe-area-inset-bottom, 0px); }
   .top { padding: 8px 12px; gap: 10px; }
   .top h1 { font-size: 1.3em; } .top .sub { display: none; } .nbtn { height: 2.1em; min-width: 2.1em; }
   .prog { gap: 6px; font-size: .8em; } .prog .lbl { display: none; } .bar { width: 54px; height: 10px; }

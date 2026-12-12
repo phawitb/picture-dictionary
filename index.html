@@ -65,6 +65,13 @@ a.card:focus-visible { outline: 4px solid var(--sun); outline-offset: 3px; }
 .ioshint { margin: -8px 0 18px; padding: .6em 2.4em .6em .9em; position: relative; background: #fdf0c8; border: 2px solid var(--sun); border-radius: 12px; font-weight: 700; font-size: .92em; }
 .ioshint svg { width: 1.1em; height: 1.1em; vertical-align: -.2em; }
 .ioshint button { all: unset; cursor: pointer; position: absolute; right: .7em; top: 50%; transform: translateY(-50%); font-weight: 800; color: var(--muted); }
+@media (max-width: 600px) {
+  body { padding: 0; background: var(--paper); }
+  header { gap: 10px; flex-wrap: wrap; }
+  header svg { width: 48px; height: 48px; }
+  .install { font-size: 14px; }
+  .paper { border-radius: 0; box-shadow: none; min-height: 100vh; padding-top: max(18px, env(safe-area-inset-top, 0px)); padding-bottom: max(18px, env(safe-area-inset-bottom, 0px)); }
+}
 footer { margin-top: 22px; color: var(--muted); font-size: .85em; text-align: center; }
 </style>
 <body>
