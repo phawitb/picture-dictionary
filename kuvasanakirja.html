@@ -342,7 +342,12 @@ body {
 .wl-row .ch a { color: inherit; text-decoration: none; padding: 0 .15em; border-radius: 3px; }
 .wl-row .ch a:hover { color: var(--berry); text-decoration: underline; }
 .wl-empty { color: #8a7f6a; padding: 1em 0; }
-.wl-sel { width: min(260px, 100%); cursor: pointer; }
+/* A–Ö or by chapter: two pills joined like a switch */
+.wl-seg { display: inline-flex; border: 2px solid #d8cfb8; border-radius: 999px; padding: 3px; background: #fff; flex: none; }
+.wl-seg input { position: absolute; opacity: 0; pointer-events: none; }
+.wl-seg span { display: block; padding: .3em .9em; border-radius: 999px; font-weight: 800; font-size: .9em; color: var(--muted, #6b6252); cursor: pointer; white-space: nowrap; }
+.wl-seg input:checked + span { background: var(--spruce); color: #fff; }
+.wl-seg input:focus-visible + span { outline: 2px solid var(--sun); }
 .wl-chh { font-size: 1.25em; color: var(--ink); break-inside: avoid; }
 .wl-chh .n { color: var(--berry); margin-right: .25em; } .wl-chh small { font: 700 .62em var(--font-body); color: var(--spruce); margin-left: .4em; }
 /* chapter strip: index tabs along the foot of the book, scroll sideways, the open chapter stands out */
@@ -478,7 +483,9 @@ body { margin: 0; padding: env(safe-area-inset-top, 0px) env(safe-area-inset-rig
       <div class="titlerow">
         <h1 class="wl-title">Word list</h1>
         <input class="wl-search" id="wlq" type="search" placeholder="Search" aria-label="Search words" autocomplete="off">
-        <select class="wl-search wl-sel" id="wlch" aria-label="Show words by chapter"></select>
+        <div class="wl-seg" id="wlch" role="radiogroup" aria-label="Order of words">
+          <label><input type="radio" name="wlby" value="" checked><span>A–Ö</span></label><label><input type="radio" name="wlby" value="by"><span>By chapter</span></label>
+        </div>
         <span class="wl-count" id="wlcount"></span>
       </div>
     </div>
@@ -1017,16 +1024,13 @@ const WORDLIST = [["aakkoset", "alphabet", [20]], ["aallot", "waves", [34]], ["a
 const wlCols = $("#wlcols"), wlQ = $("#wlq");
 const WL_BY = Object.fromEntries(WORDLIST.map(e => [e[0], e]));
 const fold = s => s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
-// which words: all A–Ö, all grouped by chapter, or one chapter's words
+// the words A–Ö, or grouped by chapter
 const wlCh = $("#wlch");
-wlCh.innerHTML = `<option value="">All words · A–Ö</option><option value="by">By chapter</option>`
-  + CHAPTERS.map(([id, fi, en], c) => id === "sanasto" ? "" : `<option value="${c}">${c + 1} ${fi} — ${en}</option>`).join("");
 function renderList() {
-  const q = fold(wlQ.value.trim()), by = wlCh.value;
-  let hits = WORDLIST.filter(([fi, en, chs]) => (!q || fold(fi).includes(q) || fold(en).includes(q)) && (by === "" || by === "by" || chs.includes(+by)));
+  const q = fold(wlQ.value.trim()), by = wlCh.querySelector(":checked").value;
+  let hits = WORDLIST.filter(([fi, en]) => !q || fold(fi).includes(q) || fold(en).includes(q));
   // by chapter: each chapter's words under its name (a word in two chapters shows in both)
   if (by === "by") hits = CHAPTERS.flatMap((c, i) => hits.filter(e => e[2].includes(i)).map(e => [...e, i]));
-  else if (by) hits = hits.map(e => [...e, +by]);   // one chapter: its name on top, no A–Ö letters
   let html = "", last = "";
   const pics = LOADED.kuvat;
   for (const [fi, en, chs, ci] of hits) {
