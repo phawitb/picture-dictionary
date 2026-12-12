@@ -337,9 +337,9 @@ body { display: flex; flex-direction: column; gap: 8px; }
 .strip svg { width: 60px; height: 30px; display: block; }
 .strip .n { color: var(--berry); margin-right: 3px; }
 /* the paper fills the whole screen in every mode; no desk around it */
-body { padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px) 0 env(safe-area-inset-left, 0px); gap: 0; background: var(--paper); }
+body { margin: 0; padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px) 0 env(safe-area-inset-left, 0px); gap: 0; background: var(--paper); }
 .paper { border-radius: 0; box-shadow: none; }
-.strip { background: var(--paper); border-top: 2px dashed var(--paper-edge); padding-top: 2px; }
+.strip { background: var(--paper); border-top: 2px dashed var(--paper-edge); padding-top: 2px; padding-bottom: max(14px, env(safe-area-inset-bottom, 0px)); }
 .strip button { background: #f6f1e4; box-shadow: none; border-color: #e4dccb; }
 .strip button[aria-current="true"] { background: #fdf0c8; border-color: var(--sun); box-shadow: 0 2px 0 #b8892a; transform: none; }
 @media (orientation: portrait) and (max-width: 760px) {
