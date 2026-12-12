@@ -863,7 +863,7 @@ function startQuiz() {
     const f = easiest();
     quiz.order = quiz.order.filter(w => w !== f); quiz.order.push(f);
   }
-  app.classList.add("quiz"); scene.classList.add("nolabels"); qbar.hidden = false;
+  app.classList.add("quiz"); strip.parentNode.hidden = true; scene.classList.add("nolabels"); qbar.hidden = false;
   hug(true);
   next();
 }
@@ -911,7 +911,7 @@ function hug(on) {
 }
 function stopQuiz() {
   endCoach(); clearTimeout(nextTimer); scene.classList.remove("qen"); app.classList.remove("qen");
-  quiz.on = false; quiz.target = null; qbar.hidden = true; app.classList.remove("quiz");
+  quiz.on = false; quiz.target = null; qbar.hidden = true; app.classList.remove("quiz"); strip.parentNode.hidden = false;
   hug(false);
   scene.classList.toggle("nolabels", labelsBtn.getAttribute("aria-pressed") !== "true");
 }
