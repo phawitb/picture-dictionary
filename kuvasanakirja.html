@@ -211,6 +211,30 @@ body {
   }
 }
 
+/* ---------- phone on its side: the picture big on the left, all the word cards together on the right ---------- */
+@media (orientation: landscape) and (max-height: 500px) {
+  .page {
+    height: 100cqh; width: 100cqw; padding: 6px 8px; gap: 4px 10px;
+    grid-template-columns: minmax(0, 1fr) clamp(190px, 34cqw, 330px);
+    grid-template-rows: auto minmax(0, 1fr);
+  }
+  .page > *, .card { font-size: 11px; }
+  .head { grid-column: 1; grid-row: 1; flex-direction: row; flex-wrap: nowrap; align-items: center; gap: .6em; padding-left: 0; }
+  .head .nav { flex: none; }
+  .titlerow { min-width: 0; flex-wrap: nowrap; overflow: hidden; }
+  .title-btn { font-size: calc(2em * var(--k, 1)); white-space: nowrap; }
+  .scene-wrap { grid-column: 1; grid-row: 2; min-height: 0; }
+  .words {
+    grid-column: 2; grid-row: 1 / -1; min-height: 0; overflow-y: auto; overscroll-behavior: contain;
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); align-content: start; gap: 2px; grid-auto-rows: max-content;
+    border-left: 2px dashed var(--paper-edge); padding-left: 8px;
+  }
+  .card { grid-column: auto; grid-row: auto; display: grid; grid-template-rows: 40px auto auto; justify-items: center; align-content: start; padding: 3px 0; }
+  .icon { display: block; width: 100%; max-width: none; height: 40px; max-height: 40px; }
+  .fi { font-size: 12px; } .th { display: block; font-size: 10.5px; }
+  .app.listmode .wl.paper, .app .flip .front > .wl.paper, .app .leafpg > .wl.paper { padding: 8px 10px 0; }
+}
+
 /* ---------- portrait: picture stays, word list scrolls ---------- */
 @media (orientation: portrait) {
   .quizbar { font-size: 11px; top: 3%; right: 2%; gap: 5px; }
@@ -349,8 +373,13 @@ body { margin: 0; padding: env(safe-area-inset-top, 0px) env(safe-area-inset-rig
   .nav .where { min-width: 0; padding: 0 .15em; }
   .head .scene-tools { margin-left: auto; flex: none; }
 }
-@media (max-width: 560px) { .strip button { min-width: 60px; padding: 3px 7px 2px; font-size: 11px; } .strip svg { width: 48px; height: 24px; } }
-@media (max-height: 500px) { .strip svg { display: none; } .strip button { padding: 3px 9px; } }
+/* a low strip: the little picture beside the name, one line */
+.strip ol { padding: 5px 26px 4px; }
+.strip button { display: flex; align-items: center; gap: 5px; min-width: 0; padding: 3px 9px 3px 6px; }
+.strip svg { width: 30px; height: 20px; flex: none; }
+.strip { padding-bottom: max(8px, env(safe-area-inset-bottom, 0px)); }
+@media (max-width: 560px) { .strip button { font-size: 11px; } .strip svg { width: 26px; height: 18px; } }
+@media (max-height: 500px) { .strip ol { padding-top: 3px; padding-bottom: 2px; } .strip { padding-bottom: max(4px, env(safe-area-inset-bottom, 0px)); } }
 /* page turning: a copy of the old page lifts from its outer edge and swings over the hinge like a book leaf */
 .app { touch-action: pan-y pinch-zoom; }
 .flip { position: absolute; z-index: 5; perspective: 3200px; pointer-events: none; }
