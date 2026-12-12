@@ -255,9 +255,9 @@ body { background: var(--paper) !important; }
           </g></symbol><symbol id="s-vesi" viewBox="0 0 30 80"><g stroke="#24303a" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"><rect x="13" y="2" width="8" height="8" rx="2" fill="#3b6fb6"/><path d="M12 10H18Q26 18 26 26V76H4V26Q4 18 12 10Z" fill="#d7efff"/><rect x="4" y="36" width="22" height="18" fill="#7fc0ea"/></g></symbol><symbol id="s-viikonloppu" viewBox="0 0 110 80"><g stroke="#24303a" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"><rect x="6" y="10" width="98" height="62" rx="6" fill="#ffffff"/><rect x="6" y="10" width="98" height="16" rx="6" fill="#f2a541"/><rect x="6" y="18" width="98" height="8" fill="#f2a541"/><text x="32" y="22" font-size="10" font-weight="800" fill="#ffffff" stroke="none" text-anchor="middle" font-family="Nunito, sans-serif">LA</text><text x="78" y="22" font-size="10" font-weight="800" fill="#ffffff" stroke="none" text-anchor="middle" font-family="Nunito, sans-serif">SU</text><path d="M55 26V72" fill="none" stroke="#24303a" stroke-width="2"/><circle cx="32" cy="48" r="12" fill="#f2c14e"/><path d="M66 58Q66 38 78 36Q90 38 90 58Z" fill="#c8362f"/><path d="M78 36V32" fill="none" stroke="#24303a" stroke-width="2"/></g></symbol><symbol id="s-wc" viewBox="0 0 100 110"><g stroke="#24303a" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"><rect x="26" y="6" width="50" height="36" rx="4" fill="#ffffff"/><path d="M20 54H80Q82 80 60 84L64 104H36L40 84Q18 80 20 54Z" fill="#ffffff"/><ellipse cx="50" cy="54" rx="30" ry="7" fill="#e8eef4"/><rect x="66" y="12" width="8" height="4" rx="2" fill="#b9c4cc"/></g></symbol></svg>
 <div class="paper">
   <header class="top">
-    <a class="nbtn" href="index.html" aria-label="Etusivu — home" title="Etusivu — home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11l8-6 8 6M6 10v9h12v-9"/></svg></a>
+    <a class="nbtn" href="index.html" aria-label="Home" title="Home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11l8-6 8 6M6 10v9h12v-9"/></svg></a>
     <div><h1>100 peruslausetta</h1><div class="sub">100 basic sentences</div></div>
-    <div class="prog" title="Osaan — sentences I know"><span><span class="lbl">Osaan </span><span id="kn">0</span> / 100</span><span class="bar"><i id="knb" style="width:0"></i></span></div>
+    <div class="prog" title="Sentences I know"><span><span class="lbl">Known </span><span id="kn">0</span> / 100</span><span class="bar"><i id="knb" style="width:0"></i></span></div>
   </header>
   <div class="main">
     <ul class="topics" id="topics"></ul>
@@ -266,9 +266,9 @@ body { background: var(--paper) !important; }
         <div class="pic" id="ppic"></div>
         <div><div class="k" id="pk"></div><h2 id="pfi"></h2><div class="en" id="pen"></div></div>
         <div class="acts">
-          <button class="tbtn" id="all" type="button"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 5l12 7-12 7z"/></svg><span>Kuuntele kaikki</span></button>
-          <button class="tbtn" id="hide" type="button" aria-pressed="false" title="Piilota englanti — hide English"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>EN</button>
-          <button class="tbtn go" id="prac" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/></svg>Harjoittele</button>
+          <button class="tbtn" id="all" type="button"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 5l12 7-12 7z"/></svg><span>Play all</span></button>
+          <button class="tbtn" id="hide" type="button" aria-pressed="false" title="Hide English"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>EN</button>
+          <button class="tbtn go" id="prac" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/></svg>Practice</button>
         </div>
       </div>
       <ol class="list" id="list"></ol>
@@ -279,7 +279,7 @@ body { background: var(--paper) !important; }
 
 <div class="ov" id="ov" hidden>
   <div class="box paper" role="dialog" aria-modal="true" aria-labelledby="bt">
-    <div class="bh"><h3 id="bt">Harjoittele</h3><button class="nbtn" id="close" type="button" aria-label="Sulje — close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+    <div class="bh"><h3 id="bt">Practice</h3><button class="nbtn" id="close" type="button" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
     <div id="bx"></div>
   </div>
 </div>
@@ -311,7 +311,7 @@ function say(s, slow, done) {
   player.play().catch(() => {});
 }
 function stopAll() { chain = null; player.pause(); player.onended = null; document.querySelectorAll(".row.playing").forEach(r => r.classList.remove("playing")); setAllBtn(false); }
-function setAllBtn(on) { $("all").querySelector("span").textContent = on ? "Pysäytä" : "Kuuntele kaikki"; $("all").setAttribute("aria-pressed", on); }
+function setAllBtn(on) { $("all").querySelector("span").textContent = on ? "Stop" : "Play all"; $("all").setAttribute("aria-pressed", on); }
 function playAll() {
   if (chain) return stopAll();
   const list = TOPICS[cur].s, id = {}; chain = id; setAllBtn(true);
@@ -337,16 +337,16 @@ function show(i, scroll) {
   document.querySelectorAll(".topic").forEach((b, j) => b.setAttribute("aria-current", j === cur));
   const tb = document.querySelector(`.topic[data-i="${cur}"]`); tb && tb.scrollIntoView({ block: "nearest", inline: "nearest" });
   $("ppic").innerHTML = t.icon.replace("<g", '<svg viewBox="0 0 64 64" aria-hidden="true"><g') + "</svg>";
-  $("pk").textContent = `Aihe ${cur + 1} / ${TOPICS.length} · lauseet ${t.s[0].n}–${t.s[9].n}`;
+  $("pk").textContent = `Topic ${cur + 1} / ${TOPICS.length} · sentences ${t.s[0].n}–${t.s[9].n}`;
   $("pfi").textContent = t.fi; $("pen").textContent = t.en;
   $("list").innerHTML = t.s.map(s => `<li class="row${known.has(s.n) ? " known" : ""}" data-n="${s.n}">
     <span class="num">${s.n}</span>
     ${pic(s)}
-    <div class="txt"><div class="fi" title="Kuuntele">${s.fi}</div><div class="en">${s.en}</div></div>
+    <div class="txt"><div class="fi" title="Listen">${s.fi}</div><div class="en">${s.en}</div></div>
     <div class="btns">
-      <button class="ibtn play" type="button" data-act="play" aria-label="Kuuntele — listen" title="Kuuntele">${PLAY}</button>
-      <button class="ibtn" type="button" data-act="slow" aria-label="Hitaasti — slowly" title="Hitaasti — slowly">${SLOW}</button>
-      <button class="ibtn tick" type="button" data-act="know" aria-pressed="${known.has(s.n)}" aria-label="Osaan — I know this" title="Osaan — I know this">${TICK}</button>
+      <button class="ibtn play" type="button" data-act="play" aria-label="Listen" title="Listen">${PLAY}</button>
+      <button class="ibtn" type="button" data-act="slow" aria-label="Slowly" title="Slowly">${SLOW}</button>
+      <button class="ibtn tick" type="button" data-act="know" aria-pressed="${known.has(s.n)}" aria-label="I know this" title="I know this">${TICK}</button>
     </div></li>`).join("");
   $("prevt").textContent = TOPICS[(cur + 9) % 10].fi; $("nextt").textContent = TOPICS[(cur + 1) % 10].fi;
   if (scroll) innerWidth <= 760 ? $("panel").scrollIntoView({ block: "start" }) : scrollTo({ top: 0 });
@@ -371,11 +371,11 @@ $("hide").onclick = () => setHide(!hideEn);
 const shuffle = a => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; };
 let Q = null;
 function openPrac() {
-  stopAll(); $("ov").hidden = false; $("bt").textContent = "Harjoittele · " + TOPICS[cur].fi;
-  $("bx").innerHTML = `<p style="margin:0 0 4px;color:var(--muted);font-weight:700">10 lausetta · valitse tapa — choose a way</p><div class="modes">
-    <button class="mode" type="button" data-m="listen"><span class="ic">🎧</span><span><b>Kuuntele ja valitse</b><span>Listen to the Finnish, pick the English meaning</span></span></button>
-    <button class="mode" type="button" data-m="say"><span class="ic">💬</span><span><b>Sano suomeksi</b><span>See the English, say it in Finnish, then check</span></span></button>
-    <button class="mode" type="button" data-m="mix"><span class="ic">🔀</span><span><b>Sekalaiset</b><span>Listen and choose · 10 sentences from all topics</span></span></button></div>`;
+  stopAll(); $("ov").hidden = false; $("bt").textContent = "Practice · " + TOPICS[cur].fi;
+  $("bx").innerHTML = `<p style="margin:0 0 4px;color:var(--muted);font-weight:700">10 sentences · choose a way</p><div class="modes">
+    <button class="mode" type="button" data-m="listen"><span class="ic">🎧</span><span><b>Listen and choose</b><span>Listen to the Finnish, pick the English meaning</span></span></button>
+    <button class="mode" type="button" data-m="say"><span class="ic">💬</span><span><b>Say it in Finnish</b><span>See the English, say it in Finnish, then check</span></span></button>
+    <button class="mode" type="button" data-m="mix"><span class="ic">🔀</span><span><b>Mixed</b><span>Listen and choose · 10 sentences from all topics</span></span></button></div>`;
   $("bx").querySelector(".mode").focus();
 }
 function closePrac() { stopAll(); Q = null; $("ov").hidden = true; }
@@ -393,7 +393,7 @@ $("bx").addEventListener("click", e => {
     if (Q.done) return; Q.done = true;
     const right = +b.dataset.n === s.n; if (right) Q.ok++;
     $("bx").querySelectorAll(".opt").forEach(o => { if (+o.dataset.n === s.n) o.classList.add("right"); else if (o === b) o.classList.add("wrong"); });
-    $("fb").className = "fb " + (right ? "ok" : "no"); $("fb").innerHTML = (right ? "Oikein! ✓ " : "Melkein — ") + `<span style="color:var(--ink)">${s.fi}</span>`;
+    $("fb").className = "fb " + (right ? "ok" : "no"); $("fb").innerHTML = (right ? "Correct! ✓ " : "Almost — ") + `<span style="color:var(--ink)">${s.fi}</span>`;
     $("nx").hidden = false; $("nx").focus();
   } else if (q === "show") {
     $("ans").hidden = false; b.hidden = true; $("judge").hidden = false; say(s);
@@ -410,23 +410,23 @@ function ask() {
   const head = `<div class="step">${Q.i + 1} / ${n}</div><div class="qbar"><i style="width:${Q.i / n * 100}%"></i></div>`;
   if (Q.mode === "listen") {
     const opts = shuffle([s, ...shuffle(Q.pool.filter(o => o.n !== s.n)).slice(0, 3)]);
-    $("bx").innerHTML = head + `<button class="big" type="button" data-q="hear" aria-label="Kuuntele uudelleen — listen again">${PLAY}</button>
-      <button class="tbtn slowl" type="button" data-q="slow">${SLOW} Hitaasti</button>
+    $("bx").innerHTML = head + `<button class="big" type="button" data-q="hear" aria-label="Listen again">${PLAY}</button>
+      <button class="tbtn slowl" type="button" data-q="slow">${SLOW} Slowly</button>
       <div class="opts">${opts.map(o => `<button class="opt" type="button" data-q="opt" data-n="${o.n}">${o.en}</button>`).join("")}</div>
-      <div class="fb" id="fb"></div><div class="row2"><button class="tbtn go" type="button" data-q="next" id="nx" hidden>Seuraava ›</button></div>`;
+      <div class="fb" id="fb"></div><div class="row2"><button class="tbtn go" type="button" data-q="next" id="nx" hidden>Next ›</button></div>`;
     setTimeout(() => say(s), 250);
   } else {
     $("bx").innerHTML = head + `<div class="card">${pic(s)}<div class="q">${s.en}</div><div class="a" id="ans" hidden>${s.fi}</div></div>
-      <button class="tbtn go" type="button" data-q="show">Näytä — show</button>
-      <div class="row2" id="judge" hidden><button class="tbtn" type="button" data-q="hear">${PLAY} Kuuntele</button>
-        <button class="tbtn" type="button" data-q="no">Harjoittelen vielä</button><button class="tbtn go" type="button" data-q="yes">${TICK} Osasin!</button></div>`;
+      <button class="tbtn go" type="button" data-q="show">Show</button>
+      <div class="row2" id="judge" hidden><button class="tbtn" type="button" data-q="hear">${PLAY} Listen</button>
+        <button class="tbtn" type="button" data-q="no">Still learning</button><button class="tbtn go" type="button" data-q="yes">${TICK} I knew it!</button></div>`;
     $("bx").querySelector("[data-q=show]").focus();
   }
 }
 function finish() {
-  const n = Q.list.length, msg = Q.ok === n ? "Täydellistä! 🎉" : Q.ok >= n * .7 ? "Hienoa! 👏" : "Hyvä alku — harjoitellaan lisää!";
-  $("bx").innerHTML = `<div class="step">${Q.mode === "say" ? "Osasit" : "Oikein"}</div><div class="score">${Q.ok} / ${n}</div><p style="font-weight:800;font-size:1.15em;margin:0 0 14px">${msg}</p>
-    <div class="row2"><button class="tbtn" type="button" data-q="menu">‹ Valikko</button><button class="tbtn go" type="button" data-q="again">Uudestaan</button></div>`;
+  const n = Q.list.length, msg = Q.ok === n ? "Perfect! 🎉" : Q.ok >= n * .7 ? "Well done! 👏" : "Good start — keep practising!";
+  $("bx").innerHTML = `<div class="step">${Q.mode === "say" ? "You knew" : "Correct"}</div><div class="score">${Q.ok} / ${n}</div><p style="font-weight:800;font-size:1.15em;margin:0 0 14px">${msg}</p>
+    <div class="row2"><button class="tbtn" type="button" data-q="menu">‹ Menu</button><button class="tbtn go" type="button" data-q="again">Again</button></div>`;
 }
 
 const start = TOPICS.findIndex(t => "#" + t.id === location.hash);

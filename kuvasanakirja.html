@@ -360,6 +360,9 @@ body { display: flex; flex-direction: column; gap: 8px; }
 .strip button[aria-current="true"] { background: #fdf0c8; border-color: var(--sun); box-shadow: 0 0 0 3px rgba(242, 193, 78, .45), 0 3px 0 #b8892a; transform: translateY(-3px); }
 .strip svg { width: 60px; height: 30px; display: block; }
 .strip .n { color: var(--berry); margin-right: 3px; }
+.strip { display: flex; align-items: center; }
+.strip ol { flex: 1; min-width: 0; padding-left: 14px; }
+.strip .pin { flex: none; margin-left: 10px; }
 /* game mode: just the picture and the cards, no header */
 .app.quiz .head { display: none; }
 /* the paper fills the whole screen in every mode; no desk around it */
@@ -374,7 +377,7 @@ body { margin: 0; padding: env(safe-area-inset-top, 0px) env(safe-area-inset-rig
   .head .scene-tools { margin-left: auto; flex: none; }
 }
 /* a low strip: the little picture beside the name, one line */
-.strip ol { padding: 5px 26px 4px; }
+.strip ol { padding: 5px 26px 4px 14px; }
 .strip button { display: flex; align-items: center; gap: 5px; min-width: 0; padding: 3px 9px 3px 6px; }
 .strip svg { width: 30px; height: 20px; flex: none; }
 .strip { padding-bottom: max(8px, env(safe-area-inset-bottom, 0px)); }
@@ -402,19 +405,19 @@ body { margin: 0; padding: env(safe-area-inset-top, 0px) env(safe-area-inset-rig
 .flip[data-dir="-1"] .back { background-image: linear-gradient(to right, rgba(60,45,20,.22), rgba(60,45,20,0) 35%, rgba(255,255,255,.5) 80%, rgba(60,45,20,.06)); }
 </style>
 
-<nav class="strip" aria-label="Luvut — chapters"><ol id="strip"></ol></nav>
+<nav class="strip" aria-label="Chapters"><ol id="strip"></ol></nav>
 <div class="app" id="app">
   <div class="page paper">
     <div class="head">
       <div class="nav">
-        <a class="nbtn" href="index.html" aria-label="Etusivu — home" title="Etusivu — home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11l8-6 8 6M6 10v9h12v-9"/></svg></a>
+        <a class="nbtn" href="index.html" aria-label="Home" title="Home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11l8-6 8 6M6 10v9h12v-9"/></svg></a>
         <button class="nbtn" id="prev" type="button" aria-label="Previous chapter"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
-        <span class="where">Luku <span id="chn">1</span> / <span id="chtot"></span></span>
+        <span class="where">Chapter <span id="chn">1</span> / <span id="chtot"></span></span>
         <button class="nbtn" id="next" type="button" aria-label="Next chapter"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
-        <button class="nbtn" id="tocbtn" type="button" aria-label="All chapters" title="Sisällys — contents"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" aria-hidden="true"><path d="M5 7h14M5 12h14M5 17h14"/></svg></button>
+        <button class="nbtn" id="tocbtn" type="button" aria-label="All chapters" title="Contents"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" aria-hidden="true"><path d="M5 7h14M5 12h14M5 17h14"/></svg></button>
         <div class="scene-tools">
-          <button class="tbtn quizgo" id="quizgo" type="button" title="Kuuntele ja etsi">▶ Game</button>
-          <button class="eye playall" id="playall" aria-pressed="false" type="button" aria-label="Play all words" title="Kuuntele kaikki — play all words">
+          <button class="tbtn quizgo" id="quizgo" type="button" title="Listen and find">▶ Game</button>
+          <button class="eye playall" id="playall" aria-pressed="false" type="button" aria-label="Play all words" title="Play all words">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <g class="go"><path d="M4 9h3l4-3.5v13L7 15H4z" fill="currentColor"/><path d="M15 9a4 4 0 0 1 0 6M17.5 6.5a7.5 7.5 0 0 1 0 11"/></g>
               <rect class="stop" x="7" y="7" width="10" height="10" rx="1.5" fill="currentColor"/>
@@ -429,7 +432,7 @@ body { margin: 0; padding: env(safe-area-inset-top, 0px) env(safe-area-inset-rig
     </div>
 
     <div class="scene-wrap">
-      <button class="eye scene-eye" id="labels" aria-pressed="false" type="button" aria-label="Show words in the picture" title="Näytä sanat — show words in the picture">
+      <button class="eye scene-eye" id="labels" aria-pressed="false" type="button" aria-label="Show words in the picture" title="Show words in the picture">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/>
           <path class="slash" d="M4 4l16 16"/>
@@ -437,11 +440,11 @@ body { margin: 0; padding: env(safe-area-inset-top, 0px) env(safe-area-inset-rig
       </button>
       <div class="quizbar" id="quizbar" hidden>
         <span class="msg" id="qmsg" aria-live="polite"></span>
-        <button class="qbtn play" id="qagain" type="button" aria-label="Play again" title="Kuuntele uudelleen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg></button>
-        <button class="qbtn" id="qeye" aria-pressed="false" type="button" aria-label="Show the things in the picture in English" title="Englanniksi — show the picture in English"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/><path class="slash" d="M4 4l16 16"/></svg></button>
+        <button class="qbtn play" id="qagain" type="button" aria-label="Play again" title="Play again"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg></button>
+        <button class="qbtn" id="qeye" aria-pressed="false" type="button" aria-label="Show the things in the picture in English" title="Show the picture in English"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/><path class="slash" d="M4 4l16 16"/></svg></button>
         <span class="score" id="qscore">0/0</span>
-        <button class="qbtn" id="qskip" type="button" aria-label="Skip" title="Ohita"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 5l9 7-9 7z" fill="currentColor"/><path d="M19 5v14"/></svg></button>
-        <button class="qbtn" id="qstop" type="button" aria-label="End" title="Lopeta"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+        <button class="qbtn" id="qskip" type="button" aria-label="Skip" title="Skip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 5l9 7-9 7z" fill="currentColor"/><path d="M19 5v14"/></svg></button>
+        <button class="qbtn" id="qstop" type="button" aria-label="End" title="End"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
       </div>
       <svg class="scene nolabels" id="scene" viewBox="0 0 800 600" role="group">
         <defs id="defs"></defs>
@@ -458,15 +461,15 @@ body { margin: 0; padding: env(safe-area-inset-top, 0px) env(safe-area-inset-rig
   <div class="wl paper" id="wl">
     <div class="head">
       <div class="nav">
-        <a class="nbtn" href="index.html" aria-label="Etusivu — home" title="Etusivu — home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11l8-6 8 6M6 10v9h12v-9"/></svg></a>
+        <a class="nbtn" href="index.html" aria-label="Home" title="Home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11l8-6 8 6M6 10v9h12v-9"/></svg></a>
         <button class="nbtn" id="wlprev" type="button" aria-label="Previous chapter"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
-        <span class="where">Sanasto</span>
+        <span class="where">Word list</span>
         <button class="nbtn" id="wlnext" type="button" aria-label="First chapter"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
-        <button class="nbtn" id="wltoc" type="button" aria-label="All chapters" title="Sisällys — contents"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" aria-hidden="true"><path d="M5 7h14M5 12h14M5 17h14"/></svg></button>
+        <button class="nbtn" id="wltoc" type="button" aria-label="All chapters" title="Contents"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" aria-hidden="true"><path d="M5 7h14M5 12h14M5 17h14"/></svg></button>
       </div>
       <div class="titlerow">
-        <h1 class="wl-title">Sanasto</h1><span class="title-en">Word list</span>
-        <input class="wl-search" id="wlq" type="search" placeholder="Etsi — search" aria-label="Search words" autocomplete="off">
+        <h1 class="wl-title">Word list</h1>
+        <input class="wl-search" id="wlq" type="search" placeholder="Search" aria-label="Search words" autocomplete="off">
         <span class="wl-count" id="wlcount"></span>
       </div>
     </div>
@@ -478,7 +481,7 @@ body { margin: 0; padding: env(safe-area-inset-top, 0px) env(safe-area-inset-rig
 
 <div class="toc" id="toc" hidden>
   <div class="toc-panel paper" role="dialog" aria-modal="true" aria-labelledby="toch">
-    <div class="toc-top"><h2 id="toch">Sisällys</h2><span class="toc-acts"><a class="nbtn home" href="index.html" title="Etusivu — home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11l8-6 8 6M6 10v9h12v-9"/></svg>&nbsp;Etusivu</a><button class="nbtn" id="tocclose" type="button" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></span></div>
+    <div class="toc-top"><h2 id="toch">Contents</h2><span class="toc-acts"><a class="nbtn home" href="index.html" title="Home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11l8-6 8 6M6 10v9h12v-9"/></svg>&nbsp;Home</a><button class="nbtn" id="tocclose" type="button" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></span></div>
     <ul class="toc-list" id="toclist"></ul>
   </div>
 </div>
@@ -486,7 +489,7 @@ body { margin: 0; padding: env(safe-area-inset-top, 0px) env(safe-area-inset-rig
 <script src="lib/page-flip.browser.js"></script>
 <script>
 // [id, Finnish title, English] — each chapter's pictures, words and sounds live in ch/<id>.js and load on demand
-const CHAPTERS = [["olohuone", "Olohuone", "Living room"], ["kodinhoito", "Makuuhuone", "Bedroom"], ["kylpyhuone", "Kylpyhuone ja siivous", "Bathroom and cleaning"], ["keittio", "Keittiö", "Kitchen"], ["puutarha", "Puutarha", "Garden"], ["tyopaja", "Työpaja", "Workshop"], ["mina", "Minä", "Body and face"], ["perhe", "Perhe", "Family"], ["vaatteet", "Vaatteet", "Clothes"], ["vaatteet2", "Asusteet", "Accessories"], ["ruoka", "Ruoka", "Food"], ["ruoka2", "Ateriat ja vihannekset", "Meals and vegetables"], ["kauppa", "Kauppa", "Shop"], ["juhlat", "Juhlat", "Party"], ["juhlapaivat", "Juhlapäivät", "Special days"], ["katu", "Katu", "Street"], ["kaupunki", "Kaupunki", "Town"], ["asema", "Asema ja lentokenttä", "Station and airport"], ["huoltoasema", "Huoltoasema", "Petrol station"], ["sairaala", "Sairaala", "Hospital"], ["koulu", "Koulu", "School"], ["lelukauppa", "Lelukauppa", "Toy shop"], ["tivoli", "Tivoli ja leikit", "Fair and play"], ["sirkus", "Sirkus", "Circus"], ["urheilu", "Urheilu", "Sports · 1"], ["urheilu2", "Urheilu", "Sports · 2"], ["lemmikit", "Lemmikit", "Pets"], ["elaintarha", "Eläintarha", "Zoo"], ["elaintarha2", "Villieläimet", "Wild animals"], ["maatila", "Maatila", "Farm · 1"], ["maatila2", "Maatila", "Farm · 2"], ["maaseutu", "Maaseutu", "Countryside"], ["puisto", "Puisto", "Park"], ["ranta", "Ranta", "Beach"], ["ranta2", "Meri", "Sea"], ["saa", "Sää ja vuodenajat", "Weather and seasons"], ["paiva", "Viikonpäivät", "Days of the week"], ["avaruus", "Avaruus", "Space"], ["varit", "Värit ja muodot", "Colours and shapes"], ["luvut", "Luvut", "Numbers"], ["ammatit", "Ammatit", "Jobs"], ["vastakohdat", "Vastakohdat", "Opposites · 1"], ["vastakohdat2", "Vastakohdat", "Opposites · 2"], ["toiminnat", "Toiminnat", "Actions · 1"], ["toiminnat2", "Toiminnat", "Actions · 2"], ["sanasto", "Sanasto", "Word list"]];
+const CHAPTERS = [["olohuone", "Olohuone", "Living room"], ["kodinhoito", "Makuuhuone", "Bedroom"], ["kylpyhuone", "Kylpyhuone ja siivous", "Bathroom and cleaning"], ["keittio", "Keittiö", "Kitchen"], ["puutarha", "Puutarha", "Garden"], ["tyopaja", "Työpaja", "Workshop"], ["mina", "Minä", "Body and face"], ["perhe", "Perhe", "Family"], ["vaatteet", "Vaatteet", "Clothes"], ["vaatteet2", "Asusteet", "Accessories"], ["ruoka", "Ruoka", "Food"], ["ruoka2", "Ateriat ja vihannekset", "Meals and vegetables"], ["kauppa", "Kauppa", "Shop"], ["juhlat", "Juhlat", "Party"], ["juhlapaivat", "Juhlapäivät", "Special days"], ["katu", "Katu", "Street"], ["kaupunki", "Kaupunki", "Town"], ["asema", "Asema ja lentokenttä", "Station and airport"], ["huoltoasema", "Huoltoasema", "Petrol station"], ["sairaala", "Sairaala", "Hospital"], ["koulu", "Koulu", "School"], ["lelukauppa", "Lelukauppa", "Toy shop"], ["tivoli", "Tivoli ja leikit", "Fair and play"], ["sirkus", "Sirkus", "Circus"], ["urheilu", "Urheilu", "Sports · 1"], ["urheilu2", "Urheilu", "Sports · 2"], ["lemmikit", "Lemmikit", "Pets"], ["elaintarha", "Eläintarha", "Zoo"], ["elaintarha2", "Villieläimet", "Wild animals"], ["maatila", "Maatila", "Farm · 1"], ["maatila2", "Maatila", "Farm · 2"], ["maaseutu", "Maaseutu", "Countryside"], ["puisto", "Puisto", "Park"], ["ranta", "Ranta", "Beach"], ["ranta2", "Meri", "Sea"], ["saa", "Sää ja vuodenajat", "Weather and seasons"], ["paiva", "Viikonpäivät", "Days of the week"], ["avaruus", "Avaruus", "Space"], ["varit", "Värit ja muodot", "Colours and shapes"], ["luvut", "Luvut", "Numbers"], ["ammatit", "Ammatit", "Jobs"], ["vastakohdat", "Vastakohdat", "Opposites · 1"], ["vastakohdat2", "Vastakohdat", "Opposites · 2"], ["toiminnat", "Toiminnat", "Actions · 1"], ["toiminnat2", "Toiminnat", "Actions · 2"], ["sanasto", "Word list", "Word list"]];
 const NS = "http://www.w3.org/2000/svg";
 const $ = s => document.querySelector(s);
 const scene = $("#scene"), defsEl = $("#defs"), artEl = $("#art"), grid = $("#words"), labelsG = $("#lblayer"), app = $("#app");
@@ -575,15 +578,17 @@ document.addEventListener("keydown", e => { if (e.key === "Escape" && !toc.hidde
 
 // chapter strip: every chapter as a tab; the open one is marked and slides to the middle
 const strip = $("#strip");
-strip.innerHTML = CHAPTERS.map(([id, fi, en], i) =>
-  `<li><button type="button" data-i="${i}" title="${id === "sanasto" ? "" : "Luku " + (i + 1) + " · "}${fi} — ${en}"><svg aria-hidden="true"><use href="#t-${id}"/></svg><span>${id === "sanasto" ? "" : `<span class="n">${i + 1}</span>`}${fi}</span></button></li>`).join("");
+// Sanasto (the word list) is always the first tab, pinned outside the sideways-scrolling chapters
+const tab = ([id, fi, en], i) => `<button type="button" data-i="${i}" title="${id === "sanasto" ? "" : "Chapter " + (i + 1) + " · "}${fi} — ${en}"><svg aria-hidden="true"><use href="#t-${id}"/></svg><span>${id === "sanasto" ? "" : `<span class="n">${i + 1}</span>`}${fi}</span></button>`;
+strip.innerHTML = CHAPTERS.map((c, i) => c[0] === "sanasto" ? "" : `<li>${tab(c, i)}</li>`).join("");
+strip.insertAdjacentHTML("beforebegin", CHAPTERS.map((c, i) => c[0] === "sanasto" ? tab(c, i).replace("<button", '<button class="pin"') : "").join(""));
 function markStrip(i) {
   i = (i + CHAPTERS.length) % CHAPTERS.length;
-  strip.querySelectorAll("button").forEach((b, j) => b.setAttribute("aria-current", j === i));
-  const b = strip.children[i].firstChild;
-  strip.scrollTo({ left: b.offsetLeft - (strip.clientWidth - b.offsetWidth) / 2 });
+  strip.parentNode.querySelectorAll("button").forEach(b => b.setAttribute("aria-current", +b.dataset.i === i));
+  const b = strip.querySelector(`[data-i="${i}"]`);
+  if (b) strip.scrollTo({ left: b.offsetLeft - strip.offsetLeft - (strip.clientWidth - b.offsetWidth) / 2 });
 }
-strip.addEventListener("click", e => {
+strip.parentNode.addEventListener("click", e => {
   const b = e.target.closest("button"), i = b ? +b.dataset.i : -1;
   if (b && i !== chIndex()) turn(i, i < chIndex() ? -1 : 1);
 });
@@ -901,7 +906,7 @@ function startQuiz() {
 function next() {
   qbar.classList.remove("ok", "no");
   if (!quiz.order.length) {
-    qmsg.textContent = "Hienoa! 🎉"; quiz.target = null; return;
+    qmsg.textContent = "Well done! 🎉"; quiz.target = null; return;
   }
   quiz.target = quiz.order.pop();
   hint();
@@ -1015,13 +1020,13 @@ function renderList() {
     html += `<button class="wl-row" type="button" data-w="${fi}" data-c="${chs.length ? CHAPTERS[chs[0]][0] : "sanasto"}"><svg class="wl-ic" aria-hidden="true">${pic}</svg><span class="fi">${fi}</span><span class="en">${en}</span>`
       + `<span class="ch">${chs.map(c => `<a href="#${CHAPTERS[c][0]}" data-go="${c}" title="${CHAPTERS[c][1]} — ${CHAPTERS[c][2]}">${c + 1}</a>`).join("")}</span></button>`;
   }
-  wlCols.innerHTML = html || `<p class="wl-empty">Ei sanoja — no words found</p>`;
+  wlCols.innerHTML = html || `<p class="wl-empty">No words found</p>`;
   $("#wlcount").textContent = `${hits.length} / ${WORDLIST.length}`;
 }
 function showList() {
   stopQuiz(); stopAll(); unlight();
   app.classList.add("listmode");
-  document.title = "Sanasto · Kuvasanakirja";
+  document.title = "Word list · Kuvasanakirja";
   if (!wlCols.childElementCount) renderList();
   // every word's picture, in one file (ch/kuvat.js) loaded the first time the list opens
   need("kuvat", d => { if (!$("#wldefs").childElementCount) { $("#wldefs").innerHTML = d.defs; renderList(); } });
