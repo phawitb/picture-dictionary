@@ -335,12 +335,11 @@ body {
   .wl .wl-title, .wl .wl-count { display: none; }
   .wl .titlerow { flex-wrap: nowrap; gap: 6px; align-items: center; }
   .wl .wl-search:not(.wl-seg) { flex: 1; min-width: 0; width: auto; padding: .35em .75em; }
-  /* one column: each letter's or chapter's heading stays on top while its words scroll under it */
-  .wl-cols { columns: auto; }
-  .wl-grp > .wl-letter { position: sticky; top: 0; z-index: 1; background: var(--paper); margin: 0; padding: .35em 0 .15em; }
   .wl-seg { padding: 2px; } .wl-seg span { padding: .28em .65em; font-size: .82em; }
 }
-.wl-cols { columns: 300px; column-gap: 28px; }
+/* words run across the rows (left to right), each letter or chapter its own block; its heading stays on top while its words scroll under it */
+.wl-grp { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr)); column-gap: 28px; }
+.wl-grp > .wl-letter { grid-column: 1 / -1; position: sticky; top: 0; z-index: 1; background: var(--paper); margin: 0; padding: .35em 0 .15em; }
 .wl-letter { font: 800 1.6em var(--font-display); color: var(--berry); margin: .5em 0 .15em; break-after: avoid; }
 .wl-row { display: grid; grid-template-columns: 44px auto 1fr auto; align-items: center; gap: .5em; width: 100%; padding: .32em .4em; border: 0; border-bottom: 1px dotted #d8cfb8; background: none; text-align: left; font: inherit; color: var(--ink); cursor: pointer; break-inside: avoid; border-radius: 4px; }
 .wl-row:hover, .wl-row.on { background: #fdf0c8; }
@@ -1093,6 +1092,8 @@ function lift(dir) {
   f.style.cssText = `left:${r.left - a.left}px;top:${r.top - a.top}px;width:${r.width}px;height:${r.height}px`;
   f.innerHTML = `<div class="cast"></div><div class="leaf"><div class="front"><div class="shade"></div></div><div class="back"></div></div>`;
   const copy = src.cloneNode(true);
+  // a copied radio with the same name would take the "checked" away from the real A–Ö / By chapter switch
+  copy.querySelectorAll("input[name]").forEach(i => i.removeAttribute("name"));
   copy.querySelectorAll("defs [id]").forEach(e => e.id = "pf-" + e.id);
   copy.querySelectorAll("use").forEach(u => { const h = u.getAttribute("href"); if (copy.querySelector(`[id="pf-${h.slice(1)}"]`)) u.setAttribute("href", "#pf-" + h.slice(1)); });
   f.querySelector(".front").prepend(copy);
@@ -1145,6 +1146,7 @@ function bookRect() {
 // a copy's picture symbols, gradients and clips get their own names, so each copy draws from its own and none clashes
 function rename(copy, p) {
   const ids = new Set();
+  copy.querySelectorAll("input[name]").forEach(i => i.removeAttribute("name"));
   copy.querySelectorAll("[id]").forEach(e => { ids.add(e.id); e.id = p + e.id; });
   copy.querySelectorAll("use").forEach(u => { const h = (u.getAttribute("href") || "").slice(1); if (ids.has(h)) u.setAttribute("href", "#" + p + h); });
   copy.querySelectorAll("[fill*='url('], [stroke*='url('], [clip-path], [mask], [filter]").forEach(e => {
