@@ -62,6 +62,7 @@ a.card:focus-visible { outline: 4px solid var(--sun); outline-offset: 3px; }
   background: var(--spruce); color: #fff; font: 800 .95em var(--font-body); box-shadow: 0 3px 0 rgba(36, 48, 58, .3); white-space: nowrap; }
 .install:hover { filter: brightness(1.1); } .install:focus-visible { outline: 3px solid var(--sun); outline-offset: 2px; }
 .install svg { width: 1.2em; height: 1.2em; }
+.install[hidden] { display: none; }
 .ioshint { margin: -8px 0 18px; padding: .6em 2.4em .6em .9em; position: relative; background: #fdf0c8; border: 2px solid var(--sun); border-radius: 12px; font-weight: 700; font-size: .92em; }
 .ioshint svg { width: 1.1em; height: 1.1em; vertical-align: -.2em; }
 .ioshint button { all: unset; cursor: pointer; position: absolute; right: .7em; top: 50%; transform: translateY(-50%); font-weight: 800; color: var(--muted); }
@@ -89,9 +90,10 @@ footer { margin-top: 22px; color: var(--muted); font-size: .85em; text-align: ce
 </main>
 <script>
 // install as an app: Chrome / Edge / Android offer a prompt; Safari on iPhone needs Share → Add to Home Screen
-const standalone = matchMedia("(display-mode: standalone)").matches || navigator.standalone;
+// already opened as the installed app: no install button, no iPhone hint
+const standalone = ["standalone", "fullscreen", "minimal-ui"].some(m => matchMedia(`(display-mode: ${m})`).matches) || navigator.standalone;
 let ask = null;
-addEventListener("beforeinstallprompt", e => { e.preventDefault(); ask = e; document.getElementById("install").hidden = false; });
+addEventListener("beforeinstallprompt", e => { e.preventDefault(); ask = e; document.getElementById("install").hidden = standalone; });
 document.getElementById("install").addEventListener("click", async () => { if (!ask) return; ask.prompt(); await ask.userChoice; ask = null; document.getElementById("install").hidden = true; });
 addEventListener("appinstalled", () => { document.getElementById("install").hidden = true; });
 try {
