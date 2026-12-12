@@ -335,6 +335,9 @@ body {
   .wl .wl-title, .wl .wl-count { display: none; }
   .wl .titlerow { flex-wrap: nowrap; gap: 6px; align-items: center; }
   .wl .wl-search:not(.wl-seg) { flex: 1; min-width: 0; width: auto; padding: .35em .75em; }
+  /* one column: each letter's or chapter's heading stays on top while its words scroll under it */
+  .wl-cols { columns: auto; }
+  .wl-grp > .wl-letter { position: sticky; top: 0; z-index: 1; background: var(--paper); margin: 0; padding: .35em 0 .15em; }
   .wl-seg { padding: 2px; } .wl-seg span { padding: .28em .65em; font-size: .82em; }
 }
 .wl-cols { columns: 300px; column-gap: 28px; }
@@ -1042,12 +1045,12 @@ function renderList() {
   const pics = LOADED.kuvat;
   for (const [fi, en, chs, ci] of hits) {
     const L = by ? ci : fi[0].toUpperCase();
-    if (L !== last) { html += by ? `<h2 class="wl-letter wl-chh"><span class="n">${ci + 1}</span>${CHAPTERS[ci][1]}<small>${CHAPTERS[ci][2]}</small></h2>` : `<h2 class="wl-letter">${L}</h2>`; last = L; }
+    if (L !== last) { html += (last === "" ? "" : "</div>") + `<div class="wl-grp">` + (by ? `<h2 class="wl-letter wl-chh"><span class="n">${ci + 1}</span>${CHAPTERS[ci][1]}<small>${CHAPTERS[ci][2]}</small></h2>` : `<h2 class="wl-letter">${L}</h2>`); last = L; }
     const pic = pics ? `<use href="#k${pics.map[WORDLIST.indexOf(WL_BY[fi])]}" width="100%" height="100%"/>` : "";
     html += `<button class="wl-row" type="button" data-w="${fi}" data-c="${chs.length ? CHAPTERS[chs[0]][0] : "sanasto"}"><svg class="wl-ic" aria-hidden="true">${pic}</svg><span class="fi">${fi}</span><span class="en">${en}</span>`
       + `<span class="ch">${chs.map(c => `<a href="#${CHAPTERS[c][0]}" data-go="${c}" title="${CHAPTERS[c][1]} — ${CHAPTERS[c][2]}">${c + 1}</a>`).join("")}</span></button>`;
   }
-  wlCols.innerHTML = html || `<p class="wl-empty">No words found</p>`;
+  wlCols.innerHTML = html ? html + "</div>" : `<p class="wl-empty">No words found</p>`;
   const n = by === "by" ? new Set(hits.map(e => e[0])).size : hits.length;
   $("#wlcount").textContent = `${n} / ${WORDLIST.length}`;
   wlQ.placeholder = `Search ${WORDLIST.length} words`;
