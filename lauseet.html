@@ -34,6 +34,8 @@ body {
 /* iPad (iPadOS 26) blurs the page under the status bar well past the safe area, so big screens keep clear of the whole blur.
    Phones and computers are untouched: their inset is either small enough or 0. */
 @media (min-width: 700px) and (min-height: 700px) { :root { --top: calc(env(safe-area-inset-top, 0px) * 2.3); } }
+/* the iPad app may report no safe area at all while its status bar still sits over the page */
+@media (display-mode: standalone) and (pointer: coarse) and (min-width: 700px) and (min-height: 700px) { :root { --top: max(48px, calc(env(safe-area-inset-top, 0px) * 2.3)); } }
 button { font: inherit; color: inherit; }
 /* the paper fills the whole screen in every mode; no desk around it */
 body { background: var(--paper) !important; }

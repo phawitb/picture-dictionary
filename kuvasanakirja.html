@@ -376,6 +376,8 @@ body { margin: 0; padding: var(--top, env(safe-area-inset-top, 0px)) env(safe-ar
 /* iPad (iPadOS 26) blurs the page under the status bar well past the safe area, so big screens keep clear of the whole blur.
    Phones and computers are untouched: their inset is either small enough or 0. */
 @media (min-width: 700px) and (min-height: 700px) { :root { --top: calc(env(safe-area-inset-top, 0px) * 2.3); } }
+/* the iPad app may report no safe area at all while its status bar still sits over the page */
+@media (display-mode: standalone) and (pointer: coarse) and (min-width: 700px) and (min-height: 700px) { :root { --top: max(48px, calc(env(safe-area-inset-top, 0px) * 2.3)); } }
 .paper { border-radius: 0; box-shadow: none; }
 .strip { background: var(--paper); border-top: 2px dashed var(--paper-edge); padding-top: 2px; padding-bottom: max(14px, env(safe-area-inset-bottom, 0px)); }
 .strip button { background: #f6f1e4; box-shadow: none; border-color: #e4dccb; }
