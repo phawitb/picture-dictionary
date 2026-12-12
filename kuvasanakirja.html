@@ -126,7 +126,7 @@ body {
 .qbtn[aria-pressed="true"] .slash { display: none; }
 .quizbar.ok { background: var(--ok); }
 /* listen & find, play all and the label toggle sit in the header beside the chapter nav */
-.scene-tools { display: flex; align-items: center; gap: .35em; margin-left: .6em; font-size: 1.333em; letter-spacing: 0; text-transform: none; color: var(--ink); }
+.scene-tools { display: flex; align-items: center; gap: .35em; color: var(--ink); }
 .scene-tools .quizgo { font-size: .85em; padding: .4em .9em; border: 2px solid var(--ink); white-space: nowrap; }
 .quizgo { display: inline-flex; align-items: center; gap: .4em; } .quizgo svg { width: 1.15em; height: 1.15em; flex: none; }
 .scene-tools .eye { width: 2.2em; height: 2.2em; padding: .4em; box-shadow: none; }
@@ -239,7 +239,7 @@ body {
 /* ---------- portrait: picture stays, word list scrolls ---------- */
 @media (orientation: portrait) {
   .quizbar { font-size: 11px; top: 3%; right: 2%; gap: 5px; }
-  .scene-tools { margin-left: auto; }
+  .scene-tools { flex-basis: 100%; }
   .page { height: 100%; display: flex; flex-direction: column; gap: 10px; padding: 12px; min-height: 0; }
   .head { flex: none; flex-direction: row; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; font-size: 14px; }
   .head .eyebrow { flex-basis: 100%; }
@@ -292,27 +292,6 @@ body {
 .nbtn:focus-visible { outline: 3px solid var(--sun); outline-offset: 2px; }
 .nbtn svg { width: 1.1em; height: 1.1em; }
 .nav .where { padding: 0 .35em; white-space: nowrap; min-width: 8.6em; text-align: center; font-variant-numeric: tabular-nums; }
-.toc {
-  position: fixed; inset: 0; z-index: 10; display: grid; place-items: center; padding: 16px;
-  background: rgba(20, 34, 33, .7);
-}
-.toc-panel { width: min(1040px, 100%); max-height: 100%; overflow: auto; padding: 18px 18px 22px; }
-.toc-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
-.toc-acts { display: flex; gap: 6px; }
-.nbtn.home { font: 800 .9em var(--font-body); text-decoration: none; display: inline-flex; align-items: center; }
-.toc-top h2 { margin: 0; font: 800 1.8em var(--font-display); }
-.toc-list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(210px, 100%), 1fr)); grid-auto-rows: 1fr; gap: 6px; }
-.toc-list button {
-  all: unset; box-sizing: border-box; cursor: pointer; width: 100%; height: 100%; display: grid; grid-template-columns: 2.2em 52px 1fr; column-gap: .55em; align-content: center; align-items: center;
-  padding: .55em .6em; border-radius: 10px; border: 1.5px solid #ece6d8;
-}
-.toc-list button:hover { background: #f6f1e4; }
-.toc-list button[aria-current="true"] { background: #fdf0c8; border-color: var(--sun); }
-.toc-list button:focus-visible { outline: 3px solid var(--sun); outline-offset: 2px; }
-.toc-list .n { grid-row: span 2; white-space: nowrap; font: 800 1.1em var(--font-display); color: var(--berry); }
-.toc-list .ic { grid-row: span 2; width: 52px; height: 46px; }
-.toc-list .f { grid-column: 3; align-self: end; font-weight: 800; line-height: 1.15; }
-.toc-list .e { grid-column: 3; align-self: start; font-size: .85em; color: var(--spruce); }
 @media (orientation: portrait) { .head .nav { flex-basis: 100%; } }
 /* long words shrink to fit their card instead of breaking mid-word */
 .card .fi { font-size: calc(1em * var(--k, 1)); overflow-wrap: normal; white-space: nowrap; }
@@ -392,7 +371,6 @@ body { margin: 0; padding: env(safe-area-inset-top, 0px) env(safe-area-inset-rig
 @media (orientation: portrait) and (max-width: 760px) {
   .head .nav { gap: .25em; flex-wrap: nowrap; min-width: 0; }
   .nav .where { min-width: 0; padding: 0 .15em; }
-  .head .scene-tools { margin-left: auto; flex: none; }
 }
 /* a low strip: the little picture beside the name, one line */
 .strip ol { padding: 5px 26px 4px 14px; }
@@ -433,24 +411,22 @@ body { margin: 0; padding: env(safe-area-inset-top, 0px) env(safe-area-inset-rig
   <div class="page paper">
     <div class="head">
       <div class="nav">
-        <a class="nbtn" href="index.html" aria-label="Home" title="Home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11l8-6 8 6M6 10v9h12v-9"/></svg></a>
         <button class="nbtn" id="prev" type="button" aria-label="Previous chapter"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
         <span class="where">Chapter <span id="chn">1</span> / <span id="chtot"></span></span>
         <button class="nbtn" id="next" type="button" aria-label="Next chapter"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
-        <button class="nbtn" id="tocbtn" type="button" aria-label="All chapters" title="Contents"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" aria-hidden="true"><path d="M5 7h14M5 12h14M5 17h14"/></svg></button>
-        <div class="scene-tools">
-          <button class="tbtn quizgo" id="quizgo" type="button" title="Listen and find"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/></svg>Practice</button>
-          <button class="eye playall" id="playall" aria-pressed="false" type="button" aria-label="Play all words" title="Play all words">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <g class="go"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/></g>
-              <rect class="stop" x="7" y="7" width="10" height="10" rx="1.5" fill="currentColor"/>
-            </svg>
-          </button>
-        </div>
       </div>
       <div class="titlerow">
         <button class="title-btn" id="title" type="button"></button>
         <span class="title-en" id="titleen"></span>
+      </div>
+      <div class="scene-tools">
+        <button class="tbtn quizgo" id="quizgo" type="button" title="Listen and find"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/></svg>Practice</button>
+        <button class="eye playall" id="playall" aria-pressed="false" type="button" aria-label="Play all words" title="Play all words">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <g class="go"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/></g>
+            <rect class="stop" x="7" y="7" width="10" height="10" rx="1.5" fill="currentColor"/>
+          </svg>
+        </button>
       </div>
     </div>
 
@@ -488,7 +464,6 @@ body { margin: 0; padding: env(safe-area-inset-top, 0px) env(safe-area-inset-rig
         <button class="nbtn" id="wlprev" type="button" aria-label="Previous chapter"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
         <span class="where">Word list</span>
         <button class="nbtn" id="wlnext" type="button" aria-label="First chapter"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
-        <button class="nbtn" id="wltoc" type="button" aria-label="All chapters" title="Contents"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" aria-hidden="true"><path d="M5 7h14M5 12h14M5 17h14"/></svg></button>
       </div>
       <div class="titlerow">
         <h1 class="wl-title">Word list</h1>
@@ -505,12 +480,7 @@ body { margin: 0; padding: env(safe-area-inset-top, 0px) env(safe-area-inset-rig
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs id="wldefs"></defs></svg>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs id="tocdefs"></defs></svg>
 
-<div class="toc" id="toc" hidden>
-  <div class="toc-panel paper" role="dialog" aria-modal="true" aria-labelledby="toch">
-    <div class="toc-top"><h2 id="toch">Contents</h2><span class="toc-acts"><a class="nbtn home" href="index.html" title="Home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11l8-6 8 6M6 10v9h12v-9"/></svg>&nbsp;Home</a><button class="nbtn" id="tocclose" type="button" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></span></div>
-    <ul class="toc-list" id="toclist"></ul>
-  </div>
-</div>
+
 
 <script src="lib/page-flip.browser.js"></script>
 <script>
@@ -583,24 +553,6 @@ const chIndex = () => CHAPTERS.findIndex(c => c[0] === (want || (cur && cur.id))
 $("#chtot").textContent = CHAPTERS.length - 1;
 $("#prev").addEventListener("click", () => turn(chIndex() - 1, -1));
 $("#next").addEventListener("click", () => turn(chIndex() + 1, 1));
-
-// contents
-const toc = $("#toc"), tocList = $("#toclist");
-tocList.innerHTML = CHAPTERS.map(([id, fi, en], i) =>
-  `<li><button type="button" data-i="${i}"><span class="n">${id === "sanasto" ? "A–Ö" : i + 1}</span><svg class="ic" aria-hidden="true"><use href="#t-${id}"/></svg><span class="f">${fi}</span><span class="e">${en}</span></button></li>`).join("");
-$("#tocbtn").addEventListener("click", () => {
-  need("toc", d => { if (!$("#tocdefs").childElementCount) $("#tocdefs").innerHTML = d.defs; });
-  toc.hidden = false;
-  tocList.querySelectorAll("button").forEach((b, i) => b.setAttribute("aria-current", i === chIndex()));
-  (tocList.querySelector('[aria-current="true"]') || tocList.querySelector("button")).focus();
-});
-const closeToc = () => { toc.hidden = true; $("#tocbtn").focus(); };
-$("#tocclose").addEventListener("click", closeToc);
-toc.addEventListener("click", e => {
-  const b = e.target.closest("button[data-i]");
-  if (b) { toc.hidden = true; turn(+b.dataset.i, +b.dataset.i < chIndex() ? -1 : 1); } else if (e.target === toc) closeToc();
-});
-document.addEventListener("keydown", e => { if (e.key === "Escape" && !toc.hidden) closeToc(); });
 
 // chapter strip: every chapter as a tab; the open one is marked and slides to the middle
 const strip = $("#strip");
@@ -1077,7 +1029,6 @@ wlCols.addEventListener("click", e => {
 });
 $("#wlprev").addEventListener("click", () => turn(CHAPTERS.length - 2, -1));
 $("#wlnext").addEventListener("click", () => turn(0, 1));
-$("#wltoc").addEventListener("click", () => $("#tocbtn").click());
 
 // ---------- page turning ----------
 // ‹ › and a sideways swipe turn the page like a book: a copy of the old page (its picture symbols renamed so
@@ -1123,7 +1074,7 @@ function settle(f, from, to, done) {
 function drop() { if (leaf) { leaf.remove(); leaf = null; } }
 function turn(i, dir) {
   drop();
-  if (still.matches || !toc.hidden) return go(i);
+  if (still.matches) return go(i);
   if (bookable()) {
     if (book) return;
     const id = CHAPTERS[(i + CHAPTERS.length) % CHAPTERS.length][0];
@@ -1218,7 +1169,7 @@ function bookPos(x, y) {
   return { x: x - r.left, y: y - r.top };
 }
 document.addEventListener("keydown", e => {
-  if (!toc.hidden || e.target.closest("input") || e.altKey || e.ctrlKey || e.metaKey) return;
+  if (e.target.closest("input") || e.altKey || e.ctrlKey || e.metaKey) return;
   if (e.key === "ArrowRight") turn(chIndex() + 1, 1);
   else if (e.key === "ArrowLeft") turn(chIndex() - 1, -1);
 });
