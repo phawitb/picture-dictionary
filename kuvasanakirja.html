@@ -239,7 +239,8 @@ body {
 /* ---------- portrait: picture stays, word list scrolls ---------- */
 @media (orientation: portrait) {
   .quizbar { font-size: 11px; top: 3%; right: 2%; gap: 5px; }
-  .scene-tools { flex-basis: 100%; }
+  .scene-tools { flex: none; align-self: flex-start; }
+  .head > .titlerow { flex: 1 1 0; min-width: 0; flex-direction: column; align-items: flex-start; row-gap: 0; }
   .page { height: 100%; display: flex; flex-direction: column; gap: 10px; padding: 12px; min-height: 0; }
   .head { flex: none; flex-direction: row; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; font-size: 14px; }
   .head .eyebrow { flex-basis: 100%; }
