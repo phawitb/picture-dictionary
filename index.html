@@ -1,7 +1,15 @@
 <!doctype html>
 <html lang="fi">
 <meta charset="utf-8">
-<link rel="icon" href="data:,">
+<link rel="icon" href="icons/icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#1f3b3a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="Suomea">
+<script>if ("serviceWorker" in navigator) addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Suomea · Finnish</title>
 <link rel="stylesheet" href="lib/fonts.css">
@@ -50,6 +58,13 @@ a.card:focus-visible { outline: 4px solid var(--sun); outline-offset: 3px; }
 .card .go { background: var(--spruce); color: #fff; border-radius: 999px; padding: .3em .9em; }
 .card.soon { opacity: .72; border-style: dashed; box-shadow: none; }
 .card.soon .go { background: #e4dccb; color: var(--muted); }
+.install { all: unset; box-sizing: border-box; cursor: pointer; margin-left: auto; display: inline-flex; align-items: center; gap: .45em; padding: .55em 1em; border-radius: 999px;
+  background: var(--spruce); color: #fff; font: 800 .95em var(--font-body); box-shadow: 0 3px 0 rgba(36, 48, 58, .3); white-space: nowrap; }
+.install:hover { filter: brightness(1.1); } .install:focus-visible { outline: 3px solid var(--sun); outline-offset: 2px; }
+.install svg { width: 1.2em; height: 1.2em; }
+.ioshint { margin: -8px 0 18px; padding: .6em 2.4em .6em .9em; position: relative; background: #fdf0c8; border: 2px solid var(--sun); border-radius: 12px; font-weight: 700; font-size: .92em; }
+.ioshint svg { width: 1.1em; height: 1.1em; vertical-align: -.2em; }
+.ioshint button { all: unset; cursor: pointer; position: absolute; right: .7em; top: 50%; transform: translateY(-50%); font-weight: 800; color: var(--muted); }
 footer { margin-top: 22px; color: var(--muted); font-size: .85em; text-align: center; }
 </style>
 <body>
@@ -59,9 +74,23 @@ footer { margin-top: 22px; color: var(--muted); font-size: .85em; text-align: ce
       <rect x="4" y="12" width="56" height="40" rx="6" fill="#fff"/><path d="M4 26H60V38H4Z" fill="#2f5aa8"/><path d="M20 12V52H32V12Z" fill="#2f5aa8"/>
     </g></svg>
     <div><h1>Suomea</h1></div>
+    <button class="install" id="install" type="button" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>Asenna sovellus</button>
   </header>
+  <p class="ioshint" id="ioshint" hidden>📲 iPhone / iPad: <b>Jaa</b> <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3M8 7l4-4 4 4M6 11H5v10h14V11h-1"/></svg> → <b>Lisää Koti-valikkoon</b> · Share → Add to Home Screen <button type="button" id="iosx" aria-label="Close">✕</button></p>
   <ul class="grid" id="grid"></ul>
 </main>
+<script>
+// install as an app: Chrome / Edge / Android offer a prompt; Safari on iPhone needs Share → Add to Home Screen
+const standalone = matchMedia("(display-mode: standalone)").matches || navigator.standalone;
+let ask = null;
+addEventListener("beforeinstallprompt", e => { e.preventDefault(); ask = e; document.getElementById("install").hidden = false; });
+document.getElementById("install").addEventListener("click", async () => { if (!ask) return; ask.prompt(); await ask.userChoice; ask = null; document.getElementById("install").hidden = true; });
+addEventListener("appinstalled", () => { document.getElementById("install").hidden = true; });
+try {
+  if (!standalone && /iphone|ipad|ipod/i.test(navigator.userAgent) && !localStorage.getItem("iosHintClosed")) document.getElementById("ioshint").hidden = false;
+} catch (e) {}
+document.getElementById("iosx").addEventListener("click", () => { document.getElementById("ioshint").hidden = true; try { localStorage.setItem("iosHintClosed", "1"); } catch (e) {} });
+</script>
 <script>
 // One entry per part of the course. A part without href shows as "coming soon"; add a new one here when it is built.
 const PARTS = [

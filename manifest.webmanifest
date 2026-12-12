@@ -1,0 +1,23 @@
+{
+  "name": "Suomea — Kuvasanakirja",
+  "short_name": "Suomea",
+  "description": "Finnish picture dictionary (1000 words) and 100 basic sentences, with audio. Works offline.",
+  "lang": "fi",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#1f3b3a",
+  "theme_color": "#1f3b3a",
+  "categories": ["education"],
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "Kuvasanakirja", "short_name": "1000 sanaa", "url": "kuvasanakirja.html", "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }] },
+    { "name": "100 peruslausetta", "short_name": "Lauseet", "url": "lauseet.html", "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }] }
+  ]
+}
