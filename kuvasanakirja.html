@@ -199,9 +199,10 @@ body {
   .wl .head { font-size: clamp(8px, calc(var(--h) * .021), 26px); padding-left: .4em; }
   .wl .nav { min-height: 2.93em; }
   .title-btn { font-size: calc(3em * var(--k, 1)); }
-  /* when the English does not fit beside the Finnish: three lines (Finnish, English, the buttons), every title at one size */
+  /* when the English does not fit beside the big Finnish: a smaller title (one size for every chapter), and only if even that does not fit,
+     three lines (Finnish, English, the buttons) */
+  .head.small .title-btn { font-size: calc(1.72em * var(--k3, 1)); }
   .head.stack > .titlerow { flex-direction: column; align-items: flex-start; row-gap: 0; }
-  .head.stack .title-btn { font-size: calc(1.72em * var(--k3, 1)); }
   .scene-wrap { grid-column: 2 / -2; grid-row: 2 / -2; }
   .words { display: contents; }
   .card { grid-column: var(--c); grid-row: var(--r); }
@@ -547,11 +548,13 @@ function go(i) {
 }
 const chIndex = () => CHAPTERS.findIndex(c => c[0] === (want || (cur && cur.id)));
 
-// two lines (title and English side by side, then the buttons) when they fit, else three
+// two lines (title and English side by side, then the buttons): the big title if the English fits beside it, else the small one; three lines only if neither fits
 function fitTitle() {
   const head = titleBtn.closest(".head"), en = $("#titleen");
-  head.classList.remove("stack");
-  if (en.getBoundingClientRect().top > titleBtn.getBoundingClientRect().top + titleBtn.offsetHeight / 2) head.classList.add("stack");
+  const wraps = () => en.getBoundingClientRect().top > titleBtn.getBoundingClientRect().top + titleBtn.offsetHeight / 2;
+  head.classList.remove("small", "stack");
+  if (wraps()) head.classList.add("small");
+  if (wraps()) head.classList.add("stack");
 }
 addEventListener("resize", fitTitle);
 
