@@ -153,6 +153,31 @@ body { background: var(--paper) !important; }
 .score { font: 800 3em var(--font-display); margin: 6px 0; }
 
 @media (max-width: 540px) { .list { grid-template-columns: 1fr; } }
+/* wider screens: the header and the topic list stay put; only the sentences scroll */
+@media (min-width: 761px) {
+  body { padding-top: 0; }
+  .top { position: sticky; top: 0; z-index: 6; background: var(--paper); padding-top: max(18px, env(safe-area-inset-top, 0px)); }
+  .topics { position: sticky; top: var(--toph, 90px); align-self: start; max-height: calc(100vh - var(--toph, 90px)); overflow-y: auto; scrollbar-width: thin; box-sizing: border-box; }
+  /* the open topic's name and its buttons sit in the header (moved there by the script below) */
+  .top .sub { display: none; }
+  .top h1 { font-size: 1.45em; white-space: nowrap; }
+  .top .phead { flex: 1; min-width: 0; margin: 0 0 0 6px; padding-left: 16px; border-left: 2px dashed var(--line); gap: 12px; flex-wrap: nowrap; }
+  .top .phead .pic { width: 54px; height: 54px; padding: 5px; border-radius: 12px; border-width: 2px; box-shadow: 0 3px 0 rgba(36, 48, 58, .2); }
+  .top .phead .k { font-size: .68em; }
+  .top .phead h2 { font-size: 1.6em; white-space: nowrap; }
+  .top .phead .en { font-size: .95em; }
+  .top .phead .acts { flex-wrap: nowrap; }
+  .top .prog { margin-left: 4px; flex-direction: column; align-items: flex-end; gap: 4px; }
+  .top .prog .bar { width: 90px; }
+}
+@media (min-width: 761px) and (max-width: 1180px) {
+  #all span, .top .phead .k { display: none; }
+  .top h1 { font-size: 1.15em; white-space: normal; width: 6.2em; }
+}
+@media (min-width: 761px) and (max-width: 940px) {
+  .top .phead .pic, .top .prog .lbl { display: none; }
+  .top .phead h2 { font-size: 1.3em; }
+}
 /* phones: topics become a strip that scrolls sideways */
 @media (max-width: 760px) {
   .top { padding: 8px 12px; gap: 10px; }
@@ -324,7 +349,7 @@ function show(i, scroll) {
       <button class="ibtn tick" type="button" data-act="know" aria-pressed="${known.has(s.n)}" aria-label="Osaan — I know this" title="Osaan — I know this">${TICK}</button>
     </div></li>`).join("");
   $("prevt").textContent = TOPICS[(cur + 9) % 10].fi; $("nextt").textContent = TOPICS[(cur + 1) % 10].fi;
-  if (scroll && innerWidth <= 760) $("panel").scrollIntoView({ block: "start" });
+  if (scroll) innerWidth <= 760 ? $("panel").scrollIntoView({ block: "start" }) : scrollTo({ top: 0 });
   progress();
 }
 $("list").addEventListener("click", e => {
@@ -418,6 +443,19 @@ show(start >= 0 ? start : store.get("topic", 0));
     bar.classList.toggle("away", d > 0 && y > bar.parentNode.offsetTop + 40);
     last = y;
   }, { passive: true });
+}
+
+// wider screens: the topic's name and buttons move up into the header; on phones they stay above the sentences
+{
+  const ph = document.querySelector(".phead"), list = $("list"), wide = matchMedia("(min-width: 761px)");
+  const place = () => wide.matches ? document.querySelector(".top").insertBefore(ph, document.querySelector(".prog")) : list.before(ph);
+  place(); wide.addEventListener("change", () => { place(); dispatchEvent(new Event("resize")); });
+}
+// the sticky topic list starts below the sticky header, whatever its height
+{
+  const top = document.querySelector(".top");
+  const fit = () => document.documentElement.style.setProperty("--toph", top.offsetHeight + "px");
+  fit(); addEventListener("resize", fit);
 }
 </script>
 </body>
