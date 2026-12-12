@@ -128,6 +128,7 @@ body {
 /* listen & find, play all and the label toggle sit in the header beside the chapter nav */
 .scene-tools { display: flex; align-items: center; gap: .35em; margin-left: .6em; font-size: 1.333em; letter-spacing: 0; text-transform: none; color: var(--ink); }
 .scene-tools .quizgo { font-size: .85em; padding: .4em .9em; border: 2px solid var(--ink); white-space: nowrap; }
+.quizgo { display: inline-flex; align-items: center; gap: .4em; } .quizgo svg { width: 1.15em; height: 1.15em; flex: none; }
 .scene-tools .eye { width: 2.2em; height: 2.2em; padding: .4em; box-shadow: none; }
 .eye {
   width: 2.6em; height: 2.6em; padding: .5em;
@@ -438,7 +439,7 @@ body { margin: 0; padding: env(safe-area-inset-top, 0px) env(safe-area-inset-rig
         <button class="nbtn" id="next" type="button" aria-label="Next chapter"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
         <button class="nbtn" id="tocbtn" type="button" aria-label="All chapters" title="Contents"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" aria-hidden="true"><path d="M5 7h14M5 12h14M5 17h14"/></svg></button>
         <div class="scene-tools">
-          <button class="tbtn quizgo" id="quizgo" type="button" title="Listen and find">▶ Practice</button>
+          <button class="tbtn quizgo" id="quizgo" type="button" title="Listen and find"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/></svg>Practice</button>
           <button class="eye playall" id="playall" aria-pressed="false" type="button" aria-label="Play all words" title="Play all words">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <g class="go"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/></g>
