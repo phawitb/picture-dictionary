@@ -333,7 +333,7 @@ body {
 /* phone: the nav already says "Word list", so the big title goes and search + switch share one line; the count sits in the search box */
 @media (max-width: 760px) {
   .wl .wl-title, .wl .wl-count { display: none; }
-  .wl .titlerow { flex-wrap: nowrap; gap: 6px; align-items: center; }
+  .wl .titlerow { flex: 1 1 100%; min-width: 0; flex-wrap: nowrap; gap: 6px; align-items: center; }
   .wl .wl-search:not(.wl-seg) { flex: 1; min-width: 0; width: auto; padding: .35em .75em; }
   .wl-seg { padding: 2px; } .wl-seg span { padding: .28em .65em; font-size: .82em; }
 }
