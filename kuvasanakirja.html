@@ -291,7 +291,6 @@ body {
 .nbtn:hover { background: #ebe4d3; }
 .nbtn:focus-visible { outline: 3px solid var(--sun); outline-offset: 2px; }
 .nbtn svg { width: 1.1em; height: 1.1em; }
-.nav .where { padding: 0 .35em; white-space: nowrap; min-width: 8.6em; text-align: center; font-variant-numeric: tabular-nums; }
 @media (orientation: portrait) { .head .nav { flex-basis: 100%; } }
 /* long words shrink to fit their card instead of breaking mid-word */
 .card .fi { font-size: calc(1em * var(--k, 1)); overflow-wrap: normal; white-space: nowrap; }
@@ -360,6 +359,7 @@ body { display: flex; flex-direction: column; gap: 8px; }
 .strip { display: flex; align-items: center; }
 .strip ol { flex: 1; min-width: 0; padding-left: 14px; }
 .strip .pin { flex: none; margin-left: 10px; }
+.strip .shome { flex: none; margin-left: 10px; width: 2.4em; height: 2.4em; font-size: 14px; }
 /* game mode: just the picture and the cards, no header */
 .app.quiz .head { display: none; }
 /* the paper fills the whole screen in every mode; no desk around it */
@@ -370,7 +370,6 @@ body { margin: 0; padding: env(safe-area-inset-top, 0px) env(safe-area-inset-rig
 .strip button[aria-current="true"] { background: #fdf0c8; border-color: var(--sun); box-shadow: 0 2px 0 #b8892a; transform: none; }
 @media (orientation: portrait) and (max-width: 760px) {
   .head .nav { gap: .25em; flex-wrap: nowrap; min-width: 0; }
-  .nav .where { min-width: 0; padding: 0 .15em; }
 }
 /* a low strip: the little picture beside the name, one line */
 .strip ol { padding: 5px 26px 4px 14px; }
@@ -406,15 +405,10 @@ body { margin: 0; padding: env(safe-area-inset-top, 0px) env(safe-area-inset-rig
 .flip[data-dir="-1"] .back { background-image: linear-gradient(to right, rgba(60,45,20,.22), rgba(60,45,20,0) 35%, rgba(255,255,255,.5) 80%, rgba(60,45,20,.06)); }
 </style>
 
-<nav class="strip" aria-label="Chapters"><ol id="strip"></ol></nav>
+<nav class="strip" aria-label="Chapters"><a class="nbtn shome" href="index.html" aria-label="Home" title="Home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11l8-6 8 6M6 10v9h12v-9"/></svg></a><ol id="strip"></ol></nav>
 <div class="app" id="app">
   <div class="page paper">
     <div class="head">
-      <div class="nav">
-        <button class="nbtn" id="prev" type="button" aria-label="Previous chapter"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
-        <span class="where">Chapter <span id="chn">1</span> / <span id="chtot"></span></span>
-        <button class="nbtn" id="next" type="button" aria-label="Next chapter"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
-      </div>
       <div class="titlerow">
         <button class="title-btn" id="title" type="button"></button>
         <span class="title-en" id="titleen"></span>
@@ -459,12 +453,6 @@ body { margin: 0; padding: env(safe-area-inset-top, 0px) env(safe-area-inset-rig
 
   <div class="wl paper" id="wl">
     <div class="head">
-      <div class="nav">
-        <a class="nbtn" href="index.html" aria-label="Home" title="Home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11l8-6 8 6M6 10v9h12v-9"/></svg></a>
-        <button class="nbtn" id="wlprev" type="button" aria-label="Previous chapter"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
-        <span class="where">Word list</span>
-        <button class="nbtn" id="wlnext" type="button" aria-label="First chapter"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
-      </div>
       <div class="titlerow">
         <h1 class="wl-title">Word list</h1>
         <input class="wl-search" id="wlq" type="search" placeholder="Search" aria-label="Search words" autocomplete="off">
@@ -550,9 +538,6 @@ function go(i) {
   s.src = `ch/${id}.js`; document.head.append(s);
 }
 const chIndex = () => CHAPTERS.findIndex(c => c[0] === (want || (cur && cur.id)));
-$("#chtot").textContent = CHAPTERS.length - 1;
-$("#prev").addEventListener("click", () => turn(chIndex() - 1, -1));
-$("#next").addEventListener("click", () => turn(chIndex() + 1, 1));
 
 // chapter strip: every chapter as a tab; the open one is marked and slides to the middle
 const strip = $("#strip");
@@ -578,7 +563,6 @@ function show(d) {
   stopQuiz();
   cur = d; AUDIO = d.audio; WORDS = d.words;
   app.classList.toggle("listpage", !!d.list);
-  $("#chn").textContent = chIndex() + 1;
   document.title = `${d.fi} · Kuvasanakirja`;
   titleBtn.textContent = d.fi; titleBtn.style.setProperty("--k", Math.max(.5, Math.min(1, 12 / d.fi.length))); $("#titleen").textContent = d.en; titleBtn.dataset.w = d.tw; titleBtn.setAttribute("aria-label", `${d.fi} — play sound`);
   scene.setAttribute("aria-label", `${d.en} picture — tap a thing to hear its name`);
@@ -1027,8 +1011,6 @@ wlCols.addEventListener("click", e => {
   const w = r.dataset.w;
   need(r.dataset.c, d => { player.src = d.audio[w]; player.play().catch(() => {}); });
 });
-$("#wlprev").addEventListener("click", () => turn(CHAPTERS.length - 2, -1));
-$("#wlnext").addEventListener("click", () => turn(0, 1));
 
 // ---------- page turning ----------
 // ‹ › and a sideways swipe turn the page like a book: a copy of the old page (its picture symbols renamed so
