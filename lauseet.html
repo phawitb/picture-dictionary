@@ -197,8 +197,11 @@ body { background: var(--paper) !important; }
   .topic[aria-current="true"] { box-shadow: none; }
   .topic .n { display: none; } .topic svg { width: 26px; height: 26px; }
   .topic .t { align-items: center; } .topic .f { font-size: .7em; } .topic .e { display: none; } .dots { gap: 2px; margin-top: 2px; } .dots b { width: 4px; height: 4px; }
-  .panel { padding: 10px 12px 14px; }
-  .phead { gap: 8px; margin-bottom: 10px; }
+  .panel { padding: 10px 12px 14px; scroll-margin-top: var(--tsh, 60px); }
+  .phead { gap: 8px; margin: -10px -12px 10px; padding: 8px 12px 10px; }
+  /* the topic's name and buttons ride along under the topic strip: both slide away going down, both come back going up */
+  .phead { position: sticky; top: var(--tsh, 60px); z-index: 4; background: var(--paper); border-bottom: 2px dashed var(--line); transition: transform .25s ease; }
+  .phead.away { transform: translateY(calc(-100% - var(--tsh, 60px))); }
   .phead .pic, .phead .k { display: none; }
   .phead h2 { font-size: 1.45em; display: inline; } .phead .en { display: inline; font-size: .95em; margin-left: 6px; }
   .acts { margin-left: 0; width: 100%; gap: 6px; flex-wrap: nowrap; } .acts .tbtn { height: 2.2em; padding: 0 .8em; justify-content: center; box-shadow: 0 2px 0 rgba(36, 48, 58, .25); }
@@ -440,7 +443,8 @@ show(start >= 0 ? start : store.get("topic", 0));
   addEventListener("scroll", () => {
     const y = scrollY, d = y - last;
     if (Math.abs(d) < 6) return;
-    bar.classList.toggle("away", d > 0 && y > bar.parentNode.offsetTop + 40);
+    const away = d > 0 && y > bar.parentNode.offsetTop + 40;
+    bar.classList.toggle("away", away); document.querySelector(".phead").classList.toggle("away", away && innerWidth <= 760);
     last = y;
   }, { passive: true });
 }
@@ -454,7 +458,8 @@ show(start >= 0 ? start : store.get("topic", 0));
 // the sticky topic list starts below the sticky header, whatever its height
 {
   const top = document.querySelector(".top");
-  const fit = () => document.documentElement.style.setProperty("--toph", top.offsetHeight + "px");
+  const fit = () => { document.documentElement.style.setProperty("--toph", top.offsetHeight + "px");
+    document.documentElement.style.setProperty("--tsh", document.querySelector(".topics").offsetHeight + "px"); };
   fit(); addEventListener("resize", fit);
 }
 </script>
