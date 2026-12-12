@@ -164,6 +164,9 @@ body { background: var(--paper) !important; }
     /* the installed app draws under the phone's status bar: keep the strip below it when it sticks to the top */
     padding-top: calc(6px + env(safe-area-inset-top, 0px)); }
   .topics::-webkit-scrollbar { display: none; }
+  /* scrolling down tucks the strip away; scrolling up brings it back */
+  .topics { transition: transform .25s ease; }
+  .topics.away { transform: translateY(-100%); }
   .topics li { flex: none; scroll-snap-align: start; }
   .topic { grid-template-columns: auto; justify-items: center; width: auto; min-width: 64px; gap: 1px; padding: 4px 6px; border-radius: 10px; text-align: center; }
   .topic[aria-current="true"] { box-shadow: none; }
@@ -404,6 +407,18 @@ function finish() {
 const start = TOPICS.findIndex(t => "#" + t.id === location.hash);
 setHide(hideEn);
 show(start >= 0 ? start : store.get("topic", 0));
+
+// phones: hide the sticky topic strip while reading down the page, show it again on the way up
+{
+  const bar = document.querySelector(".topics");
+  let last = scrollY;
+  addEventListener("scroll", () => {
+    const y = scrollY, d = y - last;
+    if (Math.abs(d) < 6) return;
+    bar.classList.toggle("away", d > 0 && y > bar.parentNode.offsetTop + 40);
+    last = y;
+  }, { passive: true });
+}
 </script>
 </body>
 </html>
