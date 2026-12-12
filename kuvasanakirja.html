@@ -383,6 +383,11 @@ body { margin: 0; padding: env(safe-area-inset-top, 0px) env(safe-area-inset-rig
 .strip { padding-bottom: max(8px, env(safe-area-inset-bottom, 0px)); }
 @media (max-width: 560px) { .strip button { font-size: 11px; } .strip svg { width: 26px; height: 18px; } }
 @media (max-height: 500px) { .strip ol { padding-top: 3px; padding-bottom: 2px; } .strip { padding-bottom: max(4px, env(safe-area-inset-bottom, 0px)); } }
+/* the word list tab stands apart: filled spruce, with a line between it and chapter 1 */
+.strip .pin { position: relative; margin-right: 12px; background: var(--spruce); border-color: var(--spruce); color: #fff; box-shadow: 0 2px 0 #1d4639; }
+.strip .pin:not([aria-current="true"]):hover { background: #3a7d6a; }
+.strip .pin::after { content: ""; position: absolute; right: -14px; top: 0; bottom: 0; border-right: 2px solid #d6cdb8; }
+.strip .pin[aria-current="true"] { color: var(--ink); background: #fdf0c8; border-color: var(--sun); box-shadow: 0 2px 0 #b8892a; }
 /* page turning: a copy of the old page lifts from its outer edge and swings over the hinge like a book leaf */
 .app { touch-action: pan-y pinch-zoom; }
 .flip { position: absolute; z-index: 5; perspective: 3200px; pointer-events: none; }
