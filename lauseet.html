@@ -123,10 +123,10 @@ body { background: var(--paper) !important; }
 .ibtn.play:hover { background: #275a4c; }
 .ibtn.tick[aria-pressed="true"] { background: var(--ok); color: #fff; border-color: var(--ok); }
 .pnav { display: flex; justify-content: space-between; gap: 10px; margin-top: 18px; }
-/* previous / next topic stay at the foot of the screen while reading */
+/* ≡ and the next topic stay at the foot of the screen while reading */
 .pnav { position: sticky; bottom: 0; z-index: 4; background: var(--paper); border-top: 2px dashed var(--line);
   padding: 8px 0 max(8px, env(safe-area-inset-bottom, 0px)); }
-.pnav .tbtn { min-width: 0; max-width: 48%; gap: 6px; }
+.pnav .tbtn { min-width: 0; max-width: 80%; gap: 6px; }
 .pnav .ico { display: contents; }
 .pnav .mbtn { flex: none; width: 2.6em; padding: 0; justify-content: center; }
 .pnav .mbtn svg { width: 1.3em; height: 1.3em; }
@@ -236,7 +236,7 @@ body { background: var(--paper) !important; }
   .row { display: grid; grid-template-columns: 1fr auto; grid-template-areas: "pic pic" "txt btns"; align-items: center; gap: 8px 6px; padding: 8px 8px 10px; }
   .row .pic { grid-area: pic; } .row .txt { grid-area: txt; padding: 0 2px 0 4px; } .row .btns { grid-area: btns; padding: 0; gap: 4px; }
   .row .ibtn { width: 36px; height: 36px; } .row .ibtn svg { width: 19px; height: 19px; }
-  .pnav { margin: 12px -12px -14px; padding-left: 12px; padding-right: 12px; } .pnav { gap: 6px; } .pnav .tbtn { height: 2.3em; font-size: .86em; padding: 0 .6em; gap: 4px; max-width: 50%; } .pnav .ico svg { width: 22px; height: 22px; }
+  .pnav { margin: 12px -12px -14px; padding-left: 12px; padding-right: 12px; } .pnav { gap: 6px; } .pnav .tbtn { height: 2.3em; font-size: .86em; padding: 0 .6em; gap: 4px; max-width: 80%; } .pnav .ico svg { width: 22px; height: 22px; }
 }
 </style>
 <body>
@@ -303,7 +303,7 @@ body { background: var(--paper) !important; }
       </div>
       <ol class="list" id="list"></ol>
       <ul class="tmenu" id="tmenu" hidden></ul>
-      <div class="pnav"><button class="tbtn" id="prev" type="button">‹ <i class="ico" id="previ"></i><span id="prevt"></span></button><button class="tbtn mbtn" id="menu" type="button" aria-label="All topics" title="All topics" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button><button class="tbtn" id="next" type="button"><i class="ico" id="nexti"></i><span id="nextt"></span> ›</button></div>
+      <div class="pnav"><button class="tbtn mbtn" id="menu" type="button" aria-label="All topics" title="All topics" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button><button class="tbtn" id="next" type="button"><i class="ico" id="nexti"></i><span id="nextt"></span> ›</button></div>
     </section>
   </div>
 </div>
@@ -381,8 +381,8 @@ function show(i, scroll) {
       <button class="ibtn tick" type="button" data-act="know" aria-pressed="${known.has(s.n)}" aria-label="I know this" title="I know this">${TICK}</button>
     </div></li>`).join("");
   const ico = t => t.icon.replace("<g", '<svg viewBox="0 0 64 64" aria-hidden="true"><g') + "</svg>";
-  $("prevt").textContent = up(TOPICS[(cur + 9) % 10].en); $("nextt").textContent = up(TOPICS[(cur + 1) % 10].en);
-  $("previ").innerHTML = ico(TOPICS[(cur + 9) % 10]); $("nexti").innerHTML = ico(TOPICS[(cur + 1) % 10]);
+  $("nextt").textContent = up(TOPICS[(cur + 1) % 10].en);
+  $("nexti").innerHTML = ico(TOPICS[(cur + 1) % 10]);
   if (scroll) innerWidth <= 760 ? $("panel").scrollIntoView({ block: "start" }) : scrollTo({ top: 0 });
   progress();
 }
@@ -396,7 +396,6 @@ $("list").addEventListener("click", e => {
   } else { stopAll(); say(s, b.dataset.act === "slow"); }
 });
 $("all").onclick = playAll;
-$("prev").onclick = () => show(cur - 1, true);
 $("next").onclick = () => show(cur + 1, true);
 // ≡ at the foot: pick any topic from a list
 const tmenu = $("tmenu");
