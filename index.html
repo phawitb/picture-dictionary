@@ -381,7 +381,10 @@ $("mywords").addEventListener("click", e => {
   const a = e.target.closest(".wrow a"); if (!a) return;
   e.preventDefault();
   const li = a.closest("li"), ex = li.nextElementSibling, open = a.getAttribute("aria-expanded") !== "true";
+  // one word open at a time: opening another closes the one before
+  if (open) $("mywords").querySelectorAll('.wrow a[aria-expanded="true"]').forEach(o => { o.setAttribute("aria-expanded", false); o.closest("li").nextElementSibling.hidden = true; });
   a.setAttribute("aria-expanded", open); ex.hidden = !open;
+  if (open) li.scrollIntoView({ block: "nearest", behavior: "smooth" });
   if (open && !ex.dataset.w) lookup(li.querySelector(".save").dataset.w, ex);
 });
 function showMine() {
