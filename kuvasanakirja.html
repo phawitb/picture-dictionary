@@ -438,13 +438,13 @@ body { margin: 0; padding: var(--top, env(safe-area-inset-top, 0px)) env(safe-ar
 .strip #chnext { background: #fff; border: 2.5px solid var(--ink); box-shadow: 0 3px 0 rgba(36, 48, 58, .25); border-radius: 999px; padding: 3px 12px 3px 8px; }
 .strip #chnext:hover { background: #fff6dd; }
 .strip #chnext .arr { flex: none; font-size: 1.3em; line-height: 1; margin-left: 2px; }
-/* Word list in the same outlined style as the other strip buttons, no divider after it */
-.strip .pin, .strip .pin:not([aria-current="true"]):hover { display: flex; align-items: center; gap: 6px; height: 36px; padding: 0 14px 0 10px; margin-right: 0;
-  background: #fff; color: var(--ink); border: 2.5px solid var(--ink); border-radius: 999px; box-shadow: 0 3px 0 rgba(36, 48, 58, .25); }
+/* Word list: round, outlined like home and ≡, just the icon */
+.strip .pin, .strip .pin:not([aria-current="true"]):hover { display: grid; place-items: center; width: 36px; height: 36px; min-width: 0; padding: 0; margin: 0 0 0 8px;
+  background: #fff; color: var(--ink); border: 2.5px solid var(--ink); border-radius: 50%; box-shadow: 0 3px 0 rgba(36, 48, 58, .25); }
 .strip .pin:not([aria-current="true"]):hover { background: #fff6dd; }
 .strip .pin[aria-current="true"] { background: #fdf0c8; border-color: var(--ink); box-shadow: 0 3px 0 rgba(36, 48, 58, .25); }
 .strip .pin::after { display: none; }
-.strip .pin svg.wl { width: 20px; height: 20px; flex: none; }
+.strip .pin svg { width: 30px; height: 30px; }
 .strip #chnext { height: 36px; }
 </style>
 
@@ -615,9 +615,8 @@ const strip = $("#strip");
 const tab = ([id, fi, en], i) => `<button type="button" data-i="${i}" title="${id === "sanasto" ? "" : "Chapter " + (i + 1) + " · "}${fi} — ${en}"><svg aria-hidden="true"><use href="#t-${id}"/></svg><span>${id === "sanasto" ? "" : `<span class="n">${i + 1}</span>`}${en[0].toUpperCase() + en.slice(1)}</span></button>`;
 // after Word list only one tab: the next chapter (≡ lists them all)
 strip.innerHTML = `<li class="nextli"><button type="button" id="chnext" data-i="0"></button></li>`;
-// Word list: an outlined pill with a line "list" icon, like home and ≡
-const WL = '<svg class="wl" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M9 6.5h11M9 12h11M9 17.5h11"/><circle cx="4.5" cy="6.5" r="1.3" fill="currentColor" stroke="none"/><circle cx="4.5" cy="12" r="1.3" fill="currentColor" stroke="none"/><circle cx="4.5" cy="17.5" r="1.3" fill="currentColor" stroke="none"/></svg>';
-strip.insertAdjacentHTML("beforebegin", CHAPTERS.map((c, i) => c[0] === "sanasto" ? tab(c, i).replace("<button", '<button class="pin"').replace(/<svg[^]*?<\/svg>/, WL) : "").join(""));
+// Word list: a round button with just the ABC blocks
+strip.insertAdjacentHTML("beforebegin", CHAPTERS.map((c, i) => c[0] === "sanasto" ? `<button type="button" class="pin" data-i="${i}" aria-label="Word list" title="Word list"><svg aria-hidden="true"><use href="#t-sanasto"/></svg></button>` : "").join(""));
 function markStrip(i) {
   i = (i + CHAPTERS.length) % CHAPTERS.length;
   strip.parentNode.querySelectorAll("button").forEach(b => b.setAttribute("aria-current", +b.dataset.i === i));
