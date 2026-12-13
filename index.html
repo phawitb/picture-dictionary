@@ -260,9 +260,9 @@ footer { margin-top: 22px; color: var(--muted); font-size: .85em; text-align: ce
   .install { font-size: 12px; padding: .4em .8em; }
   .grid { gap: 10px; }
   .card { border-width: 2px; border-radius: 12px; box-shadow: 0 3px 0 rgba(36, 48, 58, .22); }
-  .card .pic { aspect-ratio: 2.6 / 1; border-bottom-width: 2px; }
-  .card .body { padding: 7px 11px 9px; }
-  .card h2 { font-size: 1.1em; }
+  .card .pic { aspect-ratio: auto; height: clamp(80px, 24vw, 116px); border-bottom-width: 2px; } /* a height: the svg keeps its own 16:9 otherwise */
+  .card .body { padding: 6px 11px 8px; gap: 1px; } .card .meta { padding-top: 3px; } .card .go { padding: .25em .8em; }
+  .card h2 { font-size: 1.05em; } .card .en { font-size: .85em; } .card .meta { font-size: .78em; }
   .tabs { gap: 4px; padding: 4px 10px calc(4px + env(safe-area-inset-bottom, 0px)); }
   .tab { padding: 4px 8px; gap: 1px; font-size: .78em; border-radius: 12px; } .tab svg { width: 21px; height: 21px; }
   .dbox { border-width: 2px; padding: 0 4px 0 12px; gap: 6px; } .dbox > svg { width: 17px; height: 17px; }
