@@ -155,6 +155,11 @@ footer { margin-top: 22px; color: var(--muted); font-size: .85em; text-align: ce
 .chip a { font: 800 1.05em var(--font-display); color: var(--ink); text-decoration: none; }
 .chip a:hover { color: var(--spruce); text-decoration: underline; }
 .chip i { color: var(--muted); font-size: .8em; font-weight: 700; }
+.sents { margin: 14px 0 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 8px; }
+.sents li { display: flex; align-items: flex-start; gap: 10px; background: #fff; border: 2px solid #e6dccb; border-radius: 12px; padding: 8px 10px; }
+.sents .snd { margin-top: 1px; }
+.sents p { margin: 0; min-width: 0; } .sents .s1 { font-weight: 700; } .sents .s1 b { color: var(--spruce); }
+.sents .s2 { color: var(--muted); font-weight: 600; font-size: .92em; }
 .dmsg { color: var(--muted); font-weight: 700; padding: 6px 4px; margin: 0; }
 .dstart { margin-top: 4px; color: var(--muted); font-weight: 700; }
 .dstart .chips { margin-top: 10px; } .dstart .chip { padding: 5px 14px; }
@@ -354,6 +359,26 @@ async function translations(w) {
   }
   return out;
 }
+// example sentences from Tatoeba (CC BY 2.0 FR): short ones that really contain the word (or a form of it), each with its translation
+const RUDE = /vit+u|perkele|saatana|paska|helvet|jumalaut|fuck|shit|bitch|damn|bastard|kill|sex/i;
+async function sentences(w, lang) {
+  const [l, o] = lang === "fi" ? ["fin", "eng"] : ["eng", "fin"], f = fold(w).split(" ")[0];
+  const r = await fetch(`https://api.tatoeba.org/unstable/sentences?lang=${l}&q=${encodeURIComponent(w)}&trans:lang=${o}&sort=relevance&limit=50`).then(r => r.json());
+  const seen = new Set(), out = [];
+  for (const x of (r.data || []).filter(x => !x.is_unapproved).sort((a, b) => a.text.length - b.text.length)) {
+    const t = x.translations.flat().find(t => t.lang === o && !t.is_unapproved), words = x.text.split(/[^\p{L}\p{N}'-]+/u).filter(Boolean);
+    if (!t || words.length < 2 || x.text.length > 90 || RUDE.test(x.text + " " + t.text)) continue;
+    if (!words.some(v => fold(v).startsWith(f))) continue;
+    const k = fold(x.text).replace(/[^\p{L} ]/gu, ""); if (seen.has(k)) continue; seen.add(k);
+    const [fi, en] = lang === "fi" ? [x.text, t.text] : [t.text, x.text];
+    out.push({ fi, en, mark: lang === "fi" ? f : "" });
+    if (out.length === 5) break;
+  }
+  return out;
+}
+// the looked-up word in bold inside its sentence
+const marked = (t, f) => f ? t.split(/([\p{L}\p{N}'-]+)/u).map(v => fold(v).startsWith(f) ? `<b>${esc(v)}</b>` : esc(v)).join("") : esc(t);
+const sentList = ss => ss.length ? `<p class="pos">Example sentences</p><ul class="sents">${ss.map(x => `<li>${sndBtn(x.fi, "fi", 1)}<p><span class="s1" lang="fi">${marked(x.fi, x.mark)}</span><br><span class="s2">${esc(x.en)}</span></p></li>`).join("")}</ul>` : "";
 // Wiktionary's definition HTML -> plain text, its word links kept as links inside this dictionary
 function clean(html) {
   const doc = new DOMParser().parseFromString(`<div>${html || ""}</div>`, "text/html");
@@ -403,6 +428,7 @@ async function lookup(w) {
   let got = null, tr = [], off = false;
   // the English translations are fetched alongside the definitions, and used if the word turns out to be English
   const trP = translations(w.toLowerCase()).catch(() => []);
+  const sfP = sentences(w, "fi").catch(() => []), seP = sentences(w, "en").catch(() => []);
   try { got = await definitions(w); if (got && got.d.en) tr = got.t === w.toLowerCase() ? await trP : await translations(got.t); } catch (e) { off = true; }
   if (shown !== w) return;
   const cards = [], fi = got && got.d.fi || [], title = got ? got.t : w;
@@ -414,18 +440,24 @@ async function lookup(w) {
         const t = clean(d.definition); if (!t) return "";
         const ex = (d.parsedExamples || []).slice(0, 2).map(x => `<span class="ex"><i lang="fi">${clean(x.example)}</i>${x.translation ? ` — ${clean(x.translation)}` : ""}</span>`).join("")
           || (d.examples || []).slice(0, 2).map(x => `<span class="ex"><i lang="fi">${clean(x)}</i></span>`).join("");
-        return `<li>${t}${ex}</li>`; }).join("")}</ol>`).join("")}</article>`);
+        return `<li>${t}${ex}</li>`; }).join("")}</ol>`).join("")}<div class="sx" data-l="fi"></div></article>`);
   }
   if (tr.length || viaEn.length) {
     cards.push(`<article class="entry"><div class="ehead"><h2>${esc(title)}</h2>${sndBtn(title, "en")}<span class="lang en">English → Finnish</span></div>
       ${viaEn.length ? `<div class="tr"><div class="gl">In the picture dictionary</div><div class="chips">${viaEn.map(e => chip({ w: e[0] })).join("")}</div></div>` : ""}
-      ${tr.map(g => `<div class="tr">${g.gloss ? `<div class="gl">${esc(g.gloss)}</div>` : ""}<div class="chips">${g.ws.map(chip).join("")}</div></div>`).join("")}</article>`);
+      ${tr.map(g => `<div class="tr">${g.gloss ? `<div class="gl">${esc(g.gloss)}</div>` : ""}<div class="chips">${g.ws.map(chip).join("")}</div></div>`).join("")}<div class="sx" data-l="en"></div></article>`);
   }
   // a Finnish word typed in English mode (or the other way) reads first in the language that was asked
   if (cards.length === 2 && viaEn.length && !mine) cards.reverse();
   if (!cards.length) cards.push(`<p class="dmsg">${off ? "No internet connection: offline, only the picture dictionary's own words can be looked up." : `No Finnish or English entry for “${esc(w)}”. Check the spelling, or try the word's basic form.`}</p>`);
-  if (!off && got) cards.push(`<p class="dnote">From <a href="https://en.wiktionary.org/wiki/${encodeURIComponent(title)}" target="_blank" rel="noopener">Wiktionary</a> (CC BY-SA)</p>`);
+  if (!off && got) cards.push(`<p class="dnote">From <a href="https://en.wiktionary.org/wiki/${encodeURIComponent(title)}" target="_blank" rel="noopener">Wiktionary</a> (CC BY-SA)<span class="tat" hidden> · sentences from <a href="https://tatoeba.org" target="_blank" rel="noopener">Tatoeba</a> (CC BY 2.0 FR)</span></p>`);
   res.innerHTML = cards.join("");
+  // the sentences come later (Tatoeba is slower), into their entry
+  for (const [l, p] of [["fi", sfP], ["en", seP]]) p.then(ss => {
+    const box = shown === w && res.querySelector(`.sx[data-l="${l}"]`);
+    if (!box || !ss.length) return;
+    box.innerHTML = sentList(ss); const t = res.querySelector(".tat"); if (t) t.hidden = false;
+  });
 }
 view();
 </script>
