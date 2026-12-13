@@ -605,9 +605,12 @@ const chIndex = () => CHAPTERS.findIndex(c => c[0] === (want || (cur && cur.id))
 function fitTitle() {
   const head = titleBtn.closest(".head"), en = $("#titleen");
   const wraps = () => en.getBoundingClientRect().top > titleBtn.getBoundingClientRect().top + titleBtn.offsetHeight / 2;
-  head.classList.remove("small", "stack");
+  head.classList.remove("small", "stack"); titleBtn.style.fontSize = "";
   if (wraps()) head.classList.add("small");
   if (wraps()) head.classList.add("stack");
+  // a long Finnish name that still runs into the buttons beside it is made a little smaller, down to two thirds
+  const room = titleBtn.parentNode.clientWidth, need = titleBtn.scrollWidth;
+  if (need > room) titleBtn.style.fontSize = parseFloat(getComputedStyle(titleBtn).fontSize) * Math.max(.66, room / need * .98) + "px";
 }
 addEventListener("resize", fitTitle);
 
