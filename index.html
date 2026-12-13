@@ -128,6 +128,10 @@ footer { margin-top: 22px; color: var(--muted); font-size: .85em; text-align: ce
 .save[aria-pressed="true"] { color: var(--ink); background: #fdf0c8; border-color: var(--sun); } .save[aria-pressed="true"] path { fill: var(--sun); }
 .save.sm { width: 32px; height: 32px; border-width: 1.5px; } .save.sm svg { width: 17px; height: 17px; }
 .ehead .save { margin-left: auto; }
+.wrow a[aria-expanded]::after { content: ""; flex: none; align-self: center; margin-left: auto; width: 7px; height: 7px; border: solid var(--muted); border-width: 0 2.5px 2.5px 0; transform: rotate(45deg) translate(-2px, -2px); transition: transform .15s; }
+.wrow a[aria-expanded="true"]::after { transform: rotate(-135deg) translate(-1px, -1px); }
+.wrow:has(a[aria-expanded="true"]) { border-color: var(--spruce); background: #e8f2ed; }
+.wexp { display: flex; flex-direction: column; gap: 10px; margin-bottom: 8px; } .wexp[hidden] { display: none; }
 /* ---------- Dictionary: one search box (Finnish or English), suggestions while typing, then the entries ---------- */
 .dsearch { position: relative; }
 .dbox { display: flex; align-items: center; gap: 8px; background: #fff; border: 2.5px solid var(--ink); border-radius: 999px; padding: 0 6px 0 16px; box-shadow: 0 3px 0 rgba(36, 48, 58, .25); }
@@ -372,10 +376,18 @@ function start() {
     <div class="chips">${["kiitos", "talo", "koira", "house", "coffee", "happy"].map(w => `<span class="chip"><a href="#dict/${encodeURIComponent(w)}">${w}</a></span>`).join("")}</div></div>`;
   if (h.length) $("hclear").onclick = () => { store.set("dictHistory", []); start(); };
 }
+// in My words a word opens in place, under its row, instead of going to the Dictionary
+$("mywords").addEventListener("click", e => {
+  const a = e.target.closest(".wrow a"); if (!a) return;
+  e.preventDefault();
+  const li = a.closest("li"), ex = li.nextElementSibling, open = a.getAttribute("aria-expanded") !== "true";
+  a.setAttribute("aria-expanded", open); ex.hidden = !open;
+  if (open && !ex.dataset.w) lookup(li.querySelector(".save").dataset.w, ex);
+});
 function showMine() {
   const m = store.get("myWords");
   $("mywords").innerHTML = `<div class="dhead"><h2 class="big">My words<small>${m.length || ""}</small></h2></div>`
-    + (m.length ? `<ul class="wlist">${m.map(wrow).join("")}</ul>` : `<p class="dmsg" style="margin-top:12px">No saved words yet. In the Dictionary, tap ☆ next to a word to keep it here.</p>`);
+    + (m.length ? `<ul class="wlist">${m.map(x => wrow(x).replace("<a ", '<a aria-expanded="false" ') + '<li class="wexp" hidden></li>').join("")}</ul>` : `<p class="dmsg" style="margin-top:12px">No saved words yet. In the Dictionary, tap ☆ next to a word to keep it here.</p>`);
 }
 
 // ---------- suggestions while typing: the book's words first, then Wiktionary's titles ----------
@@ -559,9 +571,11 @@ const bookWord = w => SANAT.find(v => fold(v[0]) === fold(w));
 const chip = x => { const e = x.e || bookWord(x.w); return `<span class="chip">${e ? pic(e, "ic") : ""}<a lang="fi" href="#dict/${encodeURIComponent(x.w)}">${esc(x.w)}</a>${x.q ? `<i>${esc(x.q)}</i>` : ""}${sndBtn(x.w, "fi", 1)}</span>`; };
 
 // ---------- one look-up: a Finnish entry and/or an English -> Finnish entry ----------
-async function lookup(w) {
-  shown = w; q.value = w; $("dclear").hidden = false; items = []; draw();
-  const res = $("dres");
+// box: where to show it (a word opened in My words); otherwise the Dictionary's own results, and the word goes into Recent
+async function lookup(w, box) {
+  if (!box) { shown = w; q.value = w; $("dclear").hidden = false; items = []; draw(); }
+  const res = box || $("dres"); res.dataset.w = w;
+  const live = () => res.dataset.w === w && (box || shown === w);
   res.innerHTML = `<p class="dmsg">Looking up “${esc(w)}”…</p>`;
   const f = fold(w), mine = SANAT.find(e => fold(e[0]) === f), viaEn = SANAT.filter(e => enWords(e).includes(f));
   let got = null, tr = [], off = false;
@@ -569,7 +583,7 @@ async function lookup(w) {
   const trP = translations(w.toLowerCase()).catch(() => []);
   const sfP = sentences(w, "fi").catch(() => []), seP = sentences(w, "en").catch(() => []);
   try { got = await definitions(w); if (got && got.d.en) tr = got.t === w.toLowerCase() ? await trP : await translations(got.t); } catch (e) { off = true; }
-  if (shown !== w) return;
+  if (!live()) return;
   const cards = [], fi = got && got.d.fi || [], title = got ? got.t : w;
   // only Wiktionary's entries; the book adds its picture (and its recording, on the sound button) when it has the word
   const heads = [], text = h => { const t = document.createElement("div"); t.innerHTML = h; return t.textContent.trim(); };
@@ -592,16 +606,16 @@ async function lookup(w) {
   }
   // a Finnish word typed in English mode (or the other way) reads first in the language that was asked
   if (cards.length === 2 && viaEn.length && !mine) { cards.reverse(); heads.reverse(); }
-  if (heads.length) remember(heads[0]);
+  if (heads.length && !box) remember(heads[0]);
   if (!cards.length) cards.push(`<p class="dmsg">${off ? "No internet connection: offline, only the picture dictionary's own words can be looked up." : `No Finnish or English entry for “${esc(w)}”. Check the spelling, or try the word's basic form.`}</p>`);
   if (!off && got) cards.push(`<p class="dnote">From <a href="https://en.wiktionary.org/wiki/${encodeURIComponent(title)}" target="_blank" rel="noopener">Wiktionary</a> (CC BY-SA)<span class="tat" hidden> · sentences from <a href="https://tatoeba.org" target="_blank" rel="noopener">Tatoeba</a> (CC BY 2.0 FR)</span></p>`);
   res.innerHTML = cards.join("");
   if (res.querySelector("[data-k]")) kuvat().then(d => d && res.querySelectorAll("svg[data-k]").forEach(g => { g.innerHTML = `<use href="#k${d.map[g.dataset.k]}" width="100%" height="100%"/>`; }));
   // the photos come after the text; Wiktionary's photo, when there is one, takes the place of the book's drawing
-  for (const l of ["fi", "en"]) { const box = res.querySelector(`.media[data-l="${l}"]`); if (box) photo(title, l).then(x => { if (x && shown === w) box.innerHTML = photoFig(x); }).catch(() => {}); }
+  for (const l of ["fi", "en"]) { const box = res.querySelector(`.media[data-l="${l}"]`); if (box) photo(title, l).then(x => { if (x && live()) box.innerHTML = photoFig(x); }).catch(() => {}); }
   // the sentences come later (Tatoeba is slower), into their entry
   for (const [l, p] of [["fi", sfP], ["en", seP]]) p.then(ss => {
-    const box = shown === w && res.querySelector(`.sx[data-l="${l}"]`);
+    const box = live() && res.querySelector(`.sx[data-l="${l}"]`);
     if (!box || !ss.length) return;
     box.innerHTML = sentList(ss); const t = res.querySelector(".tat"); if (t) t.hidden = false;
   });
