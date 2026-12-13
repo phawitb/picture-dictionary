@@ -185,8 +185,9 @@ body { background: var(--paper) !important; }
 
 @media (max-width: 540px) { .list { grid-template-columns: 1fr; } }
 /* wider screens: the header and the topic list stay put; only the sentences scroll */
-/* three cards a row on a laptop */
+/* three cards a row on a small laptop, four on a wider screen */
 @media (min-width: 1000px) { .list { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (min-width: 1200px) { .list { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
 @media (min-width: 761px) {
   body { padding-top: 0; }
   .top { position: sticky; top: 0; z-index: 6; background: var(--paper); padding-top: max(18px, var(--top, env(safe-area-inset-top, 0px))); }
