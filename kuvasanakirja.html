@@ -432,7 +432,9 @@ body { margin: 0; padding: var(--top, env(safe-area-inset-top, 0px)) env(safe-ar
 .strip .cmenu svg { width: 40px; height: 26px; flex: none; }
 .cmenu .n { color: var(--berry); min-width: 1.5em; text-align: right; font-weight: 800; }
 .strip ol { justify-content: flex-end; padding-right: 12px; overflow: visible; }
-.strip .nextli { margin-left: auto; min-width: 0; flex: 0 1 auto; }
+.strip .prevli { margin-left: auto; }
+.strip .prevli .rbtn { margin: 0; }
+.strip .nextli { min-width: 0; flex: 0 1 auto; }
 .strip #chnext { display: flex; align-items: center; gap: 5px; max-width: 100%; }
 .strip #chnext > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 .strip #chnext { background: #fff; border: 2.5px solid var(--ink); box-shadow: 0 3px 0 rgba(36, 48, 58, .25); border-radius: 999px; padding: 3px 12px 3px 8px; }
@@ -614,7 +616,7 @@ const strip = $("#strip");
 // Sanasto (the word list) is always the first tab, pinned outside the sideways-scrolling chapters
 const tab = ([id, fi, en], i) => `<button type="button" data-i="${i}" title="${id === "sanasto" ? "" : "Chapter " + (i + 1) + " · "}${fi} — ${en}"><svg aria-hidden="true"><use href="#t-${id}"/></svg><span>${id === "sanasto" ? "" : `<span class="n">${i + 1}</span>`}${en[0].toUpperCase() + en.slice(1)}</span></button>`;
 // after Word list only one tab: the next chapter (≡ lists them all)
-strip.innerHTML = `<li class="nextli"><button type="button" id="chnext" data-i="0"></button></li>`;
+strip.innerHTML = `<li class="prevli"><button type="button" class="rbtn" id="chprev" data-i="0" aria-label="Previous chapter"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button></li><li class="nextli"><button type="button" id="chnext" data-i="0"></button></li>`;
 // Word list: a round button with just the ABC blocks
 strip.insertAdjacentHTML("beforebegin", CHAPTERS.map((c, i) => c[0] === "sanasto" ? `<button type="button" class="pin" data-i="${i}" aria-label="Word list" title="Word list"><svg aria-hidden="true"><use href="#t-sanasto"/></svg></button>` : "").join(""));
 function markStrip(i) {
@@ -623,6 +625,9 @@ function markStrip(i) {
   let n = (i + 1) % CHAPTERS.length; if (CHAPTERS[n][0] === "sanasto") n = (n + 1) % CHAPTERS.length;
   const [id, fi, en] = CHAPTERS[n], b = $("#chnext");
   b.dataset.i = n; b.title = `Next: ${fi} — ${en}`; b.setAttribute("aria-current", "false");
+  // ‹ goes back one chapter (Word list is skipped, as by ›)
+  let q = (i - 1 + CHAPTERS.length) % CHAPTERS.length; if (CHAPTERS[q][0] === "sanasto") q = (q - 1 + CHAPTERS.length) % CHAPTERS.length;
+  const pb = $("#chprev"); pb.dataset.i = q; pb.title = `Previous: ${CHAPTERS[q][1]} — ${CHAPTERS[q][2]}`; pb.setAttribute("aria-current", "false");
   b.innerHTML = `<svg aria-hidden="true"><use href="#t-${id}"/></svg><span><span class="n">${n + 1}</span>${en[0].toUpperCase() + en.slice(1)}</span><b class="arr" aria-hidden="true">›</b>`;
 }
 // ≡ opens a list of every chapter (icon, number, English name)
