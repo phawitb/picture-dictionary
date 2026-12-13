@@ -461,7 +461,11 @@ function show(i, scroll) {
 $("list").addEventListener("click", e => {
   const row = e.target.closest(".row"); if (!row) return;
   const s = ALL[row.dataset.n - 1], b = e.target.closest("[data-act]");
-  if (!b) { if (e.target.closest(".en") && hideEn) e.target.closest(".en").classList.toggle("peek"); else if (e.target.closest(".fi, .pic")) { stopAll(); say(s); } return; }
+  if (!b) { if (e.target.closest(".en") && hideEn) e.target.closest(".en").classList.toggle("peek"); else if (e.target.closest(".fi, .pic")) {
+    // tapping the Finnish also shows its English while the English is hidden
+    if (hideEn && e.target.closest(".fi")) row.querySelector(".en").classList.add("peek");
+    stopAll(); say(s);
+  } return; }
   if (b.dataset.act === "know") {
     known.has(s.n) ? known.delete(s.n) : known.add(s.n); store.set("known", [...known]);
     b.setAttribute("aria-pressed", known.has(s.n)); row.classList.toggle("known", known.has(s.n)); progress();
