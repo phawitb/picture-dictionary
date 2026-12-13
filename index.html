@@ -261,7 +261,11 @@ a.stat:hover { border-color: var(--sun); }
   #grid .card .pic { width: 52%; flex: none; height: auto; aspect-ratio: 16 / 9; border-bottom: 0; border-right: 2.5px solid var(--ink); }
   #grid .card .body { padding: 14px 16px; } #grid .card h2 { font-size: 1.35em; }
 }
-@media (max-width: 900px) { .lhead { grid-template-columns: 1fr; } }
+/* the word of the day and the progress share one card: two halves, a line between them */
+.lhead { gap: 0; background: #fffaf0; border: 2.5px solid var(--ink); border-radius: 14px; overflow: hidden; box-shadow: 0 4px 0 rgba(36, 48, 58, .25); }
+.lhead .today, .lhead .stats { border: 0; border-radius: 0; box-shadow: none; }
+.lhead .stats { border-left: 2.5px dashed #d9cdb4; background: transparent; }
+@media (max-width: 900px) { .lhead { grid-template-columns: 1fr; } .lhead .stats { border-left: 0; border-top: 2.5px dashed #d9cdb4; } }
 @media (max-width: 600px) {
   .lhead { gap: 10px; margin-bottom: 14px; } .today { padding: 9px 11px 11px; }
   .today .kuva { width: 92px; height: 70px; } .tw b { font-size: 1.5em; } .tlabel { margin-bottom: 6px; font-size: .72em; }
