@@ -520,7 +520,21 @@ async function translations(w) {
     const tt = l.match(/^\{\{trans-top(?:-see|-also)?\|([^}]*)\}\}/);
     if (tt) { gloss = plain(tt[1].split("|").filter(a => !a.includes("="))[0] || ""); continue; }
     if (!/^\*\s*Finnish:/.test(l)) continue;
-    const ws = [...l.matchAll(/\{\{tt?\+?\|fi\|([^|}]+)[^}]*\}\}(?:\s*\{\{(?:q|qual|qualifier|i)\|([^}]+)\}\})?/g)].map(m => ({ w: plain(m[1]), q: m[2] ? plain(m[2]) : "" }));
+    // each {{t|fi|...}}, read bracket by bracket: its word may itself hold links with "|" ("[[minä]] [[olla|olen]]"), and alt= is the form to show
+    const ws = [];
+    for (const m of l.matchAll(/\{\{tt?\+?\|fi\|/g)) {
+      const args = [""]; let k = m.index + m[0].length, depth = 0;
+      for (; k < l.length; k++) {
+        const two = l.substr(k, 2);
+        if (depth === 0 && two === "}}") break;
+        if (two === "[[" || two === "{{") { depth++; args[args.length - 1] += two; k++; continue; }
+        if (two === "]]" || two === "}}") { depth--; args[args.length - 1] += two; k++; continue; }
+        if (l[k] === "|" && depth === 0) args.push(""); else args[args.length - 1] += l[k];
+      }
+      const alt = args.find(x => /^alt=/.test(x)), q = l.slice(k + 2).match(/^\s*\{\{(?:q|qual|qualifier|i)\|([^}]+)\}\}/);
+      const w = plain(alt ? alt.slice(4) : args[0]);
+      if (w) ws.push({ w, q: q ? plain(q[1]) : "" });
+    }
     if (ws.length) out.push({ gloss, ws });
   }
   return out;
