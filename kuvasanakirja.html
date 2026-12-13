@@ -608,11 +608,20 @@ function fitTitle() {
   head.classList.remove("small", "stack"); titleBtn.style.fontSize = "";
   if (wraps()) head.classList.add("small");
   if (wraps()) head.classList.add("stack");
+  requestAnimationFrame(fitWords);
   // a long Finnish name that still runs into the buttons beside it is made a little smaller, down to two thirds
   const room = titleBtn.parentNode.clientWidth, need = titleBtn.scrollWidth;
   if (need > room) titleBtn.style.fontSize = parseFloat(getComputedStyle(titleBtn).fontSize) * Math.max(.66, room / need * .98) + "px";
 }
 addEventListener("resize", fitTitle);
+// a word still wider than its card after the --k guess is made smaller until it fits (measured, as the cards change size with the screen)
+function fitWords() {
+  const fis = [...document.querySelectorAll(".card .fi")];
+  fis.forEach(f => f.style.fontSize = "");
+  const fix = fis.map(f => { const room = f.parentNode.clientWidth - 6, need = f.scrollWidth; return need > room && room > 0 ? [f, parseFloat(getComputedStyle(f).fontSize) * room / need] : null; });
+  fix.forEach(x => x && (x[0].style.fontSize = x[1].toFixed(1) + "px"));
+}
+document.fonts && document.fonts.ready.then(() => fitWords());
 
 // chapter strip: every chapter as a tab; the open one is marked and slides to the middle
 const strip = $("#strip");
