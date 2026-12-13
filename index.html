@@ -220,6 +220,7 @@ footer { margin-top: 22px; color: var(--muted); font-size: .85em; text-align: ce
 .gbtn:hover { filter: brightness(1.1); } .gbtn:focus-visible { outline: 3px solid var(--sun); outline-offset: 2px; }
 .gbtn svg { width: 1.1em; height: 1.1em; }
 .gbtn.ghost { background: #fff; color: var(--ink); }
+.gbtn.red { background: var(--berry); }
 .game { max-width: 560px; margin: 0 auto; display: flex; flex-direction: column; gap: 14px; }
 .gtop { display: flex; align-items: center; gap: 12px; font-weight: 800; color: var(--muted); }
 .gx { color: var(--muted); text-decoration: none; font-size: 1.3em; font-weight: 800; padding: 0 4px; }
@@ -500,7 +501,7 @@ function showStats() {
   box.innerHTML = `<p class="tlabel">Your progress <span lang="fi">· Edistyminen</span></p><a class="stat" href="#mywords"><b>${n}</b><span>${n === 1 ? "word" : "words"} saved</span></a>
     <div class="stat${st ? " hot" : ""}"><b>${st ? "🔥 " + st : "–"}</b><span>${st ? `day${st === 1 ? "" : "s"} in a row` : "day streak"}</span></div>
     <a class="stat" href="lauseet.html"><b>${known}<small>/100</small></b><span>sentences known</span></a>
-    ${n ? `<a class="gbtn" href="#mywords/practise"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4.5v15l12.5-7.5z"/></svg>Practise my words</a>` : `<p class="shint">Tap ☆ on any word to save it, then practise it here.</p>`}`;
+    ${n ? `<a class="gbtn red" href="#mywords/practise"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4.5v15l12.5-7.5z"/></svg>Practise my words</a>` : `<p class="shint">Tap ☆ on any word to save it, then practise it here.</p>`}`;
 }
 
 function start() {
@@ -524,7 +525,7 @@ $("mywords").addEventListener("click", e => {
 });
 function showMine() {
   const m = store.get("myWords");
-  $("mywords").innerHTML = `<div class="dhead"><h2 class="big">My words<small>${m.length || ""}</small></h2>${m.length ? `<a class="gbtn" href="#mywords/practise"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4.5v15l12.5-7.5z"/></svg>Practise</a>` : ""}</div>`
+  $("mywords").innerHTML = `<div class="dhead"><h2 class="big">My words<small>${m.length || ""}</small></h2>${m.length ? `<a class="gbtn red" href="#mywords/practise"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4.5v15l12.5-7.5z"/></svg>Practise</a>` : ""}</div>`
     // two groups: Finnish words, and English words (with their Finnish)
     + (m.length ? [["fi", "Finnish"], ["en", "English"]].map(([l, name]) => { const g = m.filter(x => x.l === l); return g.length ? `<h3 class="wgroup"><span class="lang${l === "en" ? " en" : ""}">${name}</span><small>${g.length}</small></h3>
       <ul class="wlist">${g.map(x => wrow(x, 1).replace("<a ", '<a aria-expanded="false" ') + '<li class="wexp" hidden></li>').join("")}</ul>` : ""; }).join("") : `<p class="dmsg" style="margin-top:12px">No saved words yet. In the Dictionary, tap ☆ next to a word to keep it here.</p>`);
