@@ -657,7 +657,19 @@ async function photo(page, lang) {
   }
   return null;
 }
-const photoFig = x => `<figure class="photo"><img src="${esc(x.src)}" alt="${esc(x.alt)}" loading="lazy"><figcaption>${esc(x.cap)}${x.cap ? " · " : ""}<a href="${esc(x.href)}" target="_blank" rel="noopener">Wikimedia Commons</a></figcaption></figure>`;
+// no picture on Wiktionary: the first picture of the word's Wikipedia article (Finnish Wikipedia for a Finnish word, else English with its meaning)
+async function wikiPic(host, title) {
+  if (!title) return null;
+  const d = await getJSON(`https://${host}/w/api.php?action=query&format=json&formatversion=2&origin=*&redirects=1&prop=pageimages|pageprops&piprop=thumbnail&pithumbsize=480&titles=${encodeURIComponent(title)}`);
+  const pg = d && d.query && d.query.pages && d.query.pages[0];
+  if (!pg || pg.missing || !pg.thumbnail || (pg.pageprops && "disambiguation" in pg.pageprops)) return null;
+  return { src: pg.thumbnail.source, href: `https://${host}/wiki/${encodeURIComponent(pg.title)}`, cap: pg.title, alt: pg.title, site: "Wikipedia" };
+}
+async function webPhoto(fi, en) {
+  const a = fi && await wikiPic("fi.wikipedia.org", fi).catch(() => null);
+  return a || (en ? wikiPic("en.wikipedia.org", en.replace(/^(a|an|the|to)\s+/i, "")).catch(() => null) : null);
+}
+const photoFig = x => `<figure class="photo"><img src="${esc(x.src)}" alt="${esc(x.alt)}" loading="lazy"><figcaption>${esc(x.cap)}${x.cap ? " · " : ""}<a href="${esc(x.href)}" target="_blank" rel="noopener">${x.site || "Wikimedia Commons"}</a></figcaption></figure>`;
 // example sentences from Tatoeba (CC BY 2.0 FR): short ones that really contain the word (or a form of it), each with its translation
 const RUDE = /vit+u|perkele|saatana|paska|helvet|jumalaut|fuck|shit|bitch|damn|bastard|kill|sex/i;
 // kept for the last 200 words (Tatoeba answers one request at a time, a few seconds each), so Practise can use them at once
@@ -822,7 +834,14 @@ async function lookup(w, box) {
   res.innerHTML = cards.join("");
   if (res.querySelector("[data-k]")) kuvat().then(d => d && res.querySelectorAll("svg[data-k]").forEach(g => { g.innerHTML = `<use href="#k${d.map[g.dataset.k]}" width="100%" height="100%"/>`; }));
   // the photos come after the text; Wiktionary's photo, when there is one, takes the place of the book's drawing
-  for (const l of ["fi", "en"]) { const box = res.querySelector(`.media[data-l="${l}"]`); if (box) photo(title, l).then(x => { if (x && live()) box.innerHTML = photoFig(x); }).catch(() => {}); }
+  // and with neither, a picture from Wikipedia
+  const gloss = l => { const h = heads.find(x => x.l === l); return h ? h.g.split(/\s*[,;(]\s*/)[0] : ""; };
+  for (const l of ["fi", "en"]) {
+    const box = res.querySelector(`.media[data-l="${l}"]`); if (!box) continue;
+    photo(title, l).catch(() => null).then(x => x || (box.querySelector(".kuva") ? null
+      : l === "fi" ? webPhoto(baseForm(fi) || title, / of /.test(gloss("fi")) ? "" : gloss("fi")) : webPhoto("", title)))
+      .then(x => { if (x && live()) box.innerHTML = photoFig(x); }).catch(() => {});
+  }
   // nothing found: perhaps typed without ä / ö ("aanella" -> "äänellä")
   if (!off && !got) dotted(w).then(ws => { const b = live() && res.querySelector("#dym"); if (b && ws.length) { b.innerHTML = `Did you mean: <div class="chips">${ws.map(x => `<span class="chip"><a lang="fi" href="#dict/${encodeURIComponent(x)}">${esc(x)}</a></span>`).join("")}</div>`; b.hidden = false; } }).catch(() => {});
   // the sentences come later (Tatoeba is slower), into their entry; an inflected form with none borrows its basic form's
