@@ -179,6 +179,15 @@ body { background: var(--paper) !important; }
 .card { margin: 6px 0 16px; padding: 16px; border: 2.5px solid var(--ink); border-radius: 16px; background: var(--card); min-height: 150px; display: grid; place-items: center; gap: 8px; }
 .card .q { font: 800 1.35em var(--font-display); color: var(--spruce); }
 .card .a { font: 800 1.6em/1.2 var(--font-display); }
+/* judge yourself: big round ✗ / 🔊 / ✓ a child can tap without reading */
+.judge { display: flex; justify-content: center; align-items: center; gap: 18px; margin-top: 14px; }
+.jb { all: unset; cursor: pointer; width: 74px; height: 74px; border-radius: 50%; display: grid; place-items: center; color: #fff;
+  border: 3px solid var(--ink); box-shadow: 0 4px 0 rgba(36, 48, 58, .3); transition: transform .1s; }
+.jb svg { width: 40px; height: 40px; }
+.jb:active { transform: translateY(3px); box-shadow: 0 1px 0 rgba(36, 48, 58, .3); }
+.jb:focus-visible { outline: 3px solid var(--sun); outline-offset: 3px; }
+.jb.no { background: var(--berry); } .jb.yes { background: var(--ok); }
+.jb.hear { width: 56px; height: 56px; background: #fff; color: var(--spruce); } .jb.hear svg { width: 28px; height: 28px; }
 .fb { min-height: 1.6em; font-weight: 800; margin-top: 10px; }
 .fb.ok { color: var(--ok); } .fb.no { color: var(--berry); }
 .row2 { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; margin-top: 12px; }
@@ -340,6 +349,7 @@ const $ = id => document.getElementById(id);
 const up = t => t[0].toUpperCase() + t.slice(1);   // menus are in English
 const PLAY = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg>';
 const SLOW = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 16h15a3 3 0 0 0 3-3v-1"/><path d="M5 16a6 6 0 0 1 12 0"/><circle cx="20" cy="9.5" r="2"/><path d="M7 16v3M15 16v3"/></svg>';
+const CROSS = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg>';
 const TICK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
 
 // per-viewer conveniences: which sentences I know, English hidden or not, the last topic
@@ -506,8 +516,9 @@ function ask() {
   } else {
     $("bx").innerHTML = head + `<div class="card">${pic(s)}<div class="q">${s.en}</div><div class="a" id="ans" hidden>${s.fi}</div></div>
       <button class="tbtn go" type="button" data-q="show">Show</button>
-      <div class="row2" id="judge" hidden><button class="tbtn" type="button" data-q="hear">${PLAY} Listen</button>
-        <button class="tbtn" type="button" data-q="no">Still learning</button><button class="tbtn go" type="button" data-q="yes">${TICK} I knew it!</button></div>`;
+      <div class="judge" id="judge" hidden><button class="jb no" type="button" data-q="no" aria-label="Still learning" title="Still learning">${CROSS}</button>
+        <button class="jb hear" type="button" data-q="hear" aria-label="Listen" title="Listen">${PLAY}</button>
+        <button class="jb yes" type="button" data-q="yes" aria-label="I knew it!" title="I knew it!">${TICK}</button></div>`;
     $("bx").querySelector("[data-q=show]").focus();
   }
 }
