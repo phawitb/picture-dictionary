@@ -15,7 +15,7 @@
 <link rel="stylesheet" href="lib/fonts.css">
 <script>
   // old links went straight to a chapter (…:8000/#urheilu): send them on to the book
-  if (location.hash.length > 1 && !location.hash.startsWith("#dict")) location.replace("kuvasanakirja.html" + location.hash);
+  if (location.hash.length > 1 && !location.hash.startsWith("#dict") && location.hash !== "#mywords") location.replace("kuvasanakirja.html" + location.hash);
 </script>
 <style>
 /* Home: the same felt desk and paper as the picture book, one card per part of the course. */
@@ -109,7 +109,25 @@ footer { margin-top: 22px; color: var(--muted); font-size: .85em; text-align: ce
 .tab:hover { background: #f6f1e4; }
 .tab[aria-current="page"] { color: var(--spruce); background: #e8f2ed; }
 .tab:focus-visible { outline: 3px solid var(--sun); outline-offset: 2px; }
-#learn[hidden], #dict[hidden] { display: none; }
+#learn[hidden], #dict[hidden], #mywords[hidden] { display: none; }
+/* ---------- recent searches and My words: one row per word ---------- */
+.dhead { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 4px; }
+.dhead h2 { margin: 0; font: 800 1.15em var(--font-display); }
+.dhead h2.big { font-size: 1.6em; } .dhead small { color: var(--muted); font: 700 .65em var(--font-body); margin-left: 6px; }
+.linkbtn { all: unset; cursor: pointer; color: var(--muted); font-weight: 700; font-size: .85em; text-decoration: underline; }
+.wlist { list-style: none; margin: 10px 0 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.wrow { display: flex; align-items: center; gap: 8px; background: #fff; border: 2px solid #e6dccb; border-radius: 12px; padding: 5px 6px 5px 14px; }
+.wrow a { flex: 1; min-width: 0; display: flex; align-items: baseline; gap: 10px; text-decoration: none; color: var(--ink); padding: 4px 0; }
+.wrow a:hover b { color: var(--spruce); }
+.wrow b { font: 800 1.1em var(--font-display); flex: none; }
+.wrow span { color: var(--muted); font-weight: 600; font-size: .9em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+.save { all: unset; box-sizing: border-box; cursor: pointer; width: 42px; height: 42px; border-radius: 50%; display: grid; place-items: center; flex: none;
+  color: var(--muted); background: #fff; border: 2px solid #e6dccb; }
+.save:hover { border-color: var(--sun); } .save:focus-visible { outline: 3px solid var(--sun); outline-offset: 2px; }
+.save svg { width: 22px; height: 22px; }
+.save[aria-pressed="true"] { color: var(--ink); background: #fdf0c8; border-color: var(--sun); } .save[aria-pressed="true"] path { fill: var(--sun); }
+.save.sm { width: 32px; height: 32px; border-width: 1.5px; } .save.sm svg { width: 17px; height: 17px; }
+.ehead .save { margin-left: auto; }
 /* ---------- Dictionary: one search box (Finnish or English), suggestions while typing, then the entries ---------- */
 .dsearch { position: relative; }
 .dbox { display: flex; align-items: center; gap: 8px; background: #fff; border: 2.5px solid var(--ink); border-radius: 999px; padding: 0 6px 0 16px; box-shadow: 0 3px 0 rgba(36, 48, 58, .25); }
@@ -210,10 +228,12 @@ footer { margin-top: 22px; color: var(--muted); font-size: .85em; text-align: ce
     </form>
     <div class="dres" id="dres" aria-live="polite"></div>
   </section>
+  <section id="mywords" hidden aria-label="My words"></section>
 </main>
 <nav class="tabs" aria-label="Sections">
   <a class="tab" id="tlearn" href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M3 5.5Q7.5 4 12 6.5Q16.5 4 21 5.5V19Q16.5 17.5 12 20Q7.5 17.5 3 19Z"/><path d="M12 6.5V20"/></svg>Learn</a>
   <a class="tab" id="tdict" href="#dict"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5l5 5"/></svg>Dictionary</a>
+  <a class="tab" id="tmine" href="#mywords"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5l2.6 5.3 5.8.8-4.2 4.1 1 5.8L12 16.8l-5.2 2.7 1-5.8-4.2-4.1 5.8-.8z"/></svg>My words</a>
 </nav>
 <script>
 // install as an app: Chrome / Edge / Android offer a prompt; Safari on iPhone needs Share → Add to Home Screen
@@ -271,9 +291,9 @@ const WK = "https://en.wiktionary.org", HDR = { headers: { "Api-User-Agent": "Su
 let shown = null;
 
 function view() {
-  const d = location.hash.startsWith("#dict");
-  $("learn").hidden = d; $("dict").hidden = !d;
-  $("tlearn").setAttribute("aria-current", d ? "false" : "page"); $("tdict").setAttribute("aria-current", d ? "page" : "false");
+  const v = location.hash.startsWith("#dict") ? "dict" : location.hash === "#mywords" ? "mywords" : "learn", d = v === "dict";
+  for (const [sec, tab] of [["learn", "tlearn"], ["dict", "tdict"], ["mywords", "tmine"]]) { $(sec).hidden = sec !== v; $(tab).setAttribute("aria-current", sec === v ? "page" : "false"); }
+  if (v === "mywords") { sanat().then(showMine); return; }
   if (!d) return;
   const w = decodeURIComponent(location.hash.slice(6));
   sanat().then(() => { if (w && w !== shown) lookup(w); else if (!w) { q.value = ""; $("dclear").hidden = true; start(); } });
@@ -284,7 +304,7 @@ addEventListener("hashchange", view);
 // (the jump to #dict comes first: a link's own jump afterwards would take the focus away again)
 $("tdict").addEventListener("click", e => {
   e.preventDefault(); if (location.hash !== "#dict") location.hash = "dict";
-  $("learn").hidden = true; $("dict").hidden = false; q.value = ""; $("dclear").hidden = true; q.focus();
+  $("learn").hidden = $("mywords").hidden = true; $("dict").hidden = false; q.value = ""; $("dclear").hidden = true; q.focus();
 });
 
 // the book's own words (ch/sanat.js, [Finnish, English, chapter, has sound]): suggestions at once, also offline
@@ -294,9 +314,37 @@ function sanat() {
 }
 const enWords = e => e[1].split(/\s*[,/;]\s*/).map(fold);
 
+// ---------- what this device remembers: the words looked up (newest first) and the words saved to My words ----------
+const store = {
+  get: k => { try { return JSON.parse(localStorage.getItem(k)) || []; } catch (e) { return []; } },
+  set: (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} },
+};
+const same = (a, b) => fold(a.w) === fold(b.w) && a.l === b.l;
+const isSaved = x => store.get("myWords").some(y => same(x, y));
+function remember(x) { store.set("dictHistory", [x, ...store.get("dictHistory").filter(y => !same(x, y))].slice(0, 30)); }
+const STAR = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5l2.6 5.3 5.8.8-4.2 4.1 1 5.8L12 16.8l-5.2 2.7 1-5.8-4.2-4.1 5.8-.8z"/></svg>';
+const saveBtn = (x, sm) => `<button class="save${sm ? " sm" : ""}" type="button" data-w="${esc(x.w)}" data-g="${esc(x.g)}" data-l="${x.l}" aria-pressed="${isSaved(x)}" aria-label="Save ${esc(x.w)} to My words" title="Save to My words">${STAR}</button>`;
+const wrow = x => `<li class="wrow"><a href="#dict/${encodeURIComponent(x.w)}"><b lang="${x.l}">${esc(x.w)}</b><span>${esc(x.g)}</span></a>${sndBtn(x.w, x.l, 1)}${saveBtn(x, 1)}</li>`;
+document.addEventListener("click", e => {
+  const b = e.target.closest(".save"); if (!b) return;
+  const x = { w: b.dataset.w, g: b.dataset.g, l: b.dataset.l }, list = store.get("myWords"), on = !list.some(y => same(x, y));
+  store.set("myWords", on ? [x, ...list] : list.filter(y => !same(x, y)));
+  document.querySelectorAll(".save").forEach(o => { if (same({ w: o.dataset.w, l: o.dataset.l }, x)) o.setAttribute("aria-pressed", on); });
+  if (!$("mywords").hidden) showMine();
+});
+
 function start() {
-  shown = null; $("dres").innerHTML = `<div class="dstart">Type a word in Finnish or English. Try:
+  shown = null; const h = store.get("dictHistory");
+  $("dres").innerHTML = h.length
+    ? `<div class="dhead"><h2>Recent</h2><button class="linkbtn" type="button" id="hclear">Clear</button></div><ul class="wlist">${h.map(wrow).join("")}</ul>`
+    : `<div class="dstart">Type a word in Finnish or English. Try:
     <div class="chips">${["kiitos", "talo", "koira", "house", "coffee", "happy"].map(w => `<span class="chip"><a href="#dict/${encodeURIComponent(w)}">${w}</a></span>`).join("")}</div></div>`;
+  if (h.length) $("hclear").onclick = () => { store.set("dictHistory", []); start(); };
+}
+function showMine() {
+  const m = store.get("myWords");
+  $("mywords").innerHTML = `<div class="dhead"><h2 class="big">My words<small>${m.length || ""}</small></h2></div>`
+    + (m.length ? `<ul class="wlist">${m.map(wrow).join("")}</ul>` : `<p class="dmsg" style="margin-top:12px">No saved words yet. In the Dictionary, tap ☆ next to a word to keep it here.</p>`);
 }
 
 // ---------- suggestions while typing: the book's words first, then Wiktionary's titles ----------
@@ -458,7 +506,7 @@ async function say(w, lang, btn) {
   player.pause(); try { speechSynthesis.cancel(); } catch (e) {}
   document.querySelectorAll(".snd.on").forEach(b => b.classList.remove("on"));
   btn && btn.classList.add("on"); const off = () => btn && btn.classList.remove("on");
-  const e = lang === "fi" && SANAT.find(x => fold(x[0]) === fold(w) && x[3]);
+  const e = lang === "fi" && window.SANAT && SANAT.find(x => fold(x[0]) === fold(w) && x[3]);
   if (e) {
     const d = await chapter(e[2] || "sanasto"), src = d && d.audio && d.audio[e[0]];
     if (src) { player.src = src; player.onended = player.onerror = off; player.play().catch(off); return; }
@@ -470,7 +518,7 @@ async function say(w, lang, btn) {
     u.onend = u.onerror = off; speechSynthesis.speak(u);
   } catch (err) { off(); }
 }
-$("dres").addEventListener("click", e => { const b = e.target.closest(".snd"); if (b) say(b.dataset.w, b.dataset.lg, b); });
+document.addEventListener("click", e => { const b = e.target.closest(".snd"); if (b) say(b.dataset.w, b.dataset.lg, b); });
 const sndBtn = (w, lg, sm) => `<button class="snd${sm ? " sm" : ""}" type="button" data-w="${esc(w)}" data-lg="${lg}" aria-label="Listen: ${esc(w)}" title="Listen">${SND}</button>`;
 // the book's pictures (ch/kuvat.js, one symbol per word in SANAT's order), loaded the first time a book word is looked up
 let KUVAT_P = null;
@@ -493,9 +541,12 @@ async function lookup(w) {
   if (shown !== w) return;
   const cards = [], fi = got && got.d.fi || [], title = got ? got.t : w;
   // only Wiktionary's entries; the book adds its picture (and its recording, on the sound button) when it has the word
+  const heads = [], text = h => { const t = document.createElement("div"); t.innerHTML = h; return t.textContent.trim(); };
   if (fi.length) {
     const word = mine ? mine[0] : title;
-    cards.push(`<article class="entry"><div class="ehead"><h2 lang="fi">${esc(word)}</h2>${sndBtn(word, "fi")}<span class="lang">Finnish</span></div><div class="media" data-l="fi">${mine ? `<div class="kuva">${pic(mine, "")}</div>` : ""}</div>
+    // what My words shows under the word: its first meaning
+    const x = { w: word, g: text(fi.flatMap(p => p.definitions).map(d => clean(d.definition)).find(Boolean) || ""), l: "fi" }; heads.push(x);
+    cards.push(`<article class="entry"><div class="ehead"><h2 lang="fi">${esc(word)}</h2>${sndBtn(word, "fi")}<span class="lang">Finnish</span>${saveBtn(x)}</div><div class="media" data-l="fi">${mine ? `<div class="kuva">${pic(mine, "")}</div>` : ""}</div>
       ${fi.map(p => `<p class="pos">${esc(p.partOfSpeech)}</p><ol class="defs">${p.definitions.map(d => {
         const t = clean(d.definition); if (!t) return "";
         const ex = (d.parsedExamples || []).slice(0, 2).map(x => `<span class="ex"><i lang="fi">${clean(x.example)}</i>${x.translation ? ` — ${clean(x.translation)}` : ""}</span>`).join("")
@@ -504,11 +555,13 @@ async function lookup(w) {
   }
   if (tr.length) {
     const shot = viaEn.find(e => tr.some(g => g.ws.some(x => fold(x.w) === fold(e[0])))) || tr.flatMap(g => g.ws).map(x => bookWord(x.w)).find(Boolean);
-    cards.push(`<article class="entry"><div class="ehead"><h2>${esc(title)}</h2>${sndBtn(title, "en")}<span class="lang en">English → Finnish</span></div><div class="media" data-l="en">${shot ? `<div class="kuva">${pic(shot, "")}</div>` : ""}</div>
+    const x = { w: title, g: [...new Set(tr.flatMap(g => g.ws.map(v => v.w)))].slice(0, 4).join(", "), l: "en" }; heads.push(x);
+    cards.push(`<article class="entry"><div class="ehead"><h2>${esc(title)}</h2>${sndBtn(title, "en")}<span class="lang en">English → Finnish</span>${saveBtn(x)}</div><div class="media" data-l="en">${shot ? `<div class="kuva">${pic(shot, "")}</div>` : ""}</div>
       ${tr.map(g => `<div class="tr">${g.gloss ? `<div class="gl">${esc(g.gloss)}</div>` : ""}<div class="chips">${g.ws.map(chip).join("")}</div></div>`).join("")}<div class="sx" data-l="en"></div></article>`);
   }
   // a Finnish word typed in English mode (or the other way) reads first in the language that was asked
-  if (cards.length === 2 && viaEn.length && !mine) cards.reverse();
+  if (cards.length === 2 && viaEn.length && !mine) { cards.reverse(); heads.reverse(); }
+  if (heads.length) remember(heads[0]);
   if (!cards.length) cards.push(`<p class="dmsg">${off ? "No internet connection: offline, only the picture dictionary's own words can be looked up." : `No Finnish or English entry for “${esc(w)}”. Check the spelling, or try the word's basic form.`}</p>`);
   if (!off && got) cards.push(`<p class="dnote">From <a href="https://en.wiktionary.org/wiki/${encodeURIComponent(title)}" target="_blank" rel="noopener">Wiktionary</a> (CC BY-SA)<span class="tat" hidden> · sentences from <a href="https://tatoeba.org" target="_blank" rel="noopener">Tatoeba</a> (CC BY 2.0 FR)</span></p>`);
   res.innerHTML = cards.join("");
