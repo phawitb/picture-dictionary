@@ -364,11 +364,6 @@ body { display: flex; flex-direction: column; gap: 8px; }
 .strip { display: flex; align-items: center; }
 .strip ol { flex: 1; min-width: 0; padding-left: 14px; }
 .strip .pin { flex: none; margin-left: 10px; }
-.strip .shome { flex: none; margin-left: 10px; display: grid; place-items: center; width: 38px; height: 30px; box-sizing: border-box;
-  border-radius: 10px; background: var(--berry); border: 2px solid var(--berry); box-shadow: 0 2px 0 #8e2420; transition: transform .15s, background .15s; }
-.strip .shome:hover { background: #d9453d; transform: translateY(-2px); }
-.strip .shome:focus-visible { outline: 3px solid var(--sun); outline-offset: 1px; }
-.strip .shome svg { width: 22px; height: 22px; }
 /* game mode: just the picture and the cards, no header */
 .app.quiz .head { display: none; }
 /* the paper fills the whole screen in every mode; no desk around it */
@@ -390,7 +385,7 @@ body { margin: 0; padding: var(--top, env(safe-area-inset-top, 0px)) env(safe-ar
 .strip button { display: flex; align-items: center; gap: 5px; min-width: 0; padding: 3px 9px 3px 6px; }
 .strip svg { width: 30px; height: 20px; flex: none; }
 .strip { padding-bottom: max(8px, env(safe-area-inset-bottom, 0px)); }
-@media (max-width: 560px) { .strip button { font-size: 11px; } .strip svg { width: 26px; height: 18px; } .strip .shome { width: 36px; height: 28px; } }
+@media (max-width: 560px) { .strip button { font-size: 11px; } .strip svg { width: 26px; height: 18px; } }
 @media (max-height: 500px) { .strip ol { padding-top: 3px; padding-bottom: 2px; } .strip { padding-bottom: max(4px, env(safe-area-inset-bottom, 0px)); } }
 /* the word list tab stands apart: filled spruce, with a line between it and chapter 1 */
 .strip .pin { position: relative; margin-right: 12px; background: var(--spruce); border-color: var(--spruce); color: #fff; box-shadow: 0 2px 0 #1d4639; }
@@ -417,9 +412,28 @@ body { margin: 0; padding: var(--top, env(safe-area-inset-top, 0px)) env(safe-ar
 .flip .back { transform: rotateY(180deg); background: var(--paper); box-shadow: 0 18px 40px rgba(0,0,0,.35); }
 .flip[data-dir="1"] .back { background-image: linear-gradient(to left, rgba(60,45,20,.22), rgba(60,45,20,0) 35%, rgba(255,255,255,.5) 80%, rgba(60,45,20,.06)); }
 .flip[data-dir="-1"] .back { background-image: linear-gradient(to right, rgba(60,45,20,.22), rgba(60,45,20,0) 35%, rgba(255,255,255,.5) 80%, rgba(60,45,20,.06)); }
+/* home and ≡ at the start of the chapter strip: round outlined buttons, as on the sentences page */
+.strip .rbtn { all: unset; flex: none; cursor: pointer; box-sizing: border-box; display: grid; place-items: center; width: 36px; height: 36px; margin-left: 8px;
+  border-radius: 50%; background: #fff; color: var(--ink); border: 2.5px solid var(--ink); box-shadow: 0 3px 0 rgba(36, 48, 58, .25); transition: transform .15s; }
+.strip .rbtn:first-child { margin-left: 12px; }
+.strip .rbtn:hover { background: #fff6dd; transform: translateY(-2px); }
+.strip .rbtn:focus-visible { outline: 3px solid var(--sun); outline-offset: 2px; }
+.strip .rbtn svg { width: 20px; height: 20px; }
+.strip .rbtn + .pin { margin-left: 10px; }
+/* the ≡ list of every chapter, opening upwards from the strip */
+.cmenu { position: fixed; z-index: 50; left: max(8px, env(safe-area-inset-left, 0px)); bottom: calc(60px + env(safe-area-inset-bottom, 0px));
+  width: min(92vw, 340px); max-height: 70vh; overflow-y: auto; margin: 0; padding: 6px; list-style: none; box-sizing: border-box;
+  background: var(--paper, #fffdf6); border: 2.5px solid var(--ink); border-radius: 16px; box-shadow: 0 8px 24px rgba(36, 48, 58, .3); }
+.cmenu[hidden] { display: none; }
+.strip .cmenu button { all: unset; box-sizing: border-box; cursor: pointer; display: flex; align-items: center; gap: 10px; width: 100%; min-width: 0; padding: 5px 10px;
+  border-radius: 10px; font: 700 14px var(--font-body); color: var(--ink); background: none; box-shadow: none; transform: none; }
+.strip .cmenu button:hover { background: #fff6dd; transform: none; }
+.strip .cmenu button[aria-current="true"] { background: #fdf0c8; border: 0; box-shadow: none; transform: none; }
+.strip .cmenu svg { width: 40px; height: 26px; flex: none; }
+.cmenu .n { color: var(--berry); min-width: 1.5em; text-align: right; font-weight: 800; }
 </style>
 
-<nav class="strip" aria-label="Chapters"><a class="shome" href="index.html" aria-label="Home" title="Home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.2L2.6 11.6h3v9h5v-5.5h2.8v5.5h5v-9h3z" fill="#f2c14e" stroke="#f2c14e" stroke-width="1.4" stroke-linejoin="round"/></svg></a><ol id="strip"></ol></nav>
+<nav class="strip" aria-label="Chapters"><a class="shome rbtn" href="index.html" aria-label="Home" title="Home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11l8-6 8 6M6 10v9h12v-9"/></svg></a><button class="rbtn" id="cmenub" type="button" aria-label="All chapters" title="All chapters" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M5 7h14M5 12h14M5 17h14"/></svg></button><ul class="cmenu" id="cmenu" hidden></ul><ol id="strip"></ol></nav>
 <div class="app" id="app">
   <div class="page paper">
     <div class="head">
@@ -592,8 +606,21 @@ function markStrip(i) {
   const b = strip.querySelector(`[data-i="${i}"]`);
   if (b) strip.scrollTo({ left: b.offsetLeft - strip.offsetLeft - (strip.clientWidth - b.offsetWidth) / 2 });
 }
+// ≡ opens a list of every chapter (icon, number, English name)
+const cmenu = $("#cmenu"), cmenub = $("#cmenub");
+function chMenu(open) {
+  cmenu.hidden = !open; cmenub.setAttribute("aria-expanded", open);
+  if (!open) return;
+  const now = chIndex();
+  cmenu.innerHTML = CHAPTERS.map(([id, fi, en], i) => `<li><button type="button" data-i="${i}" aria-current="${i === now}"><span class="n">${id === "sanasto" ? "" : i + 1}</span><svg aria-hidden="true"><use href="#t-${id}"/></svg>${en[0].toUpperCase() + en.slice(1)}</button></li>`).join("");
+  const c = cmenu.querySelector('[aria-current="true"]'); c && c.scrollIntoView({ block: "nearest" });
+}
+cmenub.addEventListener("click", e => { e.stopPropagation(); chMenu(cmenu.hidden); });
+addEventListener("click", e => { if (!cmenu.hidden && !cmenu.contains(e.target)) chMenu(false); });
+addEventListener("keydown", e => { if (e.key === "Escape" && !cmenu.hidden) chMenu(false); });
 strip.parentNode.addEventListener("click", e => {
-  const b = e.target.closest("button"), i = b ? +b.dataset.i : -1;
+  const b = e.target.closest("button[data-i]"), i = b ? +b.dataset.i : -1;
+  if (b && b.closest(".cmenu")) chMenu(false);
   if (b && i !== chIndex()) turn(i, i < chIndex() ? -1 : 1);
 });
 // an upright mouse wheel scrolls the tabs sideways
