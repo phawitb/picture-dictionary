@@ -353,11 +353,14 @@ async function translations(w) {
   let t = await wikitext(w);
   const i = t.indexOf("==English=="); if (i < 0) return [];
   t = t.slice(i + 11); const j = t.search(/\n==[^=]/); if (j >= 0) t = t.slice(0, j);
-  if (/translation subpage/.test(t)) t += "\n" + await wikitext(w + "/translations");
+  // a long entry keeps (some of) its tables on a subpage: read them where the page points to it, so the senses stay in order
+  if (/translation subpage/.test(t)) { const sub = await wikitext(w + "/translations"); t = t.replace(/^.*translation subpage.*$/m, () => sub); }
   const plain = x => x.replace(/\[\[(?:[^|\]]*\|)?([^\]]*)\]\]/g, "$1").replace(/'{2,}/g, "").trim();
   const out = []; let gloss = "";
   for (const l of t.split("\n")) {
-    const tt = l.match(/^\{\{trans-top(?:-see|-also)?\|(.*)\}\}\s*$/);
+    // "{{trans-top|sense}}" may have more on the same line; "{{checktrans-top}}" (unsorted) has no sense
+    if (/^\{\{checktrans-top/.test(l)) { gloss = ""; continue; }
+    const tt = l.match(/^\{\{trans-top(?:-see|-also)?\|([^}]*)\}\}/);
     if (tt) { gloss = plain(tt[1].split("|").filter(a => !a.includes("="))[0] || ""); continue; }
     if (!/^\*\s*Finnish:/.test(l)) continue;
     const ws = [...l.matchAll(/\{\{tt?\+?\|fi\|([^|}]+)[^}]*\}\}(?:\s*\{\{(?:q|qual|qualifier|i)\|([^}]+)\}\})?/g)].map(m => ({ w: plain(m[1]), q: m[2] ? plain(m[2]) : "" }));
@@ -427,7 +430,8 @@ const sndBtn = (w, lg, sm) => `<button class="snd${sm ? " sm" : ""}" type="butto
 let KUVAT_P = null;
 const kuvat = () => KUVAT_P ||= chapter("kuvat").then(d => { if (d) $("kdefs").innerHTML = d.defs; return d; });
 const pic = (e, cls) => `<svg class="${cls}" aria-hidden="true" data-k="${SANAT.indexOf(e)}"></svg>`;
-const chip = (x, e = x.e || SANAT.find(v => fold(v[0]) === fold(x.w))) => `<span class="chip">${e ? pic(e, "ic") : ""}<a lang="fi" href="#dict/${encodeURIComponent(x.w)}">${esc(x.w)}</a>${x.q ? `<i>${esc(x.q)}</i>` : ""}${sndBtn(x.w, "fi", 1)}</span>`;
+const bookWord = w => SANAT.find(v => fold(v[0]) === fold(w));
+const chip = x => { const e = x.e || bookWord(x.w); return `<span class="chip">${e ? pic(e, "ic") : ""}<a lang="fi" href="#dict/${encodeURIComponent(x.w)}">${esc(x.w)}</a>${x.q ? `<i>${esc(x.q)}</i>` : ""}${sndBtn(x.w, "fi", 1)}</span>`; };
 
 // ---------- one look-up: a Finnish entry and/or an English -> Finnish entry ----------
 async function lookup(w) {
@@ -453,7 +457,7 @@ async function lookup(w) {
         return `<li>${t}${ex}</li>`; }).join("")}</ol>`).join("")}<div class="sx" data-l="fi"></div></article>`);
   }
   if (tr.length || viaEn.length) {
-    cards.push(`<article class="entry"><div class="ehead"><h2>${esc(title)}</h2>${sndBtn(title, "en")}<span class="lang en">English → Finnish</span></div>
+    cards.push(`<article class="entry"><div class="ehead"><h2>${esc(title)}</h2>${sndBtn(title, "en")}<span class="lang en">English → Finnish</span></div>${viaEn.length ? `<div class="kuva">${pic(viaEn[0], "")}</div>` : ""}
       ${viaEn.length ? `<div class="tr"><div class="gl">In the picture dictionary</div><div class="chips">${viaEn.map(e => chip({ w: e[0], e })).join("")}</div></div>` : ""}
       ${tr.map(g => `<div class="tr">${g.gloss ? `<div class="gl">${esc(g.gloss)}</div>` : ""}<div class="chips">${g.ws.map(chip).join("")}</div></div>`).join("")}<div class="sx" data-l="en"></div></article>`);
   }
