@@ -640,7 +640,7 @@ addEventListener("keydown", e => { if (e.key === "Escape" && !cmenu.hidden) chMe
 strip.parentNode.addEventListener("click", e => {
   const b = e.target.closest("button[data-i]"), i = b ? +b.dataset.i : -1;
   if (b && b.closest(".cmenu")) chMenu(false);
-  if (b && i !== chIndex()) turn(i, b.id === "chnext" || i > chIndex() ? 1 : -1);
+  if (b && i !== chIndex()) jump(i);
 });
 // an upright mouse wheel scrolls the tabs sideways
 strip.addEventListener("wheel", e => { if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) { e.preventDefault(); strip.scrollBy({ left: e.deltaY }); } }, { passive: false });
@@ -1146,6 +1146,8 @@ function settle(f, from, to, done) {
   })(t0);
 }
 function drop() { if (leaf) { leaf.remove(); leaf = null; } }
+// buttons and keys change chapter at once; only a swipe turns the paper
+function jump(i) { drop(); if (!book) go(i); }
 function turn(i, dir) {
   drop();
   if (still.matches) return go(i);
@@ -1244,8 +1246,8 @@ function bookPos(x, y) {
 }
 document.addEventListener("keydown", e => {
   if (e.target.closest("input") || e.altKey || e.ctrlKey || e.metaKey) return;
-  if (e.key === "ArrowRight") turn(chIndex() + 1, 1);
-  else if (e.key === "ArrowLeft") turn(chIndex() - 1, -1);
+  if (e.key === "ArrowRight") jump(chIndex() + 1);
+  else if (e.key === "ArrowLeft") jump(chIndex() - 1);
 });
 
 let drag = null, dragged = 0;
