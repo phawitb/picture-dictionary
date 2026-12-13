@@ -228,6 +228,31 @@ footer { margin-top: 22px; color: var(--muted); font-size: .85em; text-align: ce
 .gask { margin: 4px 0 0; font: 800 1.25em var(--font-display); }
 .gcard { display: flex; align-items: center; justify-content: center; gap: 14px; flex-wrap: wrap; min-height: 120px; padding: 16px; background: #fffaf0;
   border: 2.5px solid var(--ink); border-radius: 16px; box-shadow: 0 4px 0 rgba(36, 48, 58, .25); }
+.lhead { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 14px; margin-bottom: 18px; }
+.today { background: #fdf0c8; border: 2.5px solid var(--ink); border-radius: 14px; padding: 12px 14px 14px; box-shadow: 0 4px 0 rgba(36, 48, 58, .25); }
+.tlabel { margin: 0 0 8px; font: 800 .78em var(--font-body); text-transform: uppercase; letter-spacing: .06em; color: #8a5a00; }
+.tlabel span { text-transform: none; letter-spacing: 0; }
+.trow { display: flex; align-items: center; gap: 14px; }
+.today .kuva { width: 120px; height: 90px; }
+.tw { display: flex; flex-direction: column; min-width: 0; }
+.tw b { font: 800 1.9em/1.1 var(--font-display); overflow-wrap: anywhere; }
+.tw > span { color: var(--muted); font-weight: 700; overflow: hidden; text-overflow: ellipsis; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+.tact { display: flex; align-items: center; gap: 8px; margin-top: 8px; }
+.tmore { margin-left: 4px; font-weight: 800; color: var(--spruce); text-decoration: none; } .tmore:hover { text-decoration: underline; }
+.stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; align-content: start; }
+.stat { display: flex; flex-direction: column; justify-content: center; gap: 2px; padding: 10px; min-height: 76px; text-align: center; background: #fff; border: 2px solid #e6dccb; border-radius: 12px; color: inherit; text-decoration: none; }
+a.stat:hover { border-color: var(--sun); }
+.stat b { font: 800 1.6em/1 var(--font-display); color: var(--spruce); } .stat b small { font-size: .55em; color: var(--muted); }
+.stat span { font-size: .78em; font-weight: 700; color: var(--muted); line-height: 1.2; }
+.stat.hot b { color: #d9622b; }
+.stats .gbtn, .shint { grid-column: 1 / -1; }
+.shint { margin: 0; text-align: center; font-size: .85em; font-weight: 700; color: var(--muted); }
+@media (max-width: 760px) { .lhead { grid-template-columns: 1fr; } }
+@media (max-width: 600px) {
+  .lhead { gap: 10px; margin-bottom: 14px; } .today { padding: 9px 11px 11px; }
+  .today .kuva { width: 92px; height: 70px; } .tw b { font-size: 1.5em; } .tlabel { margin-bottom: 6px; font-size: .72em; }
+  .stat { min-height: 62px; padding: 7px 6px; } .stat b { font-size: 1.3em; } .stats .gbtn { padding: .55em 1em; }
+}
 .gword { font: 800 2.2em/1.1 var(--font-display); text-align: center; overflow-wrap: anywhere; }
 .gsent { text-align: center; } .gsent p { margin: 0; font: 800 1.35em/1.5 var(--font-display); } .gsent .gtr { margin-top: 8px; font: 600 .95em var(--font-body); color: var(--muted); }
 .gblank { display: inline-block; min-width: 3.2em; border-bottom: 3px solid var(--sun); color: var(--spruce); }
@@ -297,7 +322,7 @@ footer { margin-top: 22px; color: var(--muted); font-size: .85em; text-align: ce
     <button class="install" id="install" type="button" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>Install app</button>
   </header>
   <p class="ioshint" id="ioshint" hidden><span id="hintios">📲 iPhone / iPad: <b>Share</b> <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3M8 7l4-4 4 4M6 11H5v10h14V11h-1"/></svg> → <b>Add to Home Screen</b></span><span id="hintdone" hidden>✓ Suomea is already installed on this device</span><span id="hintmenu" hidden>📲 Open the browser menu <b>⋮</b> → <b>Install app</b> (or <b>Add to Home screen</b>)</span> <button type="button" id="iosx" aria-label="Close">✕</button></p>
-  <section id="learn"><ul class="grid" id="grid"></ul></section>
+  <section id="learn"><div class="lhead" id="lhead"></div><ul class="grid" id="grid"></ul></section>
   <section id="dict" hidden aria-label="Dictionary">
     <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs id="kdefs"></defs></svg>
     <form class="dsearch" id="dform" role="search" autocomplete="off">
@@ -376,6 +401,7 @@ function view() {
   const v = location.hash.startsWith("#dict") ? "dict" : location.hash.startsWith("#mywords") ? "mywords" : "learn", d = v === "dict";
   document.body.dataset.v = v;
   for (const [sec, tab] of [["learn", "tlearn"], ["dict", "tdict"], ["mywords", "tmine"]]) { $(sec).hidden = sec !== v; $(tab).setAttribute("aria-current", sec === v ? "page" : "false"); }
+  if (v === "learn") { sanat().then(showLearn); return; }
   if (v === "mywords") { sanat().then(location.hash === "#mywords/practise" ? practise : showMine); return; }
   if (!d) return;
   const w = decodeURIComponent(location.hash.slice(6));
@@ -414,7 +440,38 @@ document.addEventListener("click", e => {
   store.set("myWords", on ? [x, ...list] : list.filter(y => !same(x, y)));
   document.querySelectorAll(".save").forEach(o => { if (same({ w: o.dataset.w, l: o.dataset.l }, x)) o.setAttribute("aria-pressed", on); });
   if (!$("mywords").hidden && location.hash === "#mywords") showMine();
+  if (!$("learn").hidden) showStats();
 });
+
+// ---------- Learn: a word of the day from the book, and how far along this device is ----------
+const dayKey = (d = new Date()) => `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`;
+function streak() {
+  const days = new Set(store.get("practiseDays")), d = new Date();
+  if (!days.has(dayKey(d))) d.setDate(d.getDate() - 1);   // not practised yet today: the streak so far still counts
+  let n = 0; while (days.has(dayKey(d))) { n++; d.setDate(d.getDate() - 1); }
+  return n;
+}
+function showLearn() {
+  // the same word all day, a new one each day: only words with a chapter (so a picture) and a recording
+  const ws = SANAT.filter(e => e[2] && e[3]), now = new Date();
+  if (!ws.length) return;
+  const e = ws[(Math.floor(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()) / 864e5) * 7919) % ws.length];
+  $("lhead").innerHTML = `<div class="today"><p class="tlabel">Word of the day <span lang="fi">· Päivän sana</span></p>
+    <div class="trow"><div class="kuva">${pic(e, "")}</div><div class="tw"><b lang="fi">${esc(e[0])}</b><span>${esc(e[1])}</span>
+    <div class="tact">${sndBtn(e[0], "fi")}${saveBtn({ w: e[0], g: e[1], l: "fi" })}<a class="tmore" href="#dict/${encodeURIComponent(e[0])}">More ›</a></div></div></div></div>
+    <div class="stats" id="stats"></div>`;
+  kuvat().then(d => d && $("lhead").querySelectorAll("svg[data-k]").forEach(g => { g.innerHTML = `<use href="#k${d.map[g.dataset.k]}" width="100%" height="100%"/>`; }));
+  showStats();
+}
+function showStats() {
+  const box = $("stats"); if (!box) return;
+  const n = store.get("myWords").length, st = streak();
+  let known = 0; try { known = (JSON.parse(localStorage.getItem("pl.known")) || []).length; } catch (e) {}
+  box.innerHTML = `<a class="stat" href="#mywords"><b>${n}</b><span>${n === 1 ? "word" : "words"} saved</span></a>
+    <div class="stat${st ? " hot" : ""}"><b>${st ? "🔥 " + st : "–"}</b><span>${st ? `day${st === 1 ? "" : "s"} in a row` : "practise to start a streak"}</span></div>
+    <a class="stat" href="lauseet.html"><b>${known}<small>/100</small></b><span>sentences known</span></a>
+    ${n ? `<a class="gbtn" href="#mywords/practise"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4.5v15l12.5-7.5z"/></svg>Practise my words</a>` : `<p class="shint">Tap ☆ on any word to save it, then practise it here.</p>`}`;
+}
 
 function start() {
   shown = null; const h = store.get("dictHistory");
@@ -790,6 +847,7 @@ function gAnswer(b) {
 }
 function gDone() {
   hush();
+  store.set("practiseDays", [...new Set([...store.get("practiseDays"), dayKey()])].slice(-60));
   const { right, n, missed } = G, r = right / n;
   $("mywords").innerHTML = `<div class="game"><div class="gtop"><a class="gx" href="#mywords" aria-label="Back to My words">✕</a><div class="gbar"><i style="width:100%"></i></div><b>${n}/${n}</b></div>
     <div class="gend"><div class="gstar">${r === 1 ? "🏆" : r >= .7 ? "🌟" : r >= .4 ? "👍" : "💪"}</div>
