@@ -50,6 +50,8 @@ body { background: var(--paper) !important; }
 .nbtn:hover { background: #ebe4d3; }
 .nbtn:focus-visible, .ibtn:focus-visible, .tbtn:focus-visible, .topic:focus-visible, .opt:focus-visible { outline: 3px solid var(--sun); outline-offset: 2px; }
 .nbtn svg { width: 1.15em; height: 1.15em; }
+/* the page's name is for screen readers only */
+.vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 .top h1 { margin: 0; font: 800 clamp(1.5em, 4vw, 2.2em)/1 var(--font-display); }
 .top .sub { color: var(--spruce); font: 700 1.05em var(--font-display); }
 .prog { margin-left: auto; display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: .9em; white-space: nowrap; }
@@ -323,7 +325,7 @@ body { background: var(--paper) !important; }
 <div class="paper">
   <header class="top">
     <a class="nbtn" href="index.html" aria-label="Home" title="Home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11l8-6 8 6M6 10v9h12v-9"/></svg></a>
-    <div><h1>100 basic sentences</h1><div class="sub" lang="fi">100 peruslausetta</div></div>
+    <h1 class="vh">100 basic sentences</h1>
     <div class="prog" title="Sentences I know"><span><span class="lbl">Known </span><span id="kn">0</span> / 100</span><span class="bar"><i id="knb" style="width:0"></i></span></div>
   </header>
   <div class="main">
