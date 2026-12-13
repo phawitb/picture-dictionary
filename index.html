@@ -228,7 +228,6 @@ footer { margin-top: 22px; color: var(--muted); font-size: .85em; text-align: ce
 .gcard { display: flex; align-items: center; justify-content: center; gap: 14px; flex-wrap: wrap; min-height: 120px; padding: 16px; background: #fffaf0;
   border: 2.5px solid var(--ink); border-radius: 16px; box-shadow: 0 4px 0 rgba(36, 48, 58, .25); }
 .gword { font: 800 2.2em/1.1 var(--font-display); text-align: center; overflow-wrap: anywhere; }
-.snd.big { width: 76px; height: 76px; border-width: 2.5px; } .snd.big svg { width: 36px; height: 36px; }
 .gopts { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .gopt { all: unset; box-sizing: border-box; cursor: pointer; padding: 14px 12px; min-height: 58px; text-align: center; border-radius: 14px; background: #fff;
   border: 2px solid #e6dccb; border-bottom-width: 4px; font: 800 1.08em var(--font-body); overflow-wrap: anywhere; }
@@ -247,9 +246,9 @@ footer { margin-top: 22px; color: var(--muted); font-size: .85em; text-align: ce
 @media (max-width: 600px) {
   .game { gap: 11px; } .gask { font-size: 1.15em; }
   .gcard { min-height: 100px; padding: 12px; border-width: 2px; } .gword { font-size: 1.9em; }
-  .snd.big { width: 64px; height: 64px; } .snd.big svg { width: 30px; height: 30px; }
   .gopts { gap: 8px; } .gopt { padding: 11px 8px; min-height: 52px; }
 }
+#mywords > .dhead { margin-bottom: 14px; }
 /* ---------- phones: everything a size smaller (most sizes are in em, so the base size does most of it) ---------- */
 @media (max-width: 600px) {
   body { font-size: 14px; }
@@ -276,7 +275,7 @@ footer { margin-top: 22px; color: var(--muted); font-size: .85em; text-align: ce
   .pos { margin-top: 10px; }
   .sents { margin-top: 10px; gap: 6px; } .sents li { padding: 6px 8px; gap: 8px; }
   .photo img { max-height: 200px; } .kuva { width: 100px; height: 72px; }
-  .dhead { margin-top: 0; } .dhead h2.big { font-size: 1.35em; }
+  .dhead { margin-top: 0; } .dhead h2.big { font-size: 1.35em; } #mywords > .dhead { margin-bottom: 12px; }
   .wlist { margin-top: 0; gap: 5px; }
   .wrow { border-width: 1.5px; border-radius: 10px; padding: 3px 4px 3px 11px; gap: 6px; } .wrow a { padding: 3px 0; gap: 8px; }
   .wrow b { font-size: 1.05em; }
@@ -672,18 +671,32 @@ async function lookup(w, box) {
   });
 }
 // ---------- Practise: a quiz made from My words, ten questions at a time ----------
-// three kinds of question: Finnish -> meaning, meaning -> Finnish, and hear it -> pick the Finnish word
+// two kinds of question: the Finnish word (seen and heard) -> its meaning; the meaning (with the book's picture, when it has one) -> the Finnish word, no sound to give it away
 const shuffle = a => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 const short = g => (g || "").replace(/\s*\([^)]*\)/g, "").split(/\s*[;:]\s*/)[0].trim().slice(0, 48);
 const pairOf = x => x.l === "fi" ? { fi: x.w, en: short(x.g) } : { fi: (x.g || "").split(",")[0].trim(), en: x.w };
 let G = null;
+// a short chime for a right answer, a low buzz for a wrong one (made here, no sound files)
+let AC = null;
+function blip(ok) {
+  try {
+    AC ||= new (window.AudioContext || window.webkitAudioContext)(); AC.resume();
+    const t0 = AC.currentTime, notes = ok ? [[659, 0, .12], [988, .1, .22]] : [[220, 0, .16], [175, .14, .26]];
+    for (const [f, at, len] of notes) {
+      const o = AC.createOscillator(), g = AC.createGain();
+      o.type = ok ? "sine" : "square"; o.frequency.value = f;
+      g.gain.setValueAtTime(0, t0 + at); g.gain.linearRampToValueAtTime(ok ? .25 : .08, t0 + at + .015); g.gain.exponentialRampToValueAtTime(.001, t0 + at + len);
+      o.connect(g).connect(AC.destination); o.start(t0 + at); o.stop(t0 + at + len + .02);
+    }
+  } catch (e) {}
+}
 function practise() {
   const pairs = store.get("myWords").map(pairOf).filter(p => p.fi && p.en);
   if (!pairs.length) { location.hash = "mywords"; return; }
   // wrong answers: a couple of the other saved words, the rest from the picture dictionary
   const book = shuffle(SANAT).slice(0, 60).map(e => ({ fi: e[0], en: e[1].split(/\s*[,/;]\s*/)[0] }));
   const qs = shuffle(pairs).slice(0, 10).map(p => {
-    const kind = ["fi", "en", "ear"][Math.floor(Math.random() * 3)], side = kind === "fi" ? "en" : "fi", opts = [p[side]];
+    const kind = Math.random() < .5 ? "fi" : "en", side = kind === "fi" ? "en" : "fi", opts = [p[side]];
     for (const o of [...shuffle(pairs.filter(o => o !== p)).slice(0, 2), ...shuffle(book)]) { if (opts.length === 4) break; if (!opts.some(v => fold(v) === fold(o[side]))) opts.push(o[side]); }
     return { p, kind, side, opts: shuffle(opts) };
   });
@@ -692,16 +705,15 @@ function practise() {
 function gAsk() {
   const box = $("mywords"), { qs, i } = G, x = qs[i], e = bookWord(x.p.fi);
   const prompt = x.kind === "fi" ? `<div class="gword" lang="fi">${esc(x.p.fi)}</div>${sndBtn(x.p.fi, "fi")}`
-    : x.kind === "en" ? `<div class="gword">${esc(x.p.en)}</div>`
-    : `<button class="snd big" type="button" data-w="${esc(x.p.fi)}" data-lg="fi" aria-label="Listen again">${SND}</button>`;
+    : `<div class="gword">${esc(x.p.en)}</div>`;
   box.innerHTML = `<div class="game">
     <div class="gtop"><a class="gx" href="#mywords" aria-label="Stop practising">✕</a><div class="gbar"><i style="width:${i / qs.length * 100}%"></i></div><b>${i + 1}/${qs.length}</b></div>
-    <p class="gask">${x.kind === "fi" ? "What does it mean?" : x.kind === "en" ? "How do you say it in Finnish?" : "Listen. Which word is it?"}</p>
-    <div class="gcard">${e && x.kind !== "fi" ? `<div class="kuva">${pic(e, "")}</div>` : ""}${prompt}</div>
+    <p class="gask">${x.kind === "fi" ? "What does it mean?" : "How do you say it in Finnish?"}</p>
+    <div class="gcard">${e && x.kind === "en" ? `<div class="kuva">${pic(e, "")}</div>` : ""}${prompt}</div>
     <div class="gopts">${x.opts.map(o => `<button type="button" class="gopt" ${x.side === "fi" ? 'lang="fi"' : ""}>${esc(o)}</button>`).join("")}</div>
     <div class="gnext" hidden><p class="gfb"></p><button type="button" class="gbtn" id="gnext">${i + 1 < qs.length ? "Next" : "See result"}</button></div></div>`;
-  if (e && x.kind !== "fi") kuvat().then(d => d && box.querySelectorAll("svg[data-k]").forEach(g => { g.innerHTML = `<use href="#k${d.map[g.dataset.k]}" width="100%" height="100%"/>`; }));
-  if (x.kind !== "en") say(x.p.fi, "fi", box.querySelector(".gcard .snd"));
+  if (e && x.kind === "en") kuvat().then(d => d && box.querySelectorAll("svg[data-k]").forEach(g => { g.innerHTML = `<use href="#k${d.map[g.dataset.k]}" width="100%" height="100%"/>`; }));
+  if (x.kind === "fi") say(x.p.fi, "fi", box.querySelector(".gcard .snd"));
   box.querySelectorAll(".gopt").forEach(b => b.onclick = () => gAnswer(b));
 }
 function gAnswer(b) {
@@ -712,7 +724,8 @@ function gAnswer(b) {
   fb.className = "gfb " + (ok ? "ok" : "no");
   fb.innerHTML = `${ok ? "✓ Oikein!" : "✗ Not quite"} <span><b lang="fi">${esc(x.p.fi)}</b> = ${esc(x.p.en)}</span>`;
   box.querySelector(".gnext").hidden = false;
-  say(x.p.fi, "fi");
+  // the chime first, then the Finnish word once more
+  blip(ok); setTimeout(() => G && G.qs[G.i] === x && say(x.p.fi, "fi"), 550);
   $("gnext").onclick = () => { G.i++; G.i < G.qs.length ? gAsk() : gDone(); };
   $("gnext").focus({ preventScroll: true });
 }
