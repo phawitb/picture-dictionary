@@ -195,6 +195,10 @@ body { background: var(--paper) !important; }
   .top .phead .acts { flex-wrap: nowrap; }
   .top .prog { margin-left: 4px; flex-direction: column; align-items: flex-end; gap: 4px; }
   .top .prog .bar { width: 90px; }
+  /* the ≡ button folds the topic column away and back */
+  .main.nocol { grid-template-columns: 1fr; }
+  .main.nocol .topics { display: none; }
+  .main.nocol #menu { background: var(--ink); color: #fff; }
 }
 @media (min-width: 761px) and (max-width: 1180px) {
   #all span, .top .phead .k { display: none; }
@@ -507,7 +511,11 @@ const tmenu = $("tmenu");
 function menu(open) { tmenu.hidden = !open; $("menu").setAttribute("aria-expanded", open);
   if (open) { tmenu.innerHTML = TOPICS.map((t, i) => `<li><button type="button" data-i="${i}" aria-current="${i === cur}"><span class="n">${i + 1}</span>${t.icon.replace("<g", '<svg viewBox="0 0 64 64" aria-hidden="true"><g') + "</svg>"}${up(t.en)}</button></li>`).join("");
     tmenu.querySelector('[aria-current="true"]').scrollIntoView({ block: "nearest" }); } }
-$("menu").onclick = e => { e.stopPropagation(); menu(tmenu.hidden); };
+const wideScr = matchMedia("(min-width: 761px)"), main = document.querySelector(".main");
+// laptops: ≡ shows or hides the topic column (remembered); phones: it opens the topic list
+function col(show) { main.classList.toggle("nocol", !show); store.set("nocol", !show); }
+col(!store.get("nocol", false));
+$("menu").onclick = e => { e.stopPropagation(); if (wideScr.matches) col(main.classList.contains("nocol")); else menu(tmenu.hidden); };
 tmenu.onclick = e => { const b = e.target.closest("button"); if (b) { menu(false); show(+b.dataset.i, true); } };
 addEventListener("click", e => { if (!tmenu.hidden && !tmenu.contains(e.target)) menu(false); });
 addEventListener("keydown", e => { if (e.key === "Escape") menu(false); });
