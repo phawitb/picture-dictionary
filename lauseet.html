@@ -451,18 +451,47 @@ $("bx").addEventListener("click", e => {
   else if (q === "opt") {
     if (Q.done) return; Q.done = true;
     const right = +b.dataset.n === s.n; if (right) Q.ok++;
+    player.pause(); right ? ding() : buzz();
     $("bx").querySelectorAll(".opt").forEach(o => { if (+o.dataset.n === s.n) o.classList.add("right"); else if (o === b) o.classList.add("wrong"); });
     $("fb").className = "fb " + (right ? "ok" : "no"); $("fb").innerHTML = (right ? "Correct! ✓ " : "Almost — ") + `<span style="color:var(--ink)">${s.fi}</span>`;
     $("nx").hidden = false; $("nx").focus();
   } else if (q === "show") {
     $("ans").hidden = false; b.hidden = true; $("judge").hidden = false; say(s);
   } else if (q === "yes" || q === "no") {
-    if (q === "yes") { Q.ok++; known.add(s.n); store.set("known", [...known]); progress(); show(cur); }
+    if (q === "yes") { ding(); Q.ok++; known.add(s.n); store.set("known", [...known]); progress(); show(cur); }
     next();
   } else if (q === "next") next();
   else if (q === "again") { Q.list = shuffle(Q.list); Q.i = 0; Q.ok = 0; ask(); }
   else if (q === "menu") openPrac();
 });
+// the same answer sounds as the picture dictionary's practice
+// short rising chime for a right answer
+let actx;
+function ding() {
+  try {
+    actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+    const t = actx.currentTime;
+    [784, 1047, 1319].forEach((f, i) => {
+      const o = actx.createOscillator(), g = actx.createGain(), at = t + i * .09;
+      o.type = "triangle"; o.frequency.value = f;
+      g.gain.setValueAtTime(0, at); g.gain.linearRampToValueAtTime(.22, at + .015); g.gain.exponentialRampToValueAtTime(.001, at + .45);
+      o.connect(g).connect(actx.destination); o.start(at); o.stop(at + .5);
+    });
+  } catch (e) {}
+}
+// low double buzz for a wrong answer
+function buzz() {
+  try {
+    actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+    const t = actx.currentTime;
+    [0, .16].forEach(d => {
+      const o = actx.createOscillator(), g = actx.createGain(), at = t + d;
+      o.type = "square"; o.frequency.setValueAtTime(196, at); o.frequency.linearRampToValueAtTime(150, at + .14);
+      g.gain.setValueAtTime(0, at); g.gain.linearRampToValueAtTime(.08, at + .01); g.gain.exponentialRampToValueAtTime(.001, at + .15);
+      o.connect(g).connect(actx.destination); o.start(at); o.stop(at + .16);
+    });
+  } catch (e) {}
+}
 function next() { Q.i++; Q.i < Q.list.length ? ask() : finish(); }
 function ask() {
   const s = Q.list[Q.i], n = Q.list.length; Q.done = false;
