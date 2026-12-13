@@ -15,7 +15,7 @@
 <link rel="stylesheet" href="lib/fonts.css">
 <script>
   // old links went straight to a chapter (…:8000/#urheilu): send them on to the book
-  if (location.hash.length > 1) location.replace("kuvasanakirja.html" + location.hash);
+  if (location.hash.length > 1 && !location.hash.startsWith("#dict")) location.replace("kuvasanakirja.html" + location.hash);
 </script>
 <style>
 /* Home: the same felt desk and paper as the picture book, one card per part of the course. */
@@ -99,6 +99,75 @@ body { background: var(--paper); padding: var(--top, env(safe-area-inset-top, 0p
   footer { margin-top: 10px; }
 }
 footer { margin-top: 22px; color: var(--muted); font-size: .85em; text-align: center; }
+/* ---------- bottom tabs: Learn (the parts of the course) and Dictionary ---------- */
+.paper { padding-bottom: calc(clamp(18px, 4vw, 40px) + 72px + env(safe-area-inset-bottom, 0px)); }
+.tabs { position: fixed; left: 0; right: 0; bottom: 0; z-index: 20; display: flex; justify-content: center; gap: 8px;
+  padding: 6px 12px calc(6px + env(safe-area-inset-bottom, 0px)); background: var(--paper); border-top: 2px dashed #e6dccb; }
+.tab { box-sizing: border-box; flex: 0 1 180px; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 6px 10px;
+  border-radius: 14px; font: 800 .85em var(--font-body); color: var(--muted); text-decoration: none; }
+.tab svg { width: 26px; height: 26px; }
+.tab:hover { background: #f6f1e4; }
+.tab[aria-current="page"] { color: var(--spruce); background: #e8f2ed; }
+.tab:focus-visible { outline: 3px solid var(--sun); outline-offset: 2px; }
+#learn[hidden], #dict[hidden] { display: none; }
+/* ---------- Dictionary: one search box (Finnish or English), suggestions while typing, then the entries ---------- */
+.dsearch { position: relative; }
+.dbox { display: flex; align-items: center; gap: 8px; background: #fff; border: 2.5px solid var(--ink); border-radius: 999px; padding: 0 6px 0 16px; box-shadow: 0 3px 0 rgba(36, 48, 58, .25); }
+.dbox:focus-within { box-shadow: 0 3px 0 rgba(36, 48, 58, .25), 0 0 0 4px rgba(242, 193, 78, .7); }
+.dbox > svg { width: 22px; height: 22px; flex: none; color: var(--muted); }
+#q { all: unset; flex: 1; min-width: 0; font: 700 1.15em var(--font-body); padding: 12px 0; color: var(--ink); }
+#q::placeholder { color: #9aa3ab; }
+#q::-webkit-search-cancel-button { display: none; }
+.dclear { all: unset; cursor: pointer; width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; color: var(--muted); flex: none; }
+.dclear:hover { background: #f3eee2; } .dclear[hidden] { display: none; } .dclear svg { width: 18px; height: 18px; }
+.sugg { position: absolute; left: 0; right: 0; top: calc(100% + 6px); z-index: 5; list-style: none; margin: 0; padding: 6px; background: #fff;
+  border: 2px solid var(--ink); border-radius: 14px; box-shadow: 0 10px 24px rgba(0, 0, 0, .15); max-height: min(60vh, 420px); overflow: auto; }
+.sugg[hidden] { display: none; }
+.sugg li { display: flex; align-items: baseline; gap: 8px; padding: 8px 10px; border-radius: 10px; cursor: pointer; min-width: 0; }
+.sugg li[aria-selected="true"], .sugg li:hover { background: #fdf0c8; }
+.sugg b { font: 800 1.05em var(--font-display); flex: none; }
+.sugg span { color: var(--muted); font-weight: 700; font-size: .9em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+.sugg .lg { margin-left: auto; flex: none; font-size: .7em; font-weight: 800; border-radius: 6px; padding: 1px 6px; background: #e8f2ed; color: var(--spruce); }
+.sugg .lg.en { background: #e4eef8; color: #2f5aa8; }
+.dres { margin-top: 18px; display: flex; flex-direction: column; gap: 14px; }
+.entry { background: #fffaf0; border: 2.5px solid var(--ink); border-radius: 14px; padding: 14px 16px 16px; box-shadow: 0 4px 0 rgba(36, 48, 58, .25); }
+.ehead { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.ehead h2 { margin: 0; font: 800 1.8em/1.1 var(--font-display); overflow-wrap: anywhere; }
+.lang { font-size: .75em; font-weight: 800; color: var(--spruce); background: #e8f2ed; border-radius: 999px; padding: 3px 10px; }
+.lang.en { background: #e4eef8; color: #2f5aa8; }
+.snd { all: unset; box-sizing: border-box; cursor: pointer; width: 42px; height: 42px; border-radius: 50%; display: grid; place-items: center; flex: none;
+  background: var(--spruce); color: #fff; border: 2px solid var(--ink); box-shadow: 0 2px 0 rgba(36, 48, 58, .3); }
+.snd:hover { background: #275a4c; } .snd:focus-visible { outline: 3px solid var(--sun); outline-offset: 2px; }
+.snd svg { width: 20px; height: 20px; }
+.snd.sm { width: 30px; height: 30px; border-width: 1.5px; } .snd.sm svg { width: 15px; height: 15px; }
+.snd.on, .snd.on:hover { background: var(--sun); color: var(--ink); }
+.inbook { display: inline-flex; align-items: center; gap: 6px; margin-left: auto; padding: 5px 12px; border-radius: 999px; background: var(--sun); color: var(--ink);
+  border: 2px solid var(--ink); font: 800 .82em var(--font-body); text-decoration: none; box-shadow: 0 2px 0 rgba(36, 48, 58, .25); }
+.inbook:hover { filter: brightness(1.05); }
+.pos { margin: 14px 0 4px; font: 800 .8em var(--font-body); text-transform: uppercase; letter-spacing: .06em; color: var(--berry); }
+.defs { margin: 0; padding-left: 1.5em; } .defs li { margin: 5px 0; font-weight: 600; line-height: 1.45; }
+.ex { display: block; margin-top: 3px; color: var(--muted); font-weight: 600; font-size: .92em; }
+.ex i { color: var(--ink); }
+.w { color: var(--spruce); font-weight: 800; text-decoration: underline dotted 1.5px; text-underline-offset: 3px; }
+.tr { margin-top: 12px; } .tr .gl { color: var(--muted); font-weight: 700; font-size: .9em; margin-bottom: 5px; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip { display: inline-flex; align-items: center; gap: 6px; background: #fff; border: 2px solid #e6dccb; border-radius: 999px; padding: 3px 3px 3px 12px; }
+.chip a { font: 800 1.05em var(--font-display); color: var(--ink); text-decoration: none; }
+.chip a:hover { color: var(--spruce); text-decoration: underline; }
+.chip i { color: var(--muted); font-size: .8em; font-weight: 700; }
+.dmsg { color: var(--muted); font-weight: 700; padding: 6px 4px; margin: 0; }
+.dstart { margin-top: 4px; color: var(--muted); font-weight: 700; }
+.dstart .chips { margin-top: 10px; } .dstart .chip { padding: 5px 14px; }
+.dnote { color: var(--muted); font-size: .82em; text-align: center; margin: 4px 0 0; }
+.dnote a { color: inherit; }
+@media (max-width: 600px) {
+  .ehead h2 { font-size: 1.5em; } .entry { padding: 12px 12px 14px; }
+  .inbook { margin-left: 0; }
+}
+@media (orientation: landscape) and (max-height: 520px) {
+  .tab { flex-direction: row; gap: 8px; padding: 5px 14px; } .tab svg { width: 22px; height: 22px; }
+  .paper { padding-bottom: calc(10px + 52px + env(safe-area-inset-bottom, 0px)); }
+}
 </style>
 <body>
 <main class="paper">
@@ -110,8 +179,23 @@ footer { margin-top: 22px; color: var(--muted); font-size: .85em; text-align: ce
     <button class="install" id="install" type="button" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>Install app</button>
   </header>
   <p class="ioshint" id="ioshint" hidden><span id="hintios">📲 iPhone / iPad: <b>Share</b> <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3M8 7l4-4 4 4M6 11H5v10h14V11h-1"/></svg> → <b>Add to Home Screen</b></span><span id="hintdone" hidden>✓ Suomea is already installed on this device</span><span id="hintmenu" hidden>📲 Open the browser menu <b>⋮</b> → <b>Install app</b> (or <b>Add to Home screen</b>)</span> <button type="button" id="iosx" aria-label="Close">✕</button></p>
-  <ul class="grid" id="grid"></ul>
+  <section id="learn"><ul class="grid" id="grid"></ul></section>
+  <section id="dict" hidden aria-label="Dictionary">
+    <form class="dsearch" id="dform" role="search" autocomplete="off">
+      <div class="dbox"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5l5 5"/></svg>
+        <input id="q" type="search" enterkeyhint="search" placeholder="Finnish or English word" aria-label="Finnish or English word" autocapitalize="off" autocorrect="off" spellcheck="false"
+          role="combobox" aria-expanded="false" aria-controls="sugg" aria-autocomplete="list">
+        <button class="dclear" id="dclear" type="button" aria-label="Clear" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+      </div>
+      <ul class="sugg" id="sugg" role="listbox" hidden></ul>
+    </form>
+    <div class="dres" id="dres" aria-live="polite"></div>
+  </section>
 </main>
+<nav class="tabs" aria-label="Sections">
+  <a class="tab" id="tlearn" href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M3 5.5Q7.5 4 12 6.5Q16.5 4 21 5.5V19Q16.5 17.5 12 20Q7.5 17.5 3 19Z"/><path d="M12 6.5V20"/></svg>Learn</a>
+  <a class="tab" id="tdict" href="#dict"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5l5 5"/></svg>Dictionary</a>
+</nav>
 <script>
 // install as an app: Chrome / Edge / Android offer a prompt; Safari on iPhone needs Share → Add to Home Screen
 // already opened as the installed app: no install button, no iPhone hint
@@ -156,6 +240,194 @@ document.getElementById("grid").innerHTML = PARTS.map(p => {
     <span class="meta"><span>${p.meta}</span><span class="go">${p.href ? "Open ›" : "Soon"}</span></span></div>`;
   return `<li>${p.href ? `<a class="card" href="${p.href}">${inner}</a>` : `<div class="card soon" aria-disabled="true">${inner}</div>`}</li>`;
 }).join("");
+</script>
+<script>
+// ---------- Learn | Dictionary: the bottom tabs. #dict opens the dictionary, #dict/<word> shows that word ----------
+const $ = id => document.getElementById(id);
+const esc = t => String(t).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+const fold = t => t.normalize("NFC").toLowerCase().trim();
+const SND = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg>';
+// Wiktionary asks API users to say who they are
+const WK = "https://en.wiktionary.org", HDR = { headers: { "Api-User-Agent": "Suomea picture dictionary (github.com/phawitb/picture-dictionary)" } };
+let shown = null;
+
+function view() {
+  const d = location.hash.startsWith("#dict");
+  $("learn").hidden = d; $("dict").hidden = !d;
+  $("tlearn").setAttribute("aria-current", d ? "false" : "page"); $("tdict").setAttribute("aria-current", d ? "page" : "false");
+  if (!d) return;
+  const w = decodeURIComponent(location.hash.slice(6));
+  sanat().then(() => { if (w && w !== shown) lookup(w); else if (!w) { q.value = ""; $("dclear").hidden = true; start(); } });
+  if (!w && matchMedia("(pointer: fine)").matches) q.focus();
+}
+addEventListener("hashchange", view);
+
+// the book's own words (ch/sanat.js, [Finnish, English, chapter, has sound]): suggestions at once, also offline
+let SANAT_P = null;
+function sanat() {
+  return SANAT_P ||= new Promise(ok => { const sc = document.createElement("script"); sc.src = "ch/sanat.js"; sc.onload = () => ok(); sc.onerror = () => { window.SANAT = []; ok(); }; document.head.append(sc); });
+}
+const enWords = e => e[1].split(/\s*[,/;]\s*/).map(fold);
+
+function start() {
+  shown = null; $("dres").innerHTML = `<div class="dstart">Type a word in Finnish or English. Try:
+    <div class="chips">${["kiitos", "talo", "koira", "house", "coffee", "happy"].map(w => `<span class="chip"><a href="#dict/${encodeURIComponent(w)}">${w}</a></span>`).join("")}</div></div>`;
+}
+
+// ---------- suggestions while typing: the book's words first, then Wiktionary's titles ----------
+const q = $("q"), sugg = $("sugg");
+let items = [], sel = -1, typed = 0;
+function local(t) {
+  const f = fold(t), out = [], seen = new Set();
+  if (!f || !window.SANAT) return out;
+  for (const e of SANAT) if (fold(e[0]).startsWith(f)) out.push({ w: e[0], g: e[1], lg: "fi" });
+  for (const e of SANAT) for (const en of enWords(e)) if (en.startsWith(f)) out.push({ w: en, g: e[0], lg: "en" });
+  // exact matches and short words first; one line per word
+  out.sort((a, b) => (fold(b.w) === f) - (fold(a.w) === f) || a.w.length - b.w.length);
+  return out.filter(x => { const k = x.lg + fold(x.w); if (seen.has(k)) return false; seen.add(k); return true; }).slice(0, 6);
+}
+function draw() {
+  sugg.innerHTML = items.map((x, i) => `<li role="option" id="s${i}" aria-selected="${i === sel}" data-i="${i}"><b>${esc(x.w)}</b>${x.g ? `<span>${x.lg === "en" ? "→ " : ""}${esc(x.g)}</span>` : ""}${x.lg ? `<span class="lg ${x.lg}">${x.lg.toUpperCase()}</span>` : ""}</li>`).join("");
+  sugg.hidden = !items.length; q.setAttribute("aria-expanded", !!items.length);
+  sel >= 0 ? q.setAttribute("aria-activedescendant", "s" + sel) : q.removeAttribute("aria-activedescendant");
+  if (sel >= 0) $("s" + sel).scrollIntoView({ block: "nearest" });
+}
+let timer;
+q.addEventListener("input", () => {
+  $("dclear").hidden = !q.value; sel = -1;
+  const t = q.value, n = ++typed;
+  sanat().then(() => { if (n === typed) { items = local(t); draw(); } });
+  clearTimeout(timer);
+  if (!fold(t)) return;
+  timer = setTimeout(async () => {
+    try {
+      const r = await fetch(`${WK}/w/api.php?action=opensearch&format=json&formatversion=2&namespace=0&limit=10&origin=*&search=${encodeURIComponent(t)}`, HDR).then(r => r.json());
+      if (n !== typed || document.activeElement !== q) return;
+      const have = new Set(items.map(x => fold(x.w)));
+      items = items.concat(r[1].filter(w => !have.has(fold(w))).map(w => ({ w }))).slice(0, 10); draw();
+    } catch (e) {}
+  }, 220);
+});
+q.addEventListener("keydown", e => {
+  const n = items.length;
+  if (e.key === "ArrowDown" && n) { e.preventDefault(); sel = sel + 1 >= n ? -1 : sel + 1; draw(); }
+  else if (e.key === "ArrowUp" && n) { e.preventDefault(); sel = sel - 1 < -1 ? n - 1 : sel - 1; draw(); }
+  else if (e.key === "Escape") { items = []; sel = -1; draw(); }
+});
+// a press on a suggestion must not take the focus from the box first
+sugg.addEventListener("pointerdown", e => e.preventDefault());
+sugg.addEventListener("click", e => { const li = e.target.closest("li"); li && go(items[+li.dataset.i].w); });
+q.addEventListener("blur", () => setTimeout(() => { if (document.activeElement !== q) { items = []; draw(); } }, 150));
+$("dform").addEventListener("submit", e => { e.preventDefault(); const w = sel >= 0 ? items[sel].w : q.value.trim(); w && go(w); });
+$("dclear").onclick = () => { q.value = ""; $("dclear").hidden = true; items = []; draw(); q.focus(); };
+function go(w) { items = []; sel = -1; draw(); q.blur(); if (location.hash === "#dict/" + encodeURIComponent(w)) lookup(w); else location.hash = "dict/" + encodeURIComponent(w); }
+
+// ---------- Wiktionary ----------
+async function getJSON(u) { const r = await fetch(u, HDR); if (r.status === 404) return null; if (!r.ok) throw new Error(r.status); return r.json(); }
+// the word as typed, then in lower case, then capitalised (place names)
+const forms = w => [...new Set([w, w.toLowerCase(), w[0].toUpperCase() + w.slice(1).toLowerCase()])];
+async function definitions(w) {
+  for (const t of forms(w)) {
+    const d = await getJSON(`${WK}/api/rest_v1/page/definition/${encodeURIComponent(t)}?redirect=true`);
+    if (d && (d.fi || d.en)) return { d, t };
+  }
+  return null;
+}
+async function wikitext(page) {
+  const d = await getJSON(`${WK}/w/api.php?action=parse&prop=wikitext&format=json&formatversion=2&origin=*&page=${encodeURIComponent(page)}`);
+  return d && d.parse ? d.parse.wikitext : "";
+}
+// an English word's Finnish translations, sense by sense, from its Translations tables (or its /translations subpage)
+async function translations(w) {
+  let t = await wikitext(w);
+  const i = t.indexOf("==English=="); if (i < 0) return [];
+  t = t.slice(i + 11); const j = t.search(/\n==[^=]/); if (j >= 0) t = t.slice(0, j);
+  if (/translation subpage/.test(t)) t += "\n" + await wikitext(w + "/translations");
+  const plain = x => x.replace(/\[\[(?:[^|\]]*\|)?([^\]]*)\]\]/g, "$1").replace(/'{2,}/g, "").trim();
+  const out = []; let gloss = "";
+  for (const l of t.split("\n")) {
+    const tt = l.match(/^\{\{trans-top(?:-see|-also)?\|(.*)\}\}\s*$/);
+    if (tt) { gloss = plain(tt[1].split("|").filter(a => !a.includes("="))[0] || ""); continue; }
+    if (!/^\*\s*Finnish:/.test(l)) continue;
+    const ws = [...l.matchAll(/\{\{tt?\+?\|fi\|([^|}]+)[^}]*\}\}(?:\s*\{\{(?:q|qual|qualifier|i)\|([^}]+)\}\})?/g)].map(m => ({ w: plain(m[1]), q: m[2] ? plain(m[2]) : "" }));
+    if (ws.length) out.push({ gloss, ws });
+  }
+  return out;
+}
+// Wiktionary's definition HTML -> plain text, its word links kept as links inside this dictionary
+function clean(html) {
+  const doc = new DOMParser().parseFromString(`<div>${html || ""}</div>`, "text/html");
+  const walk = n => [...n.childNodes].map(c => {
+    if (c.nodeType === 3) return esc(c.textContent);
+    if (c.nodeType !== 1 || c.matches("sup, style, script, link, .reference")) return "";
+    const inner = walk(c);
+    if (c.tagName === "A") {
+      const m = (c.getAttribute("href") || "").match(/^\/wiki\/([^#:?]+)/);
+      return m ? `<a class="w" href="#dict/${encodeURIComponent(decodeURIComponent(m[1]).replace(/_/g, " "))}">${inner}</a>` : inner;
+    }
+    return c.tagName === "I" || c.tagName === "B" ? `<${c.tagName.toLowerCase()}>${inner}</${c.tagName.toLowerCase()}>` : inner;
+  }).join("");
+  return walk(doc.body.firstChild).replace(/\s+/g, " ").trim();
+}
+
+// ---------- sound: the book's own recording when the word has one, otherwise the browser's voice ----------
+const player = new Audio(), CHS = {}, CHP = {};
+window.CH = d => { CHS[d.id] = d; };
+const chapter = id => CHP[id] ||= new Promise(ok => { const sc = document.createElement("script"); sc.src = `ch/${id}.js`; sc.onload = () => ok(CHS[id]); sc.onerror = () => ok(null); document.head.append(sc); });
+async function say(w, lang, btn) {
+  player.pause(); try { speechSynthesis.cancel(); } catch (e) {}
+  document.querySelectorAll(".snd.on").forEach(b => b.classList.remove("on"));
+  btn && btn.classList.add("on"); const off = () => btn && btn.classList.remove("on");
+  const e = lang === "fi" && SANAT.find(x => fold(x[0]) === fold(w) && x[3]);
+  if (e) {
+    const d = await chapter(e[2] || "sanasto"), src = d && d.audio && d.audio[e[0]];
+    if (src) { player.src = src; player.onended = player.onerror = off; player.play().catch(off); return; }
+  }
+  try {
+    const u = new SpeechSynthesisUtterance(w), code = lang === "fi" ? "fi" : "en";
+    u.lang = lang === "fi" ? "fi-FI" : "en-US"; u.rate = .9;
+    const v = speechSynthesis.getVoices().find(v => v.lang.toLowerCase().startsWith(code)); if (v) u.voice = v;
+    u.onend = u.onerror = off; speechSynthesis.speak(u);
+  } catch (err) { off(); }
+}
+$("dres").addEventListener("click", e => { const b = e.target.closest(".snd"); if (b) say(b.dataset.w, b.dataset.lg, b); });
+const sndBtn = (w, lg, sm) => `<button class="snd${sm ? " sm" : ""}" type="button" data-w="${esc(w)}" data-lg="${lg}" aria-label="Listen: ${esc(w)}" title="Listen">${SND}</button>`;
+const chip = x => `<span class="chip"><a lang="fi" href="#dict/${encodeURIComponent(x.w)}">${esc(x.w)}</a>${x.q ? `<i>${esc(x.q)}</i>` : ""}${sndBtn(x.w, "fi", 1)}</span>`;
+
+// ---------- one look-up: a Finnish entry and/or an English -> Finnish entry ----------
+async function lookup(w) {
+  shown = w; q.value = w; $("dclear").hidden = false; items = []; draw();
+  const res = $("dres");
+  res.innerHTML = `<p class="dmsg">Looking up “${esc(w)}”…</p>`;
+  const f = fold(w), mine = SANAT.find(e => fold(e[0]) === f), viaEn = SANAT.filter(e => enWords(e).includes(f));
+  let got = null, tr = [], off = false;
+  // the English translations are fetched alongside the definitions, and used if the word turns out to be English
+  const trP = translations(w.toLowerCase()).catch(() => []);
+  try { got = await definitions(w); if (got && got.d.en) tr = got.t === w.toLowerCase() ? await trP : await translations(got.t); } catch (e) { off = true; }
+  if (shown !== w) return;
+  const cards = [], fi = got && got.d.fi || [], title = got ? got.t : w;
+  if (fi.length || mine) {
+    const word = mine ? mine[0] : title, book = mine && mine[2] ? `<a class="inbook" href="kuvasanakirja.html#${mine[2]}">📖 In the picture dictionary ›</a>` : "";
+    cards.push(`<article class="entry"><div class="ehead"><h2 lang="fi">${esc(word)}</h2>${sndBtn(word, "fi")}<span class="lang">Finnish</span>${book}</div>
+      ${mine && !fi.length ? `<p class="pos">Meaning</p><ol class="defs"><li>${esc(mine[1])}</li></ol>` : ""}
+      ${fi.map(p => `<p class="pos">${esc(p.partOfSpeech)}</p><ol class="defs">${p.definitions.map(d => {
+        const t = clean(d.definition); if (!t) return "";
+        const ex = (d.parsedExamples || []).slice(0, 2).map(x => `<span class="ex"><i lang="fi">${clean(x.example)}</i>${x.translation ? ` — ${clean(x.translation)}` : ""}</span>`).join("")
+          || (d.examples || []).slice(0, 2).map(x => `<span class="ex"><i lang="fi">${clean(x)}</i></span>`).join("");
+        return `<li>${t}${ex}</li>`; }).join("")}</ol>`).join("")}</article>`);
+  }
+  if (tr.length || viaEn.length) {
+    cards.push(`<article class="entry"><div class="ehead"><h2>${esc(title)}</h2>${sndBtn(title, "en")}<span class="lang en">English → Finnish</span></div>
+      ${viaEn.length ? `<div class="tr"><div class="gl">In the picture dictionary</div><div class="chips">${viaEn.map(e => chip({ w: e[0] })).join("")}</div></div>` : ""}
+      ${tr.map(g => `<div class="tr">${g.gloss ? `<div class="gl">${esc(g.gloss)}</div>` : ""}<div class="chips">${g.ws.map(chip).join("")}</div></div>`).join("")}</article>`);
+  }
+  // a Finnish word typed in English mode (or the other way) reads first in the language that was asked
+  if (cards.length === 2 && viaEn.length && !mine) cards.reverse();
+  if (!cards.length) cards.push(`<p class="dmsg">${off ? "No internet connection: offline, only the picture dictionary's own words can be looked up." : `No Finnish or English entry for “${esc(w)}”. Check the spelling, or try the word's basic form.`}</p>`);
+  if (!off && got) cards.push(`<p class="dnote">From <a href="https://en.wiktionary.org/wiki/${encodeURIComponent(title)}" target="_blank" rel="noopener">Wiktionary</a> (CC BY-SA)</p>`);
+  res.innerHTML = cards.join("");
+}
+view();
 </script>
 </body>
 </html>
