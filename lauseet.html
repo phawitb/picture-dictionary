@@ -272,15 +272,29 @@ body { background: var(--paper) !important; }
   .pnav { margin-top: 10px; padding-top: 5px; padding-bottom: max(5px, env(safe-area-inset-bottom, 0px)); }
   .pnav .tbtn { height: 2.1em; font-size: .86em; }
 }
-/* the picture gets only what height is left, so a whole card shows; its buttons sit on the picture's top right corner */
+/* the picture gets only what height is left, so a whole card shows; its buttons sit on the picture's bottom right corner */
 @media (orientation: landscape) and (max-height: 520px) {
   .row { container-type: inline-size; }
   .row .pic { aspect-ratio: auto; height: max(64px, min(calc(100dvh - var(--chrome, 190px)), 75cqw)); }
-  .row .btns { position: absolute; top: 11px; right: 11px; z-index: 2; }
+  .row { display: grid !important; grid-template-columns: minmax(0, 1fr); grid-template-areas: "pic" "txt"; }
+  .row .pic { grid-area: pic; } .row .txt { grid-area: txt; }
+  .row .btns { grid-area: pic; align-self: end; justify-self: end; margin: 0 6px 6px 0; z-index: 2; }
   .row .ibtn { box-shadow: 0 2px 0 rgba(36, 48, 58, .25); }
   .row .txt { padding: 0 4px; }
 }
 @media (orientation: landscape) and (max-height: 520px) and (max-width: 760px) { .list { grid-template-columns: repeat(3, minmax(0, 1fr)); } .row { display: flex; align-items: stretch; } .row .btns { justify-content: flex-end; } }
+/* phones upright: the buttons sit on the picture's bottom right corner too (the floor, clear of its signs), so the sentence has the card's whole width */
+@media (max-width: 760px) and (orientation: portrait) {
+  .row { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-areas: "pic" "txt"; gap: 6px; }
+  .row .btns { grid-area: pic; align-self: end; justify-self: end; margin: 0 8px 8px 0; z-index: 2; }
+  .row .ibtn { box-shadow: 0 2px 0 rgba(36, 48, 58, .25); }
+  .row .txt { padding: 0 4px 2px; align-self: stretch; text-align: left; }
+  .row { padding-bottom: 8px; }
+  /* the topic's name keeps more room: play and the eye are a little smaller */
+  .acts .tbtn { padding: 0 .45em; } #all, #hide { width: 2.1em; }
+}
+/* a narrow phone: Practice is just its target, so the topic's name is not cut */
+@media (max-width: 420px) { #prac span { display: none; } #prac { width: 2.1em; padding: 0; justify-content: center; } }
 @media (max-width: 380px) { .phead { padding-left: 8px; padding-right: 8px; gap: 5px; } .phead h2 { font-size: .94em; } .acts .tbtn { padding: 0 .45em; } }
 /* the eye: hide / show the English; crossed out while it is hidden */
 #hide, .hbtn { width: 2.5em; padding: 0; justify-content: center; flex: none; } .hbtn { border-radius: 12px; } .hbtn svg { width: 1.2em; height: 1.2em; } #hide svg { width: 1.3em; height: 1.3em; }
@@ -357,7 +371,7 @@ body { background: var(--paper) !important; }
         <div class="acts">
           <button class="tbtn" id="all" type="button"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 5l12 7-12 7z"/></svg><span>Play all</span></button>
           <button class="tbtn" id="hide" type="button" aria-pressed="false" aria-label="Hide English" title="Hide English"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/><path class="slash" d="M4 4l16 16"/></svg></button>
-          <button class="tbtn go" id="prac" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/></svg>Practice</button>
+          <button class="tbtn go" id="prac" type="button" aria-label="Practice" title="Practice"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/></svg><span>Practice</span></button>
         </div>
       </div>
       <ol class="list" id="list"></ol>
