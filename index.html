@@ -379,7 +379,7 @@ function view() {
   sanat().then(() => { if (w && w !== shown) lookup(w); else if (!w) { q.value = ""; $("dclear").hidden = true; start(); } });
   if (!w && matchMedia("(pointer: fine)").matches) q.focus();
 }
-addEventListener("hashchange", view);
+addEventListener("hashchange", () => { try { hush(); } catch (e) {} view(); });
 // the Dictionary tab puts the cursor in the search box at once; this has to happen inside the tap itself, or a phone won't open its keyboard
 // (the jump to #dict comes first: a link's own jump afterwards would take the focus away again)
 $("tdict").addEventListener("click", e => {
@@ -614,13 +614,17 @@ function clean(html) {
 const player = new Audio(), CHS = {}, CHP = {};
 window.CH = d => { CHS[d.id] = d; };
 const chapter = id => CHP[id] ||= new Promise(ok => { const sc = document.createElement("script"); sc.src = `ch/${id}.js`; sc.onload = () => ok(CHS[id]); sc.onerror = () => ok(null); document.head.append(sc); });
+// hush() stops any sound, including one still waiting for its chapter to load: each say() only plays if no newer say() or hush() came since
+let sayN = 0;
+function hush() { sayN++; player.pause(); try { speechSynthesis.cancel(); } catch (e) {} document.querySelectorAll(".snd.on").forEach(b => b.classList.remove("on")); }
 async function say(w, lang, btn) {
-  player.pause(); try { speechSynthesis.cancel(); } catch (e) {}
+  hush(); const n = sayN;
   document.querySelectorAll(".snd.on").forEach(b => b.classList.remove("on"));
   btn && btn.classList.add("on"); const off = () => btn && btn.classList.remove("on");
   const e = lang === "fi" && window.SANAT && SANAT.find(x => fold(x[0]) === fold(w) && x[3]);
   if (e) {
     const d = await chapter(e[2] || "sanasto"), src = d && d.audio && d.audio[e[0]];
+    if (n !== sayN) return off();
     if (src) { player.src = src; player.onended = player.onerror = off; player.play().catch(off); return; }
   }
   try {
@@ -724,6 +728,7 @@ function practise() {
   G = { q, n: words.length, qs: words.map(p => q(p)), i: 0, right: 0, learnt: 0, missed: [] }; gAsk();
 }
 function gAsk() {
+  hush();
   const box = $("mywords"), { qs, i } = G, x = qs[i], e = bookWord(x.p.fi);
   const prompt = x.kind === "fi" ? `<div class="gword" lang="fi">${esc(x.p.fi)}</div>${sndBtn(x.p.fi, "fi")}`
     : `<div class="gword">${esc(x.p.en)}</div>`;
@@ -754,6 +759,7 @@ function gAnswer(b) {
   $("gnext").focus({ preventScroll: true });
 }
 function gDone() {
+  hush();
   const { right, n, missed } = G, r = right / n;
   $("mywords").innerHTML = `<div class="game"><div class="gtop"><a class="gx" href="#mywords" aria-label="Back to My words">✕</a><div class="gbar"><i style="width:100%"></i></div><b>${n}/${n}</b></div>
     <div class="gend"><div class="gstar">${r === 1 ? "🏆" : r >= .7 ? "🌟" : r >= .4 ? "👍" : "💪"}</div>
