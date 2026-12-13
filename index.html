@@ -224,6 +224,7 @@ footer { margin-top: 22px; color: var(--muted); font-size: .85em; text-align: ce
 .gx { color: var(--muted); text-decoration: none; font-size: 1.3em; font-weight: 800; padding: 0 4px; }
 .gbar { flex: 1; height: 12px; border-radius: 999px; background: #efe8d8; overflow: hidden; }
 .gbar i { display: block; height: 100%; background: var(--sun); border-radius: 999px; transition: width .3s; }
+.gagain { margin: 0; align-self: flex-start; font-weight: 800; font-size: .85em; color: #8a5a00; background: #fdf0c8; border-radius: 999px; padding: 2px 10px; }
 .gask { margin: 4px 0 0; font: 800 1.25em var(--font-display); }
 .gcard { display: flex; align-items: center; justify-content: center; gap: 14px; flex-wrap: wrap; min-height: 120px; padding: 16px; background: #fffaf0;
   border: 2.5px solid var(--ink); border-radius: 16px; box-shadow: 0 4px 0 rgba(36, 48, 58, .25); }
@@ -699,23 +700,25 @@ function practise() {
   if (!pairs.length) { location.hash = "mywords"; return; }
   // wrong answers: a couple of the other saved words, the rest from the picture dictionary
   const book = shuffle(SANAT).slice(0, 60).map(e => ({ fi: e[0], en: e[1].split(/\s*[,/;]\s*/)[0] }));
-  const qs = shuffle(pairs).slice(0, 10).map(p => {
+  const q = (p, again) => {
     const kind = Math.random() < .5 ? "fi" : "en", side = kind === "fi" ? "en" : "fi", opts = [p[side]];
     for (const o of [...shuffle(pairs.filter(o => o !== p)).slice(0, 2), ...shuffle(book)]) { if (opts.length === 4) break; if (!opts.some(v => fold(v) === fold(o[side]))) opts.push(o[side]); }
-    return { p, kind, side, opts: shuffle(opts) };
-  });
-  G = { qs, i: 0, right: 0, missed: [] }; gAsk();
+    return { p, kind, side, opts: shuffle(opts), again };
+  };
+  // at most 10 words, picked at random; a word answered wrong comes back at the end (as a new question) until it is answered right
+  const words = shuffle(pairs).slice(0, 10);
+  G = { q, n: words.length, qs: words.map(p => q(p)), i: 0, right: 0, learnt: 0, missed: [] }; gAsk();
 }
 function gAsk() {
   const box = $("mywords"), { qs, i } = G, x = qs[i], e = bookWord(x.p.fi);
   const prompt = x.kind === "fi" ? `<div class="gword" lang="fi">${esc(x.p.fi)}</div>${sndBtn(x.p.fi, "fi")}`
     : `<div class="gword">${esc(x.p.en)}</div>`;
   box.innerHTML = `<div class="game">
-    <div class="gtop"><a class="gx" href="#mywords" aria-label="Stop practising">✕</a><div class="gbar"><i style="width:${i / qs.length * 100}%"></i></div><b>${i + 1}/${qs.length}</b></div>
-    <p class="gask">${x.kind === "fi" ? "What does it mean?" : "How do you say it in Finnish?"}</p>
+    <div class="gtop"><a class="gx" href="#mywords" aria-label="Stop practising">✕</a><div class="gbar"><i style="width:${G.learnt / G.n * 100}%"></i></div><b>${G.learnt}/${G.n}</b></div>
+    ${x.again ? `<p class="gagain">↻ Once more</p>` : ""}<p class="gask">${x.kind === "fi" ? "What does it mean?" : "How do you say it in Finnish?"}</p>
     <div class="gcard">${e && x.kind === "en" ? `<div class="kuva">${pic(e, "")}</div>` : ""}${prompt}</div>
     <div class="gopts">${x.opts.map(o => `<button type="button" class="gopt" ${x.side === "fi" ? 'lang="fi"' : ""}>${esc(o)}</button>`).join("")}</div>
-    <div class="gnext" hidden><p class="gfb"></p><button type="button" class="gbtn" id="gnext">${i + 1 < qs.length ? "Next" : "See result"}</button></div></div>`;
+    <div class="gnext" hidden><p class="gfb"></p><button type="button" class="gbtn" id="gnext">Next</button></div></div>`;
   if (e && x.kind === "en") kuvat().then(d => d && box.querySelectorAll("svg[data-k]").forEach(g => { g.innerHTML = `<use href="#k${d.map[g.dataset.k]}" width="100%" height="100%"/>`; }));
   if (x.kind === "fi") say(x.p.fi, "fi", box.querySelector(".gcard .snd"));
   box.querySelectorAll(".gopt").forEach(b => b.onclick = () => gAnswer(b));
@@ -723,7 +726,10 @@ function gAsk() {
 function gAnswer(b) {
   const box = $("mywords"), x = G.qs[G.i], ok = fold(b.textContent) === fold(x.p[x.side]);
   box.querySelectorAll(".gopt").forEach(o => { o.disabled = true; if (fold(o.textContent) === fold(x.p[x.side])) o.classList.add("ok"); });
-  if (ok) G.right++; else { b.classList.add("no"); G.missed.push(x.p); }
+  if (ok) { G.learnt++; if (!x.again) G.right++; }
+  else { b.classList.add("no"); if (!G.missed.includes(x.p)) G.missed.push(x.p); G.qs.push(G.q(x.p, true)); }
+  box.querySelector(".gbar i").style.width = G.learnt / G.n * 100 + "%"; box.querySelector(".gtop b").textContent = `${G.learnt}/${G.n}`;
+  if (G.i + 1 === G.qs.length) $("gnext").textContent = "See result";
   const fb = box.querySelector(".gfb");
   fb.className = "gfb " + (ok ? "ok" : "no");
   fb.innerHTML = `${ok ? "✓ Oikein!" : "✗ Not quite"} <span><b lang="fi">${esc(x.p.fi)}</b> = ${esc(x.p.en)}</span>`;
@@ -734,10 +740,10 @@ function gAnswer(b) {
   $("gnext").focus({ preventScroll: true });
 }
 function gDone() {
-  const { right, qs, missed } = G, n = qs.length, r = right / n;
+  const { right, n, missed } = G, r = right / n;
   $("mywords").innerHTML = `<div class="game"><div class="gtop"><a class="gx" href="#mywords" aria-label="Back to My words">✕</a><div class="gbar"><i style="width:100%"></i></div><b>${n}/${n}</b></div>
     <div class="gend"><div class="gstar">${r === 1 ? "🏆" : r >= .7 ? "🌟" : r >= .4 ? "👍" : "💪"}</div>
-    <h2>${right} / ${n}</h2><p>${r === 1 ? "Erinomaista! Every word right." : r >= .7 ? "Hyvä! Nearly all of them." : "Hyvä alku! Practise again to remember them."}</p></div>
+    <h2>${right} / ${n}</h2><p>right the first time${r === 1 ? " — Erinomaista! 🎉" : r >= .7 ? ` — Hyvä! All ${n} learnt in the end.` : ` — Hyvä alku! All ${n} learnt in the end.`}</p></div>
     ${missed.length ? `<div class="dhead"><h2>Practise these again</h2></div><ul class="wlist">${missed.map(p => `<li class="wrow"><a href="#dict/${encodeURIComponent(p.fi)}"><b lang="fi">${esc(p.fi)}</b><span>${esc(p.en)}</span></a>${sndBtn(p.fi, "fi", 1)}</li>`).join("")}</ul>` : ""}
     <div class="gend2"><button type="button" class="gbtn" id="gagain">Play again</button><a class="gbtn ghost" href="#mywords">My words</a></div></div>`;
   $("gagain").onclick = practise;
