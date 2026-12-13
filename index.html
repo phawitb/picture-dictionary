@@ -160,6 +160,11 @@ footer { margin-top: 22px; color: var(--muted); font-size: .85em; text-align: ce
 .sents .snd { margin-top: 1px; }
 .sents p { margin: 0; min-width: 0; } .sents .s1 { font-weight: 700; } .sents .s1 b { color: var(--spruce); }
 .sents .s2 { color: var(--muted); font-weight: 600; font-size: .92em; }
+.entry { display: flow-root; }
+.kuva { float: right; width: 150px; height: 108px; margin: 12px 0 8px 14px; padding: 6px; box-sizing: border-box; background: #fff; border: 2px solid #e6dccb; border-radius: 12px; }
+.kuva svg, .chip .ic { display: block; width: 100%; height: 100%; }
+.chip .ic { width: 30px; height: 30px; margin-left: -6px; flex: none; }
+@media (max-width: 600px) { .kuva { width: 116px; height: 84px; } }
 .dmsg { color: var(--muted); font-weight: 700; padding: 6px 4px; margin: 0; }
 .dstart { margin-top: 4px; color: var(--muted); font-weight: 700; }
 .dstart .chips { margin-top: 10px; } .dstart .chip { padding: 5px 14px; }
@@ -186,6 +191,7 @@ footer { margin-top: 22px; color: var(--muted); font-size: .85em; text-align: ce
   <p class="ioshint" id="ioshint" hidden><span id="hintios">📲 iPhone / iPad: <b>Share</b> <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3M8 7l4-4 4 4M6 11H5v10h14V11h-1"/></svg> → <b>Add to Home Screen</b></span><span id="hintdone" hidden>✓ Suomea is already installed on this device</span><span id="hintmenu" hidden>📲 Open the browser menu <b>⋮</b> → <b>Install app</b> (or <b>Add to Home screen</b>)</span> <button type="button" id="iosx" aria-label="Close">✕</button></p>
   <section id="learn"><ul class="grid" id="grid"></ul></section>
   <section id="dict" hidden aria-label="Dictionary">
+    <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs id="kdefs"></defs></svg>
     <form class="dsearch" id="dform" role="search" autocomplete="off">
       <div class="dbox"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5l5 5"/></svg>
         <input id="q" type="search" enterkeyhint="search" placeholder="Finnish or English word" aria-label="Finnish or English word" autocapitalize="off" autocorrect="off" spellcheck="false"
@@ -417,7 +423,11 @@ async function say(w, lang, btn) {
 }
 $("dres").addEventListener("click", e => { const b = e.target.closest(".snd"); if (b) say(b.dataset.w, b.dataset.lg, b); });
 const sndBtn = (w, lg, sm) => `<button class="snd${sm ? " sm" : ""}" type="button" data-w="${esc(w)}" data-lg="${lg}" aria-label="Listen: ${esc(w)}" title="Listen">${SND}</button>`;
-const chip = x => `<span class="chip"><a lang="fi" href="#dict/${encodeURIComponent(x.w)}">${esc(x.w)}</a>${x.q ? `<i>${esc(x.q)}</i>` : ""}${sndBtn(x.w, "fi", 1)}</span>`;
+// the book's pictures (ch/kuvat.js, one symbol per word in SANAT's order), loaded the first time a book word is looked up
+let KUVAT_P = null;
+const kuvat = () => KUVAT_P ||= chapter("kuvat").then(d => { if (d) $("kdefs").innerHTML = d.defs; return d; });
+const pic = (e, cls) => `<svg class="${cls}" aria-hidden="true" data-k="${SANAT.indexOf(e)}"></svg>`;
+const chip = (x, e = x.e || SANAT.find(v => fold(v[0]) === fold(x.w))) => `<span class="chip">${e ? pic(e, "ic") : ""}<a lang="fi" href="#dict/${encodeURIComponent(x.w)}">${esc(x.w)}</a>${x.q ? `<i>${esc(x.q)}</i>` : ""}${sndBtn(x.w, "fi", 1)}</span>`;
 
 // ---------- one look-up: a Finnish entry and/or an English -> Finnish entry ----------
 async function lookup(w) {
@@ -434,7 +444,7 @@ async function lookup(w) {
   const cards = [], fi = got && got.d.fi || [], title = got ? got.t : w;
   if (fi.length || mine) {
     const word = mine ? mine[0] : title, book = mine && mine[2] ? `<a class="inbook" href="kuvasanakirja.html#${mine[2]}">📖 In the picture dictionary ›</a>` : "";
-    cards.push(`<article class="entry"><div class="ehead"><h2 lang="fi">${esc(word)}</h2>${sndBtn(word, "fi")}<span class="lang">Finnish</span>${book}</div>
+    cards.push(`<article class="entry"><div class="ehead"><h2 lang="fi">${esc(word)}</h2>${sndBtn(word, "fi")}<span class="lang">Finnish</span>${book}</div>${mine ? `<div class="kuva">${pic(mine, "")}</div>` : ""}
       ${mine && !fi.length ? `<p class="pos">Meaning</p><ol class="defs"><li>${esc(mine[1])}</li></ol>` : ""}
       ${fi.map(p => `<p class="pos">${esc(p.partOfSpeech)}</p><ol class="defs">${p.definitions.map(d => {
         const t = clean(d.definition); if (!t) return "";
@@ -444,7 +454,7 @@ async function lookup(w) {
   }
   if (tr.length || viaEn.length) {
     cards.push(`<article class="entry"><div class="ehead"><h2>${esc(title)}</h2>${sndBtn(title, "en")}<span class="lang en">English → Finnish</span></div>
-      ${viaEn.length ? `<div class="tr"><div class="gl">In the picture dictionary</div><div class="chips">${viaEn.map(e => chip({ w: e[0] })).join("")}</div></div>` : ""}
+      ${viaEn.length ? `<div class="tr"><div class="gl">In the picture dictionary</div><div class="chips">${viaEn.map(e => chip({ w: e[0], e })).join("")}</div></div>` : ""}
       ${tr.map(g => `<div class="tr">${g.gloss ? `<div class="gl">${esc(g.gloss)}</div>` : ""}<div class="chips">${g.ws.map(chip).join("")}</div></div>`).join("")}<div class="sx" data-l="en"></div></article>`);
   }
   // a Finnish word typed in English mode (or the other way) reads first in the language that was asked
@@ -452,6 +462,7 @@ async function lookup(w) {
   if (!cards.length) cards.push(`<p class="dmsg">${off ? "No internet connection: offline, only the picture dictionary's own words can be looked up." : `No Finnish or English entry for “${esc(w)}”. Check the spelling, or try the word's basic form.`}</p>`);
   if (!off && got) cards.push(`<p class="dnote">From <a href="https://en.wiktionary.org/wiki/${encodeURIComponent(title)}" target="_blank" rel="noopener">Wiktionary</a> (CC BY-SA)<span class="tat" hidden> · sentences from <a href="https://tatoeba.org" target="_blank" rel="noopener">Tatoeba</a> (CC BY 2.0 FR)</span></p>`);
   res.innerHTML = cards.join("");
+  if (res.querySelector("[data-k]")) kuvat().then(d => d && res.querySelectorAll("svg[data-k]").forEach(g => { g.innerHTML = `<use href="#k${d.map[g.dataset.k]}" width="100%" height="100%"/>`; }));
   // the sentences come later (Tatoeba is slower), into their entry
   for (const [l, p] of [["fi", sfP], ["en", seP]]) p.then(ss => {
     const box = shown === w && res.querySelector(`.sx[data-l="${l}"]`);
