@@ -127,7 +127,19 @@ body { background: var(--paper) !important; }
 .pnav { position: sticky; bottom: 0; z-index: 4; background: var(--paper); border-top: 2px dashed var(--line);
   padding: 8px 0 max(8px, env(safe-area-inset-bottom, 0px)); }
 .pnav .tbtn { min-width: 0; max-width: 48%; gap: 6px; }
-.pnav .ico { display: contents; } .pnav .ico svg { width: 26px; height: 26px; flex: none; }
+.pnav .ico { display: contents; }
+.pnav .mbtn { flex: none; width: 2.6em; padding: 0; justify-content: center; }
+.pnav .mbtn svg { width: 1.3em; height: 1.3em; }
+/* the ≡ button's list of every topic, opening upwards from the foot */
+.tmenu { position: fixed; z-index: 20; left: 50%; transform: translateX(-50%); bottom: calc(64px + env(safe-area-inset-bottom, 0px));
+  width: min(92vw, 360px); max-height: 70vh; overflow-y: auto; margin: 0; padding: 6px; list-style: none; box-sizing: border-box;
+  background: var(--paper); border: 2.5px solid var(--ink); border-radius: 16px; box-shadow: 0 8px 24px rgba(36, 48, 58, .25); }
+.tmenu[hidden] { display: none; }
+.tmenu button { display: flex; align-items: center; gap: 10px; width: 100%; padding: 6px 10px; border: 0; border-radius: 10px; background: none; text-align: left; cursor: pointer; font-weight: 700; }
+.tmenu button:hover { background: #fff6dd; }
+.tmenu button[aria-current="true"] { background: #fdf0c8; }
+.tmenu .n { color: var(--berry); min-width: 1.4em; text-align: right; }
+.tmenu svg { width: 28px; height: 28px; flex: none; } .pnav .ico svg { width: 26px; height: 26px; flex: none; }
 .pnav .tbtn span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
 /* practice */
@@ -290,7 +302,8 @@ body { background: var(--paper) !important; }
         </div>
       </div>
       <ol class="list" id="list"></ol>
-      <div class="pnav"><button class="tbtn" id="prev" type="button">‹ <i class="ico" id="previ"></i><span id="prevt"></span></button><button class="tbtn" id="next" type="button"><i class="ico" id="nexti"></i><span id="nextt"></span> ›</button></div>
+      <ul class="tmenu" id="tmenu" hidden></ul>
+      <div class="pnav"><button class="tbtn" id="prev" type="button">‹ <i class="ico" id="previ"></i><span id="prevt"></span></button><button class="tbtn mbtn" id="menu" type="button" aria-label="All topics" title="All topics" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button><button class="tbtn" id="next" type="button"><i class="ico" id="nexti"></i><span id="nextt"></span> ›</button></div>
     </section>
   </div>
 </div>
@@ -385,6 +398,15 @@ $("list").addEventListener("click", e => {
 $("all").onclick = playAll;
 $("prev").onclick = () => show(cur - 1, true);
 $("next").onclick = () => show(cur + 1, true);
+// ≡ at the foot: pick any topic from a list
+const tmenu = $("tmenu");
+function menu(open) { tmenu.hidden = !open; $("menu").setAttribute("aria-expanded", open);
+  if (open) { tmenu.innerHTML = TOPICS.map((t, i) => `<li><button type="button" data-i="${i}" aria-current="${i === cur}"><span class="n">${i + 1}</span>${t.icon.replace("<g", '<svg viewBox="0 0 64 64" aria-hidden="true"><g') + "</svg>"}${up(t.en)}</button></li>`).join("");
+    tmenu.querySelector('[aria-current="true"]').scrollIntoView({ block: "nearest" }); } }
+$("menu").onclick = e => { e.stopPropagation(); menu(tmenu.hidden); };
+tmenu.onclick = e => { const b = e.target.closest("button"); if (b) { menu(false); show(+b.dataset.i, true); } };
+addEventListener("click", e => { if (!tmenu.hidden && !tmenu.contains(e.target)) menu(false); });
+addEventListener("keydown", e => { if (e.key === "Escape") menu(false); });
 function setHide(v) { hideEn = v; store.set("hideEn", v); $("hide").setAttribute("aria-pressed", v); $("panel").classList.toggle("hide-en", v); }
 $("hide").onclick = () => setHide(!hideEn);
 
