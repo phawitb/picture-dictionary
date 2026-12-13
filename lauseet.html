@@ -238,7 +238,8 @@ body { background: var(--paper) !important; }
   .row .pic { grid-area: pic; } .row .txt { grid-area: txt; padding: 0 2px 0 4px; } .row .btns { grid-area: btns; padding: 0; gap: 4px; }
   /* phones pick a topic with ≡ at the foot, so no strip at the top; and no page header: home sits in the topic's own row */
   .topics, .top { display: none; }
-  .phome { display: grid; flex: none; height: 2em; min-width: 2em; }
+  .pnav .phome { display: inline-flex; }
+  .pnav #next { margin-left: auto; }
   /* compact buttons so the topic's name keeps its room */
   .acts { gap: 4px; } .acts .tbtn { font-size: .84em; padding: 0 .55em; gap: .3em; } #all { width: 2.3em; padding: 0; } #hide svg { display: none; }
   .phead { gap: 6px; } .phead h2 { font-size: 1.05em; }
@@ -302,7 +303,6 @@ body { background: var(--paper) !important; }
     <ul class="topics" id="topics"></ul>
     <section class="panel" id="panel">
       <div class="phead">
-        <a class="nbtn phome" href="index.html" aria-label="Home" title="Home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11l8-6 8 6M6 10v9h12v-9"/></svg></a>
         <div class="pic" id="ppic"></div>
         <div><div class="k" id="pk"></div><h2 id="pfi"></h2><div class="en" id="pen"></div></div>
         <div class="acts">
@@ -313,7 +313,7 @@ body { background: var(--paper) !important; }
       </div>
       <ol class="list" id="list"></ol>
       <ul class="tmenu" id="tmenu" hidden></ul>
-      <div class="pnav"><button class="tbtn mbtn" id="menu" type="button" aria-label="All topics" title="All topics" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button><button class="tbtn" id="next" type="button"><i class="ico" id="nexti"></i><span id="nextt"></span> ›</button></div>
+      <div class="pnav"><a class="tbtn mbtn phome" href="index.html" aria-label="Home" title="Home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11l8-6 8 6M6 10v9h12v-9"/></svg></a><button class="tbtn mbtn" id="menu" type="button" aria-label="All topics" title="All topics" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button><button class="tbtn" id="next" type="button"><i class="ico" id="nexti"></i><span id="nextt"></span> ›</button></div>
     </section>
   </div>
 </div>
