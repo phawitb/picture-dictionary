@@ -15,7 +15,7 @@
 <link rel="stylesheet" href="lib/fonts.css">
 <script>
   // old links went straight to a chapter (…:8000/#urheilu): send them on to the book
-  if (location.hash.length > 1 && !location.hash.startsWith("#dict") && location.hash !== "#mywords") location.replace("kuvasanakirja.html" + location.hash);
+  if (location.hash.length > 1 && !location.hash.startsWith("#dict") && !location.hash.startsWith("#mywords")) location.replace("kuvasanakirja.html" + location.hash);
 </script>
 <style>
 /* Home: the same felt desk and paper as the picture book, one card per part of the course. */
@@ -212,6 +212,44 @@ footer { margin-top: 22px; color: var(--muted); font-size: .85em; text-align: ce
   .tab { flex-direction: row; gap: 8px; padding: 5px 14px; } .tab svg { width: 22px; height: 22px; }
   .paper { padding-bottom: calc(10px + 52px + env(safe-area-inset-bottom, 0px)); }
 }
+/* ---------- Practise (the quiz from My words) ---------- */
+.dhead .gbtn { font-size: .9em; padding: .5em 1.1em; }
+.gbtn { all: unset; box-sizing: border-box; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: .4em; padding: .7em 1.4em; border-radius: 999px;
+  background: var(--spruce); color: #fff; font: 800 1em var(--font-body); border: 2px solid var(--ink); box-shadow: 0 3px 0 rgba(36, 48, 58, .3); text-decoration: none; }
+.gbtn:hover { filter: brightness(1.1); } .gbtn:focus-visible { outline: 3px solid var(--sun); outline-offset: 2px; }
+.gbtn svg { width: 1.1em; height: 1.1em; }
+.gbtn.ghost { background: #fff; color: var(--ink); }
+.game { max-width: 560px; margin: 0 auto; display: flex; flex-direction: column; gap: 14px; }
+.gtop { display: flex; align-items: center; gap: 12px; font-weight: 800; color: var(--muted); }
+.gx { color: var(--muted); text-decoration: none; font-size: 1.3em; font-weight: 800; padding: 0 4px; }
+.gbar { flex: 1; height: 12px; border-radius: 999px; background: #efe8d8; overflow: hidden; }
+.gbar i { display: block; height: 100%; background: var(--sun); border-radius: 999px; transition: width .3s; }
+.gask { margin: 4px 0 0; font: 800 1.25em var(--font-display); }
+.gcard { display: flex; align-items: center; justify-content: center; gap: 14px; flex-wrap: wrap; min-height: 120px; padding: 16px; background: #fffaf0;
+  border: 2.5px solid var(--ink); border-radius: 16px; box-shadow: 0 4px 0 rgba(36, 48, 58, .25); }
+.gword { font: 800 2.2em/1.1 var(--font-display); text-align: center; overflow-wrap: anywhere; }
+.snd.big { width: 76px; height: 76px; border-width: 2.5px; } .snd.big svg { width: 36px; height: 36px; }
+.gopts { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.gopt { all: unset; box-sizing: border-box; cursor: pointer; padding: 14px 12px; min-height: 58px; text-align: center; border-radius: 14px; background: #fff;
+  border: 2px solid #e6dccb; border-bottom-width: 4px; font: 800 1.08em var(--font-body); overflow-wrap: anywhere; }
+.gopt[lang="fi"] { font-family: var(--font-display); font-size: 1.2em; }
+.gopt:hover:not(:disabled) { border-color: var(--sun); background: #fffbf0; } .gopt:focus-visible { outline: 3px solid var(--sun); outline-offset: 2px; }
+.gopt:disabled { cursor: default; opacity: .55; }
+.gopt.ok { opacity: 1; background: #e3f3e9; border-color: #3c8f63; color: #1f5f3d; }
+.gopt.no { opacity: 1; background: #fbe6e4; border-color: var(--berry); color: #8f2520; }
+.gnext { display: flex; flex-direction: column; gap: 10px; } .gnext[hidden] { display: none; } .gnext .gbtn { align-self: stretch; }
+.gfb { margin: 0; padding: 10px 14px; border-radius: 12px; font-weight: 800; }
+.gfb.ok { background: #e3f3e9; color: #1f5f3d; } .gfb.no { background: #fbe6e4; color: #8f2520; }
+.gfb span { display: block; margin-top: 2px; font-weight: 600; color: var(--ink); }
+.gend { text-align: center; padding: 10px 0 4px; } .gstar { font-size: 3.2em; line-height: 1; }
+.gend h2 { margin: 6px 0 2px; font: 800 2.2em var(--font-display); } .gend p { margin: 0; color: var(--muted); font-weight: 700; }
+.gend2 { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin-top: 4px; }
+@media (max-width: 600px) {
+  .game { gap: 11px; } .gask { font-size: 1.15em; }
+  .gcard { min-height: 100px; padding: 12px; border-width: 2px; } .gword { font-size: 1.9em; }
+  .snd.big { width: 64px; height: 64px; } .snd.big svg { width: 30px; height: 30px; }
+  .gopts { gap: 8px; } .gopt { padding: 11px 8px; min-height: 52px; }
+}
 /* ---------- phones: everything a size smaller (most sizes are in em, so the base size does most of it) ---------- */
 @media (max-width: 600px) {
   body { font-size: 14px; }
@@ -330,10 +368,10 @@ const WK = "https://en.wiktionary.org", HDR = { headers: { "Api-User-Agent": "Su
 let shown = null;
 
 function view() {
-  const v = location.hash.startsWith("#dict") ? "dict" : location.hash === "#mywords" ? "mywords" : "learn", d = v === "dict";
+  const v = location.hash.startsWith("#dict") ? "dict" : location.hash.startsWith("#mywords") ? "mywords" : "learn", d = v === "dict";
   document.body.dataset.v = v;
   for (const [sec, tab] of [["learn", "tlearn"], ["dict", "tdict"], ["mywords", "tmine"]]) { $(sec).hidden = sec !== v; $(tab).setAttribute("aria-current", sec === v ? "page" : "false"); }
-  if (v === "mywords") { sanat().then(showMine); return; }
+  if (v === "mywords") { sanat().then(location.hash === "#mywords/practise" ? practise : showMine); return; }
   if (!d) return;
   const w = decodeURIComponent(location.hash.slice(6));
   sanat().then(() => { if (w && w !== shown) lookup(w); else if (!w) { q.value = ""; $("dclear").hidden = true; start(); } });
@@ -370,7 +408,7 @@ document.addEventListener("click", e => {
   const x = { w: b.dataset.w, g: b.dataset.g, l: b.dataset.l }, list = store.get("myWords"), on = !list.some(y => same(x, y));
   store.set("myWords", on ? [x, ...list] : list.filter(y => !same(x, y)));
   document.querySelectorAll(".save").forEach(o => { if (same({ w: o.dataset.w, l: o.dataset.l }, x)) o.setAttribute("aria-pressed", on); });
-  if (!$("mywords").hidden) showMine();
+  if (!$("mywords").hidden && location.hash === "#mywords") showMine();
 });
 
 function start() {
@@ -383,7 +421,7 @@ function start() {
 }
 // in My words a word opens in place, under its row, instead of going to the Dictionary
 $("mywords").addEventListener("click", e => {
-  const a = e.target.closest(".wrow a"); if (!a) return;
+  const a = e.target.closest(".wrow a[aria-expanded]"); if (!a) return;
   e.preventDefault();
   const li = a.closest("li"), ex = li.nextElementSibling, open = a.getAttribute("aria-expanded") !== "true";
   // one word open at a time: opening another closes the one before
@@ -394,7 +432,7 @@ $("mywords").addEventListener("click", e => {
 });
 function showMine() {
   const m = store.get("myWords");
-  $("mywords").innerHTML = `<div class="dhead"><h2 class="big">My words<small>${m.length || ""}</small></h2></div>`
+  $("mywords").innerHTML = `<div class="dhead"><h2 class="big">My words<small>${m.length || ""}</small></h2>${m.length ? `<a class="gbtn" href="#mywords/practise"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4.5v15l12.5-7.5z"/></svg>Practise</a>` : ""}</div>`
     + (m.length ? `<ul class="wlist">${m.map(x => wrow(x).replace("<a ", '<a aria-expanded="false" ') + '<li class="wexp" hidden></li>').join("")}</ul>` : `<p class="dmsg" style="margin-top:12px">No saved words yet. In the Dictionary, tap ☆ next to a word to keep it here.</p>`);
 }
 
@@ -632,6 +670,60 @@ async function lookup(w, box) {
     if (!box || !ss.length) return;
     box.innerHTML = sentList(ss); const t = res.querySelector(".tat"); if (t) t.hidden = false;
   });
+}
+// ---------- Practise: a quiz made from My words, ten questions at a time ----------
+// three kinds of question: Finnish -> meaning, meaning -> Finnish, and hear it -> pick the Finnish word
+const shuffle = a => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const short = g => (g || "").replace(/\s*\([^)]*\)/g, "").split(/\s*[;:]\s*/)[0].trim().slice(0, 48);
+const pairOf = x => x.l === "fi" ? { fi: x.w, en: short(x.g) } : { fi: (x.g || "").split(",")[0].trim(), en: x.w };
+let G = null;
+function practise() {
+  const pairs = store.get("myWords").map(pairOf).filter(p => p.fi && p.en);
+  if (!pairs.length) { location.hash = "mywords"; return; }
+  // wrong answers: a couple of the other saved words, the rest from the picture dictionary
+  const book = shuffle(SANAT).slice(0, 60).map(e => ({ fi: e[0], en: e[1].split(/\s*[,/;]\s*/)[0] }));
+  const qs = shuffle(pairs).slice(0, 10).map(p => {
+    const kind = ["fi", "en", "ear"][Math.floor(Math.random() * 3)], side = kind === "fi" ? "en" : "fi", opts = [p[side]];
+    for (const o of [...shuffle(pairs.filter(o => o !== p)).slice(0, 2), ...shuffle(book)]) { if (opts.length === 4) break; if (!opts.some(v => fold(v) === fold(o[side]))) opts.push(o[side]); }
+    return { p, kind, side, opts: shuffle(opts) };
+  });
+  G = { qs, i: 0, right: 0, missed: [] }; gAsk();
+}
+function gAsk() {
+  const box = $("mywords"), { qs, i } = G, x = qs[i], e = bookWord(x.p.fi);
+  const prompt = x.kind === "fi" ? `<div class="gword" lang="fi">${esc(x.p.fi)}</div>${sndBtn(x.p.fi, "fi")}`
+    : x.kind === "en" ? `<div class="gword">${esc(x.p.en)}</div>`
+    : `<button class="snd big" type="button" data-w="${esc(x.p.fi)}" data-lg="fi" aria-label="Listen again">${SND}</button>`;
+  box.innerHTML = `<div class="game">
+    <div class="gtop"><a class="gx" href="#mywords" aria-label="Stop practising">✕</a><div class="gbar"><i style="width:${i / qs.length * 100}%"></i></div><b>${i + 1}/${qs.length}</b></div>
+    <p class="gask">${x.kind === "fi" ? "What does it mean?" : x.kind === "en" ? "How do you say it in Finnish?" : "Listen. Which word is it?"}</p>
+    <div class="gcard">${e && x.kind !== "fi" ? `<div class="kuva">${pic(e, "")}</div>` : ""}${prompt}</div>
+    <div class="gopts">${x.opts.map(o => `<button type="button" class="gopt" ${x.side === "fi" ? 'lang="fi"' : ""}>${esc(o)}</button>`).join("")}</div>
+    <div class="gnext" hidden><p class="gfb"></p><button type="button" class="gbtn" id="gnext">${i + 1 < qs.length ? "Next" : "See result"}</button></div></div>`;
+  if (e && x.kind !== "fi") kuvat().then(d => d && box.querySelectorAll("svg[data-k]").forEach(g => { g.innerHTML = `<use href="#k${d.map[g.dataset.k]}" width="100%" height="100%"/>`; }));
+  if (x.kind !== "en") say(x.p.fi, "fi", box.querySelector(".gcard .snd"));
+  box.querySelectorAll(".gopt").forEach(b => b.onclick = () => gAnswer(b));
+}
+function gAnswer(b) {
+  const box = $("mywords"), x = G.qs[G.i], ok = fold(b.textContent) === fold(x.p[x.side]);
+  box.querySelectorAll(".gopt").forEach(o => { o.disabled = true; if (fold(o.textContent) === fold(x.p[x.side])) o.classList.add("ok"); });
+  if (ok) G.right++; else { b.classList.add("no"); G.missed.push(x.p); }
+  const fb = box.querySelector(".gfb");
+  fb.className = "gfb " + (ok ? "ok" : "no");
+  fb.innerHTML = `${ok ? "✓ Oikein!" : "✗ Not quite"} <span><b lang="fi">${esc(x.p.fi)}</b> = ${esc(x.p.en)}</span>`;
+  box.querySelector(".gnext").hidden = false;
+  say(x.p.fi, "fi");
+  $("gnext").onclick = () => { G.i++; G.i < G.qs.length ? gAsk() : gDone(); };
+  $("gnext").focus({ preventScroll: true });
+}
+function gDone() {
+  const { right, qs, missed } = G, n = qs.length, r = right / n;
+  $("mywords").innerHTML = `<div class="game"><div class="gtop"><a class="gx" href="#mywords" aria-label="Back to My words">✕</a><div class="gbar"><i style="width:100%"></i></div><b>${n}/${n}</b></div>
+    <div class="gend"><div class="gstar">${r === 1 ? "🏆" : r >= .7 ? "🌟" : r >= .4 ? "👍" : "💪"}</div>
+    <h2>${right} / ${n}</h2><p>${r === 1 ? "Erinomaista! Every word right." : r >= .7 ? "Hyvä! Nearly all of them." : "Hyvä alku! Practise again to remember them."}</p></div>
+    ${missed.length ? `<div class="dhead"><h2>Practise these again</h2></div><ul class="wlist">${missed.map(p => `<li class="wrow"><a href="#dict/${encodeURIComponent(p.fi)}"><b lang="fi">${esc(p.fi)}</b><span>${esc(p.en)}</span></a>${sndBtn(p.fi, "fi", 1)}</li>`).join("")}</ul>` : ""}
+    <div class="gend2"><button type="button" class="gbtn" id="gagain">Play again</button><a class="gbtn ghost" href="#mywords">My words</a></div></div>`;
+  $("gagain").onclick = practise;
 }
 view();
 </script>
