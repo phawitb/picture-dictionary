@@ -468,7 +468,7 @@ function show(i, scroll) {
 }
 $("list").addEventListener("click", e => {
   const row = e.target.closest(".row"); if (!row) return;
-  row.classList.add("open");   // any tap on a card also opens its sentence word by word
+  row.classList.toggle("open");   // a tap anywhere on a card opens its sentence word by word, the next tap closes it
   const s = ALL[row.dataset.n - 1], b = e.target.closest("[data-act]");
   if (!b) { if (e.target.closest(".en") && hideEn) e.target.closest(".en").classList.toggle("peek"); else if (e.target.closest(".fi, .pic")) {
     // tapping the Finnish also shows its English while the English is hidden
@@ -613,7 +613,8 @@ tmenu.onclick = e => { const b = e.target.closest("button"); if (b) { menu(false
 addEventListener("click", e => { if (!tmenu.hidden && !tmenu.contains(e.target)) menu(false); });
 addEventListener("keydown", e => { if (e.key === "Escape") menu(false); });
 function setHide(v) { hideEn = v; store.set("hideEn", v); $("hide").setAttribute("aria-pressed", v); $("hide").title = $("hide").ariaLabel = v ? "Show English" : "Hide English"; $("panel").classList.toggle("hide-en", v); }
-$("hide").onclick = () => setHide(!hideEn);
+// the eye also closes every card opened word by word and hides again any English shown by a tap
+$("hide").onclick = () => { document.querySelectorAll("#list .open, #list .peek").forEach(el => el.classList.remove("open", "peek")); setHide(!hideEn); };
 
 // ---- practice: listen and choose, or say it in Finnish (flash cards)
 const shuffle = a => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; };
