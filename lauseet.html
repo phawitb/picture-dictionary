@@ -162,11 +162,19 @@ body { background: var(--paper) !important; }
 .big svg { width: 44px; height: 44px; }
 .big:focus-visible { outline: 3px solid var(--sun); outline-offset: 3px; }
 .slowl { display: block; margin: 8px auto 16px; }
-.opts { display: grid; gap: 8px; }
-.opt { all: unset; cursor: pointer; box-sizing: border-box; padding: 12px 14px; border: 2px solid var(--ink); border-radius: 12px; background: #fff; font-weight: 800; text-align: left; }
+/* the answers: picture cards, two by two */
+.opts { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.opt { all: unset; cursor: pointer; box-sizing: border-box; display: flex; flex-direction: column; gap: 6px; padding: 6px 6px 8px;
+  border: 2px solid var(--ink); border-radius: 14px; background: #fff; font-weight: 800; font-size: .92em; line-height: 1.2; text-align: center;
+  box-shadow: 0 3px 0 rgba(36, 48, 58, .2); transition: transform .1s; }
+.opt:active { transform: translateY(2px); box-shadow: 0 1px 0 rgba(36, 48, 58, .2); }
+.opt .pic { width: 100%; height: auto; aspect-ratio: 4 / 3; border-radius: 9px; border: 2px solid var(--ink); box-sizing: border-box; display: block; }
+.opt span { flex: 1; display: grid; place-items: center; padding: 0 2px; }
+.ears { display: flex; align-items: center; justify-content: center; gap: 14px; margin: 4px 0 14px; }
+.ears .slowl { margin: 0; }
 .opt:hover { background: #fff6dd; }
-.opt.right { background: #d9f0df; border-color: var(--ok); }
-.opt.wrong { background: #f8dcda; border-color: var(--berry); }
+.opt.right { background: #d9f0df; border-color: var(--ok); box-shadow: 0 0 0 3px var(--ok); }
+.opt.wrong { background: #f8dcda; border-color: var(--berry); box-shadow: 0 0 0 3px var(--berry); }
 .card .pic { width: min(260px, 100%); margin: 0 auto 4px; }
 .card { margin: 6px 0 16px; padding: 16px; border: 2.5px solid var(--ink); border-radius: 16px; background: var(--card); min-height: 150px; display: grid; place-items: center; gap: 8px; }
 .card .q { font: 800 1.35em var(--font-display); color: var(--spruce); }
@@ -461,9 +469,9 @@ function ask() {
   const head = `<div class="step">${Q.i + 1} / ${n}</div><div class="qbar"><i style="width:${Q.i / n * 100}%"></i></div>`;
   if (Q.mode === "listen") {
     const opts = shuffle([s, ...shuffle(Q.pool.filter(o => o.n !== s.n)).slice(0, 3)]);
-    $("bx").innerHTML = head + `<button class="big" type="button" data-q="hear" aria-label="Listen again">${PLAY}</button>
-      <button class="tbtn slowl" type="button" data-q="slow">${SLOW} Slowly</button>
-      <div class="opts">${opts.map(o => `<button class="opt" type="button" data-q="opt" data-n="${o.n}">${o.en}</button>`).join("")}</div>
+    $("bx").innerHTML = head + `<div class="ears"><button class="big" type="button" data-q="hear" aria-label="Listen again">${PLAY}</button>
+      <button class="tbtn slowl" type="button" data-q="slow">${SLOW} Slowly</button></div>
+      <div class="opts">${opts.map(o => `<button class="opt" type="button" data-q="opt" data-n="${o.n}">${pic(o)}<span>${o.en}</span></button>`).join("")}</div>
       <div class="fb" id="fb"></div><div class="row2"><button class="tbtn go" type="button" data-q="next" id="nx" hidden>Next ›</button></div>`;
     setTimeout(() => say(s), 250);
   } else {
