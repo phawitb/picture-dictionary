@@ -226,9 +226,8 @@ body { background: var(--paper) !important; }
   /* one line: the topic's name (English under it) on the left, the buttons on the right */
   .phead { gap: 8px; margin: -10px -12px 10px; padding: 6px 12px; flex-wrap: nowrap; }
   .phead > div:not(.acts) { flex: 1; min-width: 0; }
-  /* the topic's name and buttons ride along under the topic strip: both slide away going down, both come back going up */
+  /* the topic's name and buttons stay at the top while reading */
   .phead { position: sticky; top: var(--tsh, 60px); z-index: 4; background: var(--paper); border-bottom: 2px dashed var(--line); transition: transform .25s ease; }
-  .phead.away { transform: translateY(calc(-100% - var(--tsh, 60px))); }
   .phead .pic, .phead .k { display: none; }
   .phead h2 { font-size: 1.15em; line-height: 1.1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .phead .en { display: block; font-size: .72em; line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .acts { margin-left: auto; flex: none; gap: 5px; flex-wrap: nowrap; } .acts .tbtn { height: 2em; padding: 0 .65em; font-size: .9em; justify-content: center; box-shadow: 0 2px 0 rgba(36, 48, 58, .25); }
@@ -493,7 +492,7 @@ show(start >= 0 ? start : store.get("topic", 0));
     const y = scrollY, d = y - last;
     if (Math.abs(d) < 6) return;
     const away = d > 0 && y > bar.parentNode.offsetTop + 40;
-    bar.classList.toggle("away", away); document.querySelector(".phead").classList.toggle("away", away && innerWidth <= 760);
+    bar.classList.toggle("away", away);
     last = y;
   }, { passive: true });
 }
