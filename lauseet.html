@@ -235,6 +235,9 @@ body { background: var(--paper) !important; }
   .list { gap: 12px; } .row .fi { font-size: 1.2em; }
   .row { display: grid; grid-template-columns: 1fr auto; grid-template-areas: "pic pic" "txt btns"; align-items: center; gap: 8px 6px; padding: 8px 8px 10px; }
   .row .pic { grid-area: pic; } .row .txt { grid-area: txt; padding: 0 2px 0 4px; } .row .btns { grid-area: btns; padding: 0; gap: 4px; }
+  /* phones pick a topic with ≡ at the foot, so no strip at the top */
+  .topics { display: none; }
+  .phead { padding-top: calc(6px + env(safe-area-inset-top, 0px)); }
   .row .ibtn { width: 36px; height: 36px; } .row .ibtn svg { width: 19px; height: 19px; }
   .pnav { margin: 12px -12px -14px; padding-left: 12px; padding-right: 12px; } .pnav { gap: 6px; } .pnav .tbtn { height: 2.3em; font-size: .86em; padding: 0 .6em; gap: 4px; max-width: 80%; } .pnav .ico svg { width: 22px; height: 22px; }
 }
