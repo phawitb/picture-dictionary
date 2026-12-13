@@ -249,6 +249,8 @@ footer { margin-top: 22px; color: var(--muted); font-size: .85em; text-align: ce
   .gopts { gap: 8px; } .gopt { padding: 11px 8px; min-height: 52px; }
 }
 #mywords > .dhead { margin-bottom: 14px; }
+.wgroup { margin: 16px 0 8px; display: flex; align-items: center; gap: 6px; } .wgroup:first-of-type { margin-top: 0; }
+.wgroup .lang { font-size: .85em; } .wgroup small { color: var(--muted); font-weight: 700; font-size: .8em; }
 /* ---------- phones: everything a size smaller (most sizes are in em, so the base size does most of it) ---------- */
 @media (max-width: 600px) {
   body { font-size: 14px; }
@@ -432,7 +434,9 @@ $("mywords").addEventListener("click", e => {
 function showMine() {
   const m = store.get("myWords");
   $("mywords").innerHTML = `<div class="dhead"><h2 class="big">My words<small>${m.length || ""}</small></h2>${m.length ? `<a class="gbtn" href="#mywords/practise"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4.5v15l12.5-7.5z"/></svg>Practise</a>` : ""}</div>`
-    + (m.length ? `<ul class="wlist">${m.map(x => wrow(x).replace("<a ", '<a aria-expanded="false" ') + '<li class="wexp" hidden></li>').join("")}</ul>` : `<p class="dmsg" style="margin-top:12px">No saved words yet. In the Dictionary, tap ☆ next to a word to keep it here.</p>`);
+    // two groups: Finnish words, and English words (with their Finnish)
+    + (m.length ? [["fi", "Finnish"], ["en", "English"]].map(([l, name]) => { const g = m.filter(x => x.l === l); return g.length ? `<h3 class="wgroup"><span class="lang${l === "en" ? " en" : ""}">${name}</span><small>${g.length}</small></h3>
+      <ul class="wlist">${g.map(x => wrow(x).replace("<a ", '<a aria-expanded="false" ') + '<li class="wexp" hidden></li>').join("")}</ul>` : ""; }).join("") : `<p class="dmsg" style="margin-top:12px">No saved words yet. In the Dictionary, tap ☆ next to a word to keep it here.</p>`);
 }
 
 // ---------- suggestions while typing: the book's words first, then Wiktionary's titles ----------
