@@ -317,7 +317,7 @@ body {
 /* phone: the nav already says "Word list", so the big title goes and search + switch share one line; the count sits in the search box */
 @media (max-width: 760px) {
   .wl .wl-title, .wl .wl-count { display: none; }
-  .wl .titlerow { flex: 1 1 100%; min-width: 0; flex-wrap: nowrap; gap: 6px; align-items: center; }
+  .wl .head > .titlerow { flex: 1 1 100%; min-width: 0; flex-direction: row; flex-wrap: nowrap; gap: 6px; align-items: center; }
   .wl .wl-search:not(.wl-seg) { flex: 1; min-width: 0; width: auto; padding: .35em .75em; }
   .wl-seg { padding: 2px; } .wl-seg span { padding: .28em .65em; font-size: .82em; }
 }
@@ -1090,6 +1090,9 @@ function showList() {
   if (!wlCols.childElementCount) renderList();
   // every word's picture, in one file (ch/kuvat.js) loaded the first time the list opens
   need("kuvat", d => { if (!$("#wldefs").childElementCount) { $("#wldefs").innerHTML = d.defs; renderList(); } });
+  // the chapters either side load now, so the list can be turned like a page straight away
+  const i = chIndex(), N = CHAPTERS.length;
+  for (const j of [i - 1, i + 1]) need(CHAPTERS[(j + N) % N][0], () => {});
 }
 wlQ.addEventListener("input", renderList);
 wlCh.addEventListener("change", () => { renderList(); $("#wlbody").scrollTop = 0; });
@@ -1164,12 +1167,12 @@ function turn(i, dir) {
 // ---------- the page turns its leaf like paper (StPageFlip, page-flip@2.0.7), upright or sideways alike ----------
 // copies of the old and the new page, each cut down the middle into two halves, make a four-page book
 // laid exactly over the real one; when the leaf comes down the copy goes and the real page is already the new one
-const bookable = () => window.St && St.PageFlip && !app.classList.contains("listmode");   // the word list keeps the simple turn
+const bookable = () => window.St && St.PageFlip;
 let book = null;
-function bookRect() {
-  // the open book is exactly where the real spread lies
-  const a = app.getBoundingClientRect(), p = $(".page").getBoundingClientRect();
-  return { a, x: p.left - a.left, y: p.top - a.top, w: p.width, h: p.height };
+function bookRect(r1, r2) {
+  // the open book covers both the old page and the new one (the word list fills more of the desk than a chapter's spread)
+  const a = app.getBoundingClientRect(), l = Math.min(r1.left, r2.left), t = Math.min(r1.top, r2.top);
+  return { a, x: l - a.left, y: t - a.top, w: Math.max(r1.right, r2.right) - l, h: Math.max(r1.bottom, r2.bottom) - t };
 }
 // a copy's picture symbols, gradients and clips get their own names, so each copy draws from its own and none clashes
 function rename(copy, p) {
@@ -1185,10 +1188,10 @@ function rename(copy, p) {
   });
   return copy;
 }
-function snap(p, B) {
+function snap(p) {
   const src = app.classList.contains("listmode") ? $("#wl") : $(".page");
   const r = src.getBoundingClientRect(), copy = rename(src.cloneNode(true), p);
-  copy.style.cssText += `;position:absolute;margin:0;box-shadow:none;border-radius:0;left:${r.left - B.a.left - B.x}px;top:${r.top - B.a.top - B.y}px;width:${r.width}px;height:${r.height}px`;
+  copy._r = r;
   // the scrolled part (the word list, or the cards under an upright picture) stays where it was scrolled to
   const sc = src.querySelector(".wl-body, .words");
   copy._scroll = sc ? sc.scrollTop : 0;
@@ -1202,9 +1205,10 @@ function leafOf(copy, side, B) {
   return pg;
 }
 function open(i, dir) {
-  const B = bookRect(), from = chIndex(), old = snap("pa-", B);
+  const from = chIndex(), old = snap("pa-");
   go(i);
-  const neu = snap("pb-", B), pair = dir > 0 ? [old, neu] : [neu, old];
+  const neu = snap("pb-"), B = bookRect(old._r, neu._r), pair = dir > 0 ? [old, neu] : [neu, old];
+  for (const c of pair) c.style.cssText += `;position:absolute;margin:0;box-shadow:none;border-radius:0;left:${c._r.left - B.a.left - B.x}px;top:${c._r.top - B.a.top - B.y}px;width:${c._r.width}px;height:${c._r.height}px`;
   const el = document.createElement("div");
   el.className = "book"; el.setAttribute("aria-hidden", "true");
   el.style.cssText = `left:${B.x}px;top:${B.y}px;width:${B.w}px;height:${B.h}px`;
