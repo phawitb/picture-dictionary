@@ -228,7 +228,7 @@ footer { margin-top: 22px; color: var(--muted); font-size: .85em; text-align: ce
 .gask { margin: 4px 0 0; font: 800 1.25em var(--font-display); }
 .gcard { display: flex; align-items: center; justify-content: center; gap: 14px; flex-wrap: wrap; min-height: 120px; padding: 16px; background: #fffaf0;
   border: 2.5px solid var(--ink); border-radius: 16px; box-shadow: 0 4px 0 rgba(36, 48, 58, .25); }
-.lhead { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 14px; margin-bottom: 18px; }
+.lhead { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 14px; margin-top: 18px; }
 .today { background: #fdf0c8; border: 2.5px solid var(--ink); border-radius: 14px; padding: 12px 14px 14px; box-shadow: 0 4px 0 rgba(36, 48, 58, .25); }
 .tlabel { margin: 0 0 8px; font: 800 .78em var(--font-body); text-transform: uppercase; letter-spacing: .06em; color: #8a5a00; }
 .tlabel span { text-transform: none; letter-spacing: 0; }
@@ -248,7 +248,7 @@ a.stat:hover { border-color: var(--sun); }
 .stat.hot b { color: #d9622b; }
 .stats .gbtn, .shint { grid-column: 1 / -1; }
 .shint { margin: 0; text-align: center; font-size: .85em; font-weight: 700; color: var(--muted); }
-.lsec { margin: 4px 0 10px; font: 800 .78em var(--font-body); text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+.lsec { margin: 0 0 10px; font: 800 .78em var(--font-body); text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
 .lsec span { text-transform: none; letter-spacing: 0; }
 .today { display: flex; flex-direction: column; } .today .trow { flex: 1; }
 @media (min-width: 761px) {
@@ -276,7 +276,7 @@ a.stat:hover { border-color: var(--sun); }
   .lhead .shint { flex-basis: 100%; text-align: left; font-size: .78em; }
 }
 @media (max-width: 600px) {
-  .lhead { margin-bottom: 14px; } .today { padding: 8px 11px 10px; }
+  .lhead { margin-top: 14px; } .today { padding: 8px 11px 10px; }
   .today .trow { gap: 11px; } .today .kuva { width: 76px; height: 58px; padding: 4px; }
   .tw b { font-size: 1.4em; } .tw > span { font-size: .9em; } .tlabel { margin-bottom: 5px; font-size: .7em; }
   .tact { margin-top: 5px; gap: 6px; } .tact .snd { width: 34px; height: 34px; } .tact .snd svg { width: 16px; height: 16px; } .tact .save { width: 34px; height: 34px; }
@@ -350,7 +350,7 @@ a.stat:hover { border-color: var(--sun); }
     <button class="install" id="install" type="button" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>Install app</button>
   </header>
   <p class="ioshint" id="ioshint" hidden><span id="hintios">📲 iPhone / iPad: <b>Share</b> <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3M8 7l4-4 4 4M6 11H5v10h14V11h-1"/></svg> → <b>Add to Home Screen</b></span><span id="hintdone" hidden>✓ Suomea is already installed on this device</span><span id="hintmenu" hidden>📲 Open the browser menu <b>⋮</b> → <b>Install app</b> (or <b>Add to Home screen</b>)</span> <button type="button" id="iosx" aria-label="Close">✕</button></p>
-  <section id="learn"><div class="lhead" id="lhead"></div><h2 class="lsec">Courses <span lang="fi">· Kurssit</span></h2><ul class="grid" id="grid"></ul></section>
+  <section id="learn"><h2 class="lsec">Courses <span lang="fi">· Kurssit</span></h2><ul class="grid" id="grid"></ul><div class="lhead" id="lhead"></div></section>
   <section id="dict" hidden aria-label="Dictionary">
     <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs id="kdefs"></defs></svg>
     <form class="dsearch" id="dform" role="search" autocomplete="off">
