@@ -457,13 +457,10 @@ $("hide").onclick = () => setHide(!hideEn);
 // ---- practice: listen and choose, or say it in Finnish (flash cards)
 const shuffle = a => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; };
 let Q = null;
+// Practice goes straight to "listen and choose" on this topic's sentences
 function openPrac() {
   stopAll(); $("ov").hidden = false; $("bt").textContent = "Practice · " + TOPICS[cur].fi;
-  $("bx").innerHTML = `<p style="margin:0 0 4px;color:var(--muted);font-weight:700">10 sentences · choose a way</p><div class="modes">
-    <button class="mode" type="button" data-m="listen"><span class="ic">🎧</span><span><b>Listen and choose</b><span>Listen to the Finnish, pick the English meaning</span></span></button>
-    <button class="mode" type="button" data-m="say"><span class="ic">💬</span><span><b>Say it in Finnish</b><span>See the English, say it in Finnish, then check</span></span></button>
-    <button class="mode" type="button" data-m="mix"><span class="ic">🔀</span><span><b>Mixed</b><span>Listen and choose · 10 sentences from all topics</span></span></button></div>`;
-  $("bx").querySelector(".mode").focus();
+  Q = { mode: "listen", list: shuffle(TOPICS[cur].s), i: 0, ok: 0, pool: TOPICS[cur].s }; ask();
 }
 function closePrac() { stopAll(); hush(); Q = null; $("ov").hidden = true; }
 $("prac").onclick = openPrac;
@@ -492,7 +489,7 @@ $("bx").addEventListener("click", e => {
     next();
   } else if (q === "next") next();
   else if (q === "again") { Q.list = shuffle(Q.list); Q.i = 0; Q.ok = 0; ask(); }
-  else if (q === "menu") openPrac();
+  else if (q === "close") closePrac();
 });
 // the same answer sounds as the picture dictionary's practice
 // short rising chime for a right answer
@@ -546,7 +543,7 @@ function ask() {
 function finish() {
   const n = Q.list.length, msg = Q.ok === n ? "Perfect! 🎉" : Q.ok >= n * .7 ? "Well done! 👏" : "Good start — keep practising!";
   $("bx").innerHTML = `<div class="step">${Q.mode === "say" ? "You knew" : "Correct"}</div><div class="score">${Q.ok} / ${n}</div><p style="font-weight:800;font-size:1.15em;margin:0 0 14px">${msg}</p>
-    <div class="row2"><button class="tbtn" type="button" data-q="menu">‹ Menu</button><button class="tbtn go" type="button" data-q="again">Again</button></div>`;
+    <div class="row2"><button class="tbtn" type="button" data-q="close">Close</button><button class="tbtn go" type="button" data-q="again">Again</button></div>`;
 }
 
 const start = TOPICS.findIndex(t => "#" + t.id === location.hash);
