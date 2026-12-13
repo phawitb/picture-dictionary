@@ -188,7 +188,7 @@ body { background: var(--paper) !important; }
   /* the open topic's name and its buttons sit in the header (moved there by the script below) */
   .top .sub { display: none; }
   .top h1 { font-size: 1.45em; white-space: nowrap; }
-  .top .phead { flex: 1; min-width: 0; margin: 0 0 0 6px; padding-left: 16px; border-left: 2px dashed var(--line); gap: 12px; flex-wrap: nowrap; }
+  .top .phead { flex: 1; min-width: 0; margin: 0 0 0 4px; gap: 12px; flex-wrap: nowrap; }
   .top .phead .pic { width: 54px; height: 54px; padding: 5px; border-radius: 12px; border-width: 2px; box-shadow: 0 3px 0 rgba(36, 48, 58, .2); }
   .top .phead .k { font-size: .68em; }
   .top .phead h2 { font-size: 1.6em; white-space: nowrap; }
@@ -255,7 +255,7 @@ body { background: var(--paper) !important; }
 }
 @media (max-width: 380px) { .phead { padding-left: 8px; padding-right: 8px; gap: 5px; } .phead h2 { font-size: .94em; } .acts .tbtn { padding: 0 .45em; } }
 /* the eye: hide / show the English; crossed out while it is hidden */
-#hide { width: 2.5em; padding: 0; justify-content: center; } #hide svg { width: 1.3em; height: 1.3em; }
+#hide, .hbtn { width: 2.5em; padding: 0; justify-content: center; flex: none; } .hbtn svg { width: 1.2em; height: 1.2em; } #hide svg { width: 1.3em; height: 1.3em; }
 #hide .slash { display: none; } #hide[aria-pressed="true"] .slash { display: inline; }
 @media (max-width: 760px) { #hide { width: 2.3em; } }
 /* a sideways swipe turns the topic like a book leaf: a copy of the old page swings over its hinge (as in the picture book) */
@@ -324,7 +324,7 @@ body { background: var(--paper) !important; }
           </g></symbol><symbol id="s-vesi" viewBox="0 0 30 80"><g stroke="#24303a" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"><rect x="13" y="2" width="8" height="8" rx="2" fill="#3b6fb6"/><path d="M12 10H18Q26 18 26 26V76H4V26Q4 18 12 10Z" fill="#d7efff"/><rect x="4" y="36" width="22" height="18" fill="#7fc0ea"/></g></symbol><symbol id="s-viikonloppu" viewBox="0 0 110 80"><g stroke="#24303a" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"><rect x="6" y="10" width="98" height="62" rx="6" fill="#ffffff"/><rect x="6" y="10" width="98" height="16" rx="6" fill="#f2a541"/><rect x="6" y="18" width="98" height="8" fill="#f2a541"/><text x="32" y="22" font-size="10" font-weight="800" fill="#ffffff" stroke="none" text-anchor="middle" font-family="Nunito, sans-serif">LA</text><text x="78" y="22" font-size="10" font-weight="800" fill="#ffffff" stroke="none" text-anchor="middle" font-family="Nunito, sans-serif">SU</text><path d="M55 26V72" fill="none" stroke="#24303a" stroke-width="2"/><circle cx="32" cy="48" r="12" fill="#f2c14e"/><path d="M66 58Q66 38 78 36Q90 38 90 58Z" fill="#c8362f"/><path d="M78 36V32" fill="none" stroke="#24303a" stroke-width="2"/></g></symbol><symbol id="s-wc" viewBox="0 0 100 110"><g stroke="#24303a" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"><rect x="26" y="6" width="50" height="36" rx="4" fill="#ffffff"/><path d="M20 54H80Q82 80 60 84L64 104H36L40 84Q18 80 20 54Z" fill="#ffffff"/><ellipse cx="50" cy="54" rx="30" ry="7" fill="#e8eef4"/><rect x="66" y="12" width="8" height="4" rx="2" fill="#b9c4cc"/></g></symbol></svg>
 <div class="paper">
   <header class="top">
-    <a class="nbtn" href="index.html" aria-label="Home" title="Home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11l8-6 8 6M6 10v9h12v-9"/></svg></a>
+    <a class="tbtn hbtn" href="index.html" aria-label="Home" title="Home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11l8-6 8 6M6 10v9h12v-9"/></svg></a>
     <h1 class="vh">100 basic sentences</h1>
     <div class="prog" title="Sentences I know"><span><span class="lbl">Known </span><span id="kn">0</span> / 100</span><span class="bar"><i id="knb" style="width:0"></i></span></div>
   </header>
