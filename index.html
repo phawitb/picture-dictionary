@@ -749,7 +749,12 @@ async function say(w, lang, btn) {
     if (n !== sayN) return off();
     if (src) { player.src = src; player.onended = player.onerror = off; player.play().catch(off); return; }
   }
-  talk(w, lang, off);
+  // no recording: Google's voice as an mp3 (api/tts), which Safari plays; the browser's own speech only if that fails
+  let fell = false;
+  const fall = () => { if (fell || n !== sayN) return; fell = true; talk(w, lang, off); };
+  player.onended = off; player.onerror = fall;
+  player.src = `api/tts?tl=${lang === "fi" ? "fi" : "en"}&q=${encodeURIComponent(w)}`;
+  player.play().catch(fall);
 }
 document.addEventListener("click", e => { const b = e.target.closest(".snd"); if (b) say(b.dataset.w, b.dataset.lg, b); });
 const sndBtn = (w, lg, sm) => `<button class="snd${sm ? " sm" : ""}" type="button" data-w="${esc(w)}" data-lg="${lg}" aria-label="Listen: ${esc(w)}" title="Listen">${SND}</button>`;
