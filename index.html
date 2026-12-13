@@ -713,7 +713,32 @@ window.CH = d => { CHS[d.id] = d; };
 const chapter = id => CHP[id] ||= new Promise(ok => { const sc = document.createElement("script"); sc.src = `ch/${id}.js`; sc.onload = () => ok(CHS[id]); sc.onerror = () => ok(null); document.head.append(sc); });
 // hush() stops any sound, including one still waiting for its chapter to load: each say() only plays if no newer say() or hush() came since
 let sayN = 0;
-function hush() { sayN++; player.pause(); try { speechSynthesis.cancel(); } catch (e) {} document.querySelectorAll(".snd.on").forEach(b => b.classList.remove("on")); }
+function hush() { sayN++; player.pause(); stopTalk(); document.querySelectorAll(".snd.on").forEach(b => b.classList.remove("on")); }
+// iPad / iPhone: speech and sound only start inside a tap, so the first tap unlocks both (a silent clip and an empty utterance);
+// after that a sound that waits for its chapter to load still plays
+const SILENT = "data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA=";
+let unlocked = false;
+function unlock() {
+  if (unlocked) return; unlocked = true;
+  try { player.src = SILENT; player.play().catch(() => {}); } catch (e) {}
+  try { const u = new SpeechSynthesisUtterance(" "); u.volume = 0; speechSynthesis.speak(u); } catch (e) {}
+}
+["touchend", "pointerdown", "keydown"].forEach(t => document.addEventListener(t, unlock, { capture: true, passive: true }));
+// Safari drops an utterance spoken right after cancel(), and loses one whose object is collected before it ends: keep it, and only cancel when something is talking
+let utter = null, cancelAt = 0;
+function stopTalk() { try { if (speechSynthesis.speaking || speechSynthesis.pending) { speechSynthesis.cancel(); cancelAt = Date.now(); } } catch (e) {} }
+function talk(text, lang, done) {
+  try {
+    const ss = speechSynthesis;
+    const u = utter = new SpeechSynthesisUtterance(text), code = lang === "fi" ? "fi" : "en";
+    u.lang = lang === "fi" ? "fi-FI" : "en-US"; u.rate = .9;
+    const vs = ss.getVoices().filter(v => v.lang.replace("_", "-").toLowerCase().startsWith(code));
+    const v = vs.find(v => /^(fi-fi|en-us)$/i.test(v.lang.replace("_", "-")) && v.localService) || vs[0]; if (v) u.voice = v;
+    u.onend = u.onerror = () => { if (utter === u) utter = null; done && done(); };
+    stopTalk(); if (ss.paused) ss.resume();
+    Date.now() - cancelAt < 150 ? setTimeout(() => utter === u && ss.speak(u), 120) : ss.speak(u);
+  } catch (e) { done && done(); }
+}
 async function say(w, lang, btn) {
   hush(); const n = sayN;
   document.querySelectorAll(".snd.on").forEach(b => b.classList.remove("on"));
@@ -724,12 +749,7 @@ async function say(w, lang, btn) {
     if (n !== sayN) return off();
     if (src) { player.src = src; player.onended = player.onerror = off; player.play().catch(off); return; }
   }
-  try {
-    const u = new SpeechSynthesisUtterance(w), code = lang === "fi" ? "fi" : "en";
-    u.lang = lang === "fi" ? "fi-FI" : "en-US"; u.rate = .9;
-    const v = speechSynthesis.getVoices().find(v => v.lang.toLowerCase().startsWith(code)); if (v) u.voice = v;
-    u.onend = u.onerror = off; speechSynthesis.speak(u);
-  } catch (err) { off(); }
+  talk(w, lang, off);
 }
 document.addEventListener("click", e => { const b = e.target.closest(".snd"); if (b) say(b.dataset.w, b.dataset.lg, b); });
 const sndBtn = (w, lg, sm) => `<button class="snd${sm ? " sm" : ""}" type="button" data-w="${esc(w)}" data-lg="${lg}" aria-label="Listen: ${esc(w)}" title="Listen">${SND}</button>`;

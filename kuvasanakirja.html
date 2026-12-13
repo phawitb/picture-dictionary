@@ -532,8 +532,10 @@ function play(w) {
   if (!(w in AUDIO)) return;
   playSrc(AUDIO[w], w);
 }
+// Safari drops an utterance spoken right after cancel(): only cancel when something talks, and wait a moment after it
+let utter = null, cancelAt = 0;
 function playSrc(src, w) {
-  try { speechSynthesis.cancel(); } catch (e) {}
+  try { if (speechSynthesis.speaking || speechSynthesis.pending) { speechSynthesis.cancel(); cancelAt = Date.now(); } } catch (e) {}
   if (!src) return speak(w);
   try { player.pause(); player.src = src; player.play().catch(() => {}); } catch (e) {}
 }
@@ -541,12 +543,13 @@ function playSrc(src, w) {
 function speak(w) {
   try {
     player.pause();
-    const u = new SpeechSynthesisUtterance(w), v = speechSynthesis.getVoices().find(v => /^fi/i.test(v.lang));
+    const u = utter = new SpeechSynthesisUtterance(w), v = speechSynthesis.getVoices().find(v => /^fi/i.test(v.lang));
     u.lang = "fi-FI"; u.rate = .85;
     if (v) u.voice = v;
     u.onend = () => player.onended && player.onended();
     u.onerror = () => player.onerror && player.onerror();
-    speechSynthesis.speak(u);
+    if (speechSynthesis.paused) speechSynthesis.resume();
+    Date.now() - cancelAt < 150 ? setTimeout(() => utter === u && speechSynthesis.speak(u), 120) : speechSynthesis.speak(u);
   } catch (e) { player.onerror && player.onerror(); }
 }
 // short rising chime for a right answer
