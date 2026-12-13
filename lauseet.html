@@ -134,7 +134,6 @@ body { background: var(--paper) !important; }
 .ibtn:hover { background: #fff6dd; }
 .ibtn.play { background: var(--spruce); color: #fff; }
 .ibtn.play:hover { background: #275a4c; }
-.ibtn.tick[aria-pressed="true"] { background: var(--ok); color: #fff; border-color: var(--ok); }
 .pnav { display: flex; justify-content: space-between; gap: 10px; margin-top: 18px; }
 /* ≡ and the next topic stay at the foot of the screen while reading */
 .pnav { position: sticky; bottom: 0; z-index: 4; background: var(--paper); border-top: 2px dashed var(--line);
@@ -370,7 +369,7 @@ body { background: var(--paper) !important; }
   <header class="top">
     <a class="tbtn hbtn" href="index.html" aria-label="Home" title="Home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11l8-6 8 6M6 10v9h12v-9"/></svg></a>
     <h1 class="vh">100 basic sentences</h1>
-    <div class="prog" title="Sentences I know"><span><span class="lbl">Known </span><span id="kn">0</span> / 100</span><span class="bar"><i id="knb" style="width:0"></i></span></div>
+    <div class="prog" title="Sentences answered right in Practice"><span><span class="lbl">Known </span><span id="kn">0</span> / 100</span><span class="bar"><i id="knb" style="width:0"></i></span></div>
   </header>
   <div class="main">
     <ul class="topics" id="topics"></ul>
@@ -407,7 +406,6 @@ const $ = id => document.getElementById(id);
 const up = t => t[0].toUpperCase() + t.slice(1);   // menus are in English
 const PLAY = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg>';
 const SLOW = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 16h15a3 3 0 0 0 3-3v-1"/><path d="M5 16a6 6 0 0 1 12 0"/><circle cx="20" cy="9.5" r="2"/><path d="M7 16v3M15 16v3"/></svg>';
-const TICK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
 
 // per-viewer conveniences: which sentences I know, English hidden or not, the last topic
 const store = { get(k, d) { try { const v = localStorage.getItem("pl." + k); return v == null ? d : JSON.parse(v); } catch { return d; } },
@@ -463,7 +461,6 @@ function show(i, scroll) {
     <div class="btns">
       <button class="ibtn play" type="button" data-act="play" aria-label="Listen" title="Listen">${PLAY}</button>
       <button class="ibtn" type="button" data-act="slow" aria-label="Slowly" title="Slowly">${SLOW}</button>
-      <button class="ibtn tick" type="button" data-act="know" aria-pressed="${known.has(s.n)}" aria-label="I know this" title="I know this">${TICK}</button>
     </div></li>`).join("");
   const ico = t => t.icon.replace("<g", '<svg viewBox="0 0 64 64" aria-hidden="true"><g') + "</svg>";
   $("nextt").textContent = up(TOPICS[(cur + 1) % 10].en);
@@ -480,10 +477,7 @@ $("list").addEventListener("click", e => {
     if (hideEn && e.target.closest(".fi")) row.querySelector(".en").classList.add("peek");
     stopAll(); say(s);
   } return; }
-  if (b.dataset.act === "know") {
-    known.has(s.n) ? known.delete(s.n) : known.add(s.n); store.set("known", [...known]);
-    b.setAttribute("aria-pressed", known.has(s.n)); row.classList.toggle("known", known.has(s.n)); progress();
-  } else { stopAll(); say(s, b.dataset.act === "slow"); }
+  stopAll(); say(s, b.dataset.act === "slow");
 });
 $("all").onclick = playAll;
 $("next").onclick = () => show(cur + 1, true);
@@ -640,7 +634,7 @@ $("bx").addEventListener("click", e => {
   if (q === "hear") say(s); else if (q === "slow") say(s, true);
   else if (q === "opt") {
     if (Q.done) return; Q.done = true;
-    const right = +b.dataset.n === s.n; if (right) Q.ok++;
+    const right = +b.dataset.n === s.n; if (right) { Q.ok++; known.add(s.n); store.set("known", [...known]); progress(); const r = document.querySelector(`.row[data-n="${s.n}"]`); r && r.classList.add("known"); }
     player.pause(); right ? ding() : buzz();
     $("bx").querySelector(".opts").classList.add("done");
     $("bx").querySelectorAll(".opt").forEach(o => { if (+o.dataset.n === s.n) o.classList.add("right"); else if (o === b) o.classList.add("wrong"); });
