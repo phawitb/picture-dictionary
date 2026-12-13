@@ -239,7 +239,8 @@ footer { margin-top: 22px; color: var(--muted); font-size: .85em; text-align: ce
 .tw > span { color: var(--muted); font-weight: 700; overflow: hidden; text-overflow: ellipsis; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
 .tact { display: flex; align-items: center; gap: 8px; margin-top: 8px; }
 .tmore { margin-left: 4px; font-weight: 800; color: var(--spruce); text-decoration: none; } .tmore:hover { text-decoration: underline; }
-.stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; align-content: start; }
+.stats { display: grid; grid-template-columns: repeat(3, 1fr); grid-template-rows: auto 1fr auto; gap: 8px; background: #fffaf0; border: 2.5px solid var(--ink); border-radius: 14px; padding: 12px 14px 14px; box-shadow: 0 4px 0 rgba(36, 48, 58, .25); }
+.stats .tlabel { grid-column: 1 / -1; margin: 0; color: var(--spruce); }
 .stat { display: flex; flex-direction: column; justify-content: center; gap: 2px; padding: 10px; min-height: 76px; text-align: center; background: #fff; border: 2px solid #e6dccb; border-radius: 12px; color: inherit; text-decoration: none; }
 a.stat:hover { border-color: var(--sun); }
 .stat b { font: 800 1.6em/1 var(--font-display); color: var(--spruce); } .stat b small { font-size: .55em; color: var(--muted); }
@@ -247,7 +248,20 @@ a.stat:hover { border-color: var(--sun); }
 .stat.hot b { color: #d9622b; }
 .stats .gbtn, .shint { grid-column: 1 / -1; }
 .shint { margin: 0; text-align: center; font-size: .85em; font-weight: 700; color: var(--muted); }
-@media (max-width: 760px) { .lhead { grid-template-columns: 1fr; } }
+.lsec { margin: 4px 0 10px; font: 800 .78em var(--font-body); text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+.lsec span { text-transform: none; letter-spacing: 0; }
+.today { display: flex; flex-direction: column; } .today .trow { flex: 1; }
+@media (min-width: 761px) {
+  .today .kuva { width: 150px; height: 112px; } .tw b { font-size: 2.3em; }
+  #grid { grid-template-columns: 1fr 1fr; }   /* the two courses fill the row */
+}
+/* wide screens: the picture beside the text, so the cards stay low */
+@media (min-width: 1000px) {
+  #grid .card { flex-direction: row; }
+  #grid .card .pic { width: 52%; flex: none; height: auto; aspect-ratio: 16 / 9; border-bottom: 0; border-right: 2.5px solid var(--ink); }
+  #grid .card .body { padding: 14px 16px; } #grid .card h2 { font-size: 1.35em; }
+}
+@media (max-width: 900px) { .lhead { grid-template-columns: 1fr; } }
 @media (max-width: 600px) {
   .lhead { gap: 10px; margin-bottom: 14px; } .today { padding: 9px 11px 11px; }
   .today .kuva { width: 92px; height: 70px; } .tw b { font-size: 1.5em; } .tlabel { margin-bottom: 6px; font-size: .72em; }
@@ -322,7 +336,7 @@ a.stat:hover { border-color: var(--sun); }
     <button class="install" id="install" type="button" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>Install app</button>
   </header>
   <p class="ioshint" id="ioshint" hidden><span id="hintios">📲 iPhone / iPad: <b>Share</b> <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3M8 7l4-4 4 4M6 11H5v10h14V11h-1"/></svg> → <b>Add to Home Screen</b></span><span id="hintdone" hidden>✓ Suomea is already installed on this device</span><span id="hintmenu" hidden>📲 Open the browser menu <b>⋮</b> → <b>Install app</b> (or <b>Add to Home screen</b>)</span> <button type="button" id="iosx" aria-label="Close">✕</button></p>
-  <section id="learn"><div class="lhead" id="lhead"></div><ul class="grid" id="grid"></ul></section>
+  <section id="learn"><div class="lhead" id="lhead"></div><h2 class="lsec">Courses <span lang="fi">· Kurssit</span></h2><ul class="grid" id="grid"></ul></section>
   <section id="dict" hidden aria-label="Dictionary">
     <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs id="kdefs"></defs></svg>
     <form class="dsearch" id="dform" role="search" autocomplete="off">
@@ -467,7 +481,7 @@ function showStats() {
   const box = $("stats"); if (!box) return;
   const n = store.get("myWords").length, st = streak();
   let known = 0; try { known = (JSON.parse(localStorage.getItem("pl.known")) || []).length; } catch (e) {}
-  box.innerHTML = `<a class="stat" href="#mywords"><b>${n}</b><span>${n === 1 ? "word" : "words"} saved</span></a>
+  box.innerHTML = `<p class="tlabel">Your progress <span lang="fi">· Edistyminen</span></p><a class="stat" href="#mywords"><b>${n}</b><span>${n === 1 ? "word" : "words"} saved</span></a>
     <div class="stat${st ? " hot" : ""}"><b>${st ? "🔥 " + st : "–"}</b><span>${st ? `day${st === 1 ? "" : "s"} in a row` : "practise to start a streak"}</span></div>
     <a class="stat" href="lauseet.html"><b>${known}<small>/100</small></b><span>sentences known</span></a>
     ${n ? `<a class="gbtn" href="#mywords/practise"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4.5v15l12.5-7.5z"/></svg>Practise my words</a>` : `<p class="shint">Tap ☆ on any word to save it, then practise it here.</p>`}`;
