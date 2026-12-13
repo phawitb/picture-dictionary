@@ -431,6 +431,13 @@ body { margin: 0; padding: var(--top, env(safe-area-inset-top, 0px)) env(safe-ar
 .strip .cmenu button[aria-current="true"] { background: #fdf0c8; border: 0; box-shadow: none; transform: none; }
 .strip .cmenu svg { width: 40px; height: 26px; flex: none; }
 .cmenu .n { color: var(--berry); min-width: 1.5em; text-align: right; font-weight: 800; }
+.strip ol { justify-content: flex-end; padding-right: 12px; overflow: visible; }
+.strip .nextli { margin-left: auto; min-width: 0; flex: 0 1 auto; }
+.strip #chnext { display: flex; align-items: center; gap: 5px; max-width: 100%; }
+.strip #chnext > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.strip #chnext { background: #fff; border: 2.5px solid var(--ink); box-shadow: 0 3px 0 rgba(36, 48, 58, .25); border-radius: 999px; padding: 3px 12px 3px 8px; }
+.strip #chnext:hover { background: #fff6dd; }
+.strip #chnext .arr { flex: none; font-size: 1.3em; line-height: 1; margin-left: 2px; }
 </style>
 
 <nav class="strip" aria-label="Chapters"><a class="shome rbtn" href="index.html" aria-label="Home" title="Home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11l8-6 8 6M6 10v9h12v-9"/></svg></a><button class="rbtn" id="cmenub" type="button" aria-label="All chapters" title="All chapters" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M5 7h14M5 12h14M5 17h14"/></svg></button><ul class="cmenu" id="cmenu" hidden></ul><ol id="strip"></ol></nav>
@@ -598,13 +605,16 @@ addEventListener("resize", fitTitle);
 const strip = $("#strip");
 // Sanasto (the word list) is always the first tab, pinned outside the sideways-scrolling chapters
 const tab = ([id, fi, en], i) => `<button type="button" data-i="${i}" title="${id === "sanasto" ? "" : "Chapter " + (i + 1) + " · "}${fi} — ${en}"><svg aria-hidden="true"><use href="#t-${id}"/></svg><span>${id === "sanasto" ? "" : `<span class="n">${i + 1}</span>`}${en[0].toUpperCase() + en.slice(1)}</span></button>`;
-strip.innerHTML = CHAPTERS.map((c, i) => c[0] === "sanasto" ? "" : `<li>${tab(c, i)}</li>`).join("");
+// after Word list only one tab: the next chapter (≡ lists them all)
+strip.innerHTML = `<li class="nextli"><button type="button" id="chnext" data-i="0"></button></li>`;
 strip.insertAdjacentHTML("beforebegin", CHAPTERS.map((c, i) => c[0] === "sanasto" ? tab(c, i).replace("<button", '<button class="pin"') : "").join(""));
 function markStrip(i) {
   i = (i + CHAPTERS.length) % CHAPTERS.length;
   strip.parentNode.querySelectorAll("button").forEach(b => b.setAttribute("aria-current", +b.dataset.i === i));
-  const b = strip.querySelector(`[data-i="${i}"]`);
-  if (b) strip.scrollTo({ left: b.offsetLeft - strip.offsetLeft - (strip.clientWidth - b.offsetWidth) / 2 });
+  let n = (i + 1) % CHAPTERS.length; if (CHAPTERS[n][0] === "sanasto") n = (n + 1) % CHAPTERS.length;
+  const [id, fi, en] = CHAPTERS[n], b = $("#chnext");
+  b.dataset.i = n; b.title = `Next: ${fi} — ${en}`; b.setAttribute("aria-current", "false");
+  b.innerHTML = `<svg aria-hidden="true"><use href="#t-${id}"/></svg><span><span class="n">${n + 1}</span>${en[0].toUpperCase() + en.slice(1)}</span><b class="arr" aria-hidden="true">›</b>`;
 }
 // ≡ opens a list of every chapter (icon, number, English name)
 const cmenu = $("#cmenu"), cmenub = $("#cmenub");
@@ -621,7 +631,7 @@ addEventListener("keydown", e => { if (e.key === "Escape" && !cmenu.hidden) chMe
 strip.parentNode.addEventListener("click", e => {
   const b = e.target.closest("button[data-i]"), i = b ? +b.dataset.i : -1;
   if (b && b.closest(".cmenu")) chMenu(false);
-  if (b && i !== chIndex()) turn(i, i < chIndex() ? -1 : 1);
+  if (b && i !== chIndex()) turn(i, b.id === "chnext" || i > chIndex() ? 1 : -1);
 });
 // an upright mouse wheel scrolls the tabs sideways
 strip.addEventListener("wheel", e => { if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) { e.preventDefault(); strip.scrollBy({ left: e.deltaY }); } }, { passive: false });
