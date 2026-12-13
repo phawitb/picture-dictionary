@@ -204,6 +204,37 @@ footer { margin-top: 22px; color: var(--muted); font-size: .85em; text-align: ce
   .tab { flex-direction: row; gap: 8px; padding: 5px 14px; } .tab svg { width: 22px; height: 22px; }
   .paper { padding-bottom: calc(10px + 52px + env(safe-area-inset-bottom, 0px)); }
 }
+/* ---------- phones: everything a size smaller (most sizes are in em, so the base size does most of it) ---------- */
+@media (max-width: 600px) {
+  body { font-size: 14px; }
+  .paper { padding: 10px 12px calc(66px + env(safe-area-inset-bottom, 0px)); }
+  header { margin-bottom: 10px; gap: 8px; } header svg { width: 28px; height: 28px; } h1 { font-size: 1.4em; }
+  .install { font-size: 12px; padding: .4em .8em; }
+  .grid { gap: 10px; }
+  .card { border-width: 2px; border-radius: 12px; box-shadow: 0 3px 0 rgba(36, 48, 58, .22); }
+  .card .pic { aspect-ratio: 2.6 / 1; border-bottom-width: 2px; }
+  .card .body { padding: 7px 11px 9px; }
+  .card h2 { font-size: 1.1em; }
+  .tabs { gap: 4px; padding: 4px 10px calc(4px + env(safe-area-inset-bottom, 0px)); }
+  .tab { padding: 4px 8px; gap: 1px; font-size: .78em; border-radius: 12px; } .tab svg { width: 21px; height: 21px; }
+  .dbox { border-width: 2px; padding: 0 4px 0 12px; gap: 6px; } .dbox > svg { width: 17px; height: 17px; }
+  #q { font-size: 16px; padding: 8px 0; } /* 16px: smaller makes iPhone zoom in on the box */
+  .dclear { width: 30px; height: 30px; }
+  .dres { margin-top: 12px; gap: 10px; }
+  .entry { border-width: 2px; padding: 10px 11px 12px; box-shadow: 0 3px 0 rgba(36, 48, 58, .22); }
+  .ehead { gap: 7px; } .ehead h2 { font-size: 1.35em; }
+  .snd { width: 32px; height: 32px; border-width: 1.5px; } .snd svg { width: 15px; height: 15px; }
+  .snd.sm { width: 26px; height: 26px; } .snd.sm svg { width: 13px; height: 13px; }
+  .save { width: 32px; height: 32px; border-width: 1.5px; } .save svg { width: 16px; height: 16px; }
+  .save.sm { width: 26px; height: 26px; } .save.sm svg { width: 14px; height: 14px; }
+  .pos { margin-top: 10px; }
+  .sents { margin-top: 10px; gap: 6px; } .sents li { padding: 6px 8px; gap: 8px; }
+  .photo img { max-height: 200px; } .kuva { width: 100px; height: 72px; }
+  .dhead { margin-top: 0; } .dhead h2.big { font-size: 1.35em; }
+  .wlist { margin-top: 0; gap: 5px; }
+  .wrow { border-width: 1.5px; border-radius: 10px; padding: 3px 4px 3px 11px; gap: 6px; } .wrow a { padding: 3px 0; gap: 8px; }
+  .wrow b { font-size: 1.05em; }
+}
 </style>
 <body>
 <main class="paper">
