@@ -279,6 +279,12 @@ function view() {
   if (!w && matchMedia("(pointer: fine)").matches) q.focus();
 }
 addEventListener("hashchange", view);
+// the Dictionary tab puts the cursor in the search box at once; this has to happen inside the tap itself, or a phone won't open its keyboard
+// (the jump to #dict comes first: a link's own jump afterwards would take the focus away again)
+$("tdict").addEventListener("click", e => {
+  e.preventDefault(); if (location.hash !== "#dict") location.hash = "dict";
+  $("learn").hidden = true; $("dict").hidden = false; q.value = ""; $("dclear").hidden = true; q.focus();
+});
 
 // the book's own words (ch/sanat.js, [Finnish, English, chapter, has sound]): suggestions at once, also offline
 let SANAT_P = null;
@@ -504,8 +510,8 @@ async function lookup(w) {
   if (!off && got) cards.push(`<p class="dnote">From <a href="https://en.wiktionary.org/wiki/${encodeURIComponent(title)}" target="_blank" rel="noopener">Wiktionary</a> (CC BY-SA)<span class="tat" hidden> · sentences from <a href="https://tatoeba.org" target="_blank" rel="noopener">Tatoeba</a> (CC BY 2.0 FR)</span></p>`);
   res.innerHTML = cards.join("");
   if (res.querySelector("[data-k]")) kuvat().then(d => d && res.querySelectorAll("svg[data-k]").forEach(g => { g.innerHTML = `<use href="#k${d.map[g.dataset.k]}" width="100%" height="100%"/>`; }));
-  // the photos come after the text, each at the top of its entry's picture column
-  for (const l of ["fi", "en"]) { const box = res.querySelector(`.media[data-l="${l}"]`); if (box) photo(title, l).then(x => { if (x && shown === w) box.insertAdjacentHTML("afterbegin", photoFig(x)); }).catch(() => {}); }
+  // the photos come after the text; Wiktionary's photo, when there is one, takes the place of the book's drawing
+  for (const l of ["fi", "en"]) { const box = res.querySelector(`.media[data-l="${l}"]`); if (box) photo(title, l).then(x => { if (x && shown === w) box.innerHTML = photoFig(x); }).catch(() => {}); }
   // the sentences come later (Tatoeba is slower), into their entry
   for (const [l, p] of [["fi", sfP], ["en", seP]]) p.then(ss => {
     const box = shown === w && res.querySelector(`.sx[data-l="${l}"]`);
