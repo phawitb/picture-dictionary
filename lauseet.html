@@ -123,6 +123,11 @@ body { background: var(--paper) !important; }
 .ibtn.play:hover { background: #275a4c; }
 .ibtn.tick[aria-pressed="true"] { background: var(--ok); color: #fff; border-color: var(--ok); }
 .pnav { display: flex; justify-content: space-between; gap: 10px; margin-top: 18px; }
+/* previous / next topic stay at the foot of the screen while reading */
+.pnav { position: sticky; bottom: 0; z-index: 4; background: var(--paper); border-top: 2px dashed var(--line);
+  padding: 8px 0 max(8px, env(safe-area-inset-bottom, 0px)); }
+.pnav .tbtn { min-width: 0; max-width: 48%; }
+.pnav .tbtn span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
 /* practice */
 .ov { position: fixed; inset: 0; z-index: 10; display: grid; place-items: center; padding: 16px; background: rgba(20, 34, 33, .72); }
@@ -218,6 +223,7 @@ body { background: var(--paper) !important; }
   .row { display: grid; grid-template-columns: 1fr auto; grid-template-areas: "pic pic" "txt btns"; align-items: center; gap: 8px 6px; padding: 8px 8px 10px; }
   .row .pic { grid-area: pic; } .row .txt { grid-area: txt; padding: 0 2px 0 4px; } .row .btns { grid-area: btns; padding: 0; gap: 4px; }
   .row .ibtn { width: 36px; height: 36px; } .row .ibtn svg { width: 19px; height: 19px; }
+  .pnav { margin: 12px -12px -14px; padding-left: 12px; padding-right: 12px; } .pnav .tbtn { height: 2.3em; font-size: .92em; }
 }
 </style>
 <body>
