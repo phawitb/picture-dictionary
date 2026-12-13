@@ -141,9 +141,6 @@ footer { margin-top: 22px; color: var(--muted); font-size: .85em; text-align: ce
 .snd svg { width: 20px; height: 20px; }
 .snd.sm { width: 30px; height: 30px; border-width: 1.5px; } .snd.sm svg { width: 15px; height: 15px; }
 .snd.on, .snd.on:hover { background: var(--sun); color: var(--ink); }
-.inbook { display: inline-flex; align-items: center; gap: 6px; margin-left: auto; padding: 5px 12px; border-radius: 999px; background: var(--sun); color: var(--ink);
-  border: 2px solid var(--ink); font: 800 .82em var(--font-body); text-decoration: none; box-shadow: 0 2px 0 rgba(36, 48, 58, .25); }
-.inbook:hover { filter: brightness(1.05); }
 .pos { margin: 14px 0 4px; font: 800 .8em var(--font-body); text-transform: uppercase; letter-spacing: .06em; color: var(--berry); }
 .defs { margin: 0; padding-left: 1.5em; } .defs li { margin: 5px 0; font-weight: 600; line-height: 1.45; }
 .ex { display: block; margin-top: 3px; color: var(--muted); font-weight: 600; font-size: .92em; }
@@ -172,7 +169,6 @@ footer { margin-top: 22px; color: var(--muted); font-size: .85em; text-align: ce
 .dnote a { color: inherit; }
 @media (max-width: 600px) {
   .ehead h2 { font-size: 1.5em; } .entry { padding: 12px 12px 14px; }
-  .inbook { margin-left: 0; }
 }
 @media (orientation: landscape) and (max-height: 520px) {
   .tab { flex-direction: row; gap: 8px; padding: 5px 14px; } .tab svg { width: 22px; height: 22px; }
@@ -446,19 +442,19 @@ async function lookup(w) {
   try { got = await definitions(w); if (got && got.d.en) tr = got.t === w.toLowerCase() ? await trP : await translations(got.t); } catch (e) { off = true; }
   if (shown !== w) return;
   const cards = [], fi = got && got.d.fi || [], title = got ? got.t : w;
-  if (fi.length || mine) {
-    const word = mine ? mine[0] : title, book = mine && mine[2] ? `<a class="inbook" href="kuvasanakirja.html#${mine[2]}">📖 In the picture dictionary ›</a>` : "";
-    cards.push(`<article class="entry"><div class="ehead"><h2 lang="fi">${esc(word)}</h2>${sndBtn(word, "fi")}<span class="lang">Finnish</span>${book}</div>${mine ? `<div class="kuva">${pic(mine, "")}</div>` : ""}
-      ${mine && !fi.length ? `<p class="pos">Meaning</p><ol class="defs"><li>${esc(mine[1])}</li></ol>` : ""}
+  // only Wiktionary's entries; the book adds its picture (and its recording, on the sound button) when it has the word
+  if (fi.length) {
+    const word = mine ? mine[0] : title;
+    cards.push(`<article class="entry"><div class="ehead"><h2 lang="fi">${esc(word)}</h2>${sndBtn(word, "fi")}<span class="lang">Finnish</span></div>${mine ? `<div class="kuva">${pic(mine, "")}</div>` : ""}
       ${fi.map(p => `<p class="pos">${esc(p.partOfSpeech)}</p><ol class="defs">${p.definitions.map(d => {
         const t = clean(d.definition); if (!t) return "";
         const ex = (d.parsedExamples || []).slice(0, 2).map(x => `<span class="ex"><i lang="fi">${clean(x.example)}</i>${x.translation ? ` — ${clean(x.translation)}` : ""}</span>`).join("")
           || (d.examples || []).slice(0, 2).map(x => `<span class="ex"><i lang="fi">${clean(x)}</i></span>`).join("");
         return `<li>${t}${ex}</li>`; }).join("")}</ol>`).join("")}<div class="sx" data-l="fi"></div></article>`);
   }
-  if (tr.length || viaEn.length) {
-    cards.push(`<article class="entry"><div class="ehead"><h2>${esc(title)}</h2>${sndBtn(title, "en")}<span class="lang en">English → Finnish</span></div>${viaEn.length ? `<div class="kuva">${pic(viaEn[0], "")}</div>` : ""}
-      ${viaEn.length ? `<div class="tr"><div class="gl">In the picture dictionary</div><div class="chips">${viaEn.map(e => chip({ w: e[0], e })).join("")}</div></div>` : ""}
+  if (tr.length) {
+    const shot = viaEn.find(e => tr.some(g => g.ws.some(x => fold(x.w) === fold(e[0])))) || tr.flatMap(g => g.ws).map(x => bookWord(x.w)).find(Boolean);
+    cards.push(`<article class="entry"><div class="ehead"><h2>${esc(title)}</h2>${sndBtn(title, "en")}<span class="lang en">English → Finnish</span></div>${shot ? `<div class="kuva">${pic(shot, "")}</div>` : ""}
       ${tr.map(g => `<div class="tr">${g.gloss ? `<div class="gl">${esc(g.gloss)}</div>` : ""}<div class="chips">${g.ws.map(chip).join("")}</div></div>`).join("")}<div class="sx" data-l="en"></div></article>`);
   }
   // a Finnish word typed in English mode (or the other way) reads first in the language that was asked
