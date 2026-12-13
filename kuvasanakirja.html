@@ -858,7 +858,9 @@ function buildCards(d) {
     else for (const [w] of WORDS) grid.append(card(w));
     return;
   }
-  for (const [w, r, c] of d.slots || autoSlots()) grid.append(card(w, r, c));
+  // in the DOM clockwise from the top left, so the portrait list and Play all follow the frame's order
+  const at = ([, r, c]) => { const i = PERIM.findIndex(([pr, pc]) => pr === r && pc === c); return i < 0 ? 1e3 : i; };
+  for (const [w, r, c] of (d.slots || autoSlots()).slice().sort((p, q) => at(p) - at(q))) grid.append(card(w, r, c));
 }
 
 // ---------- wide picture cells: widen the viewBox and spread things out ----------
@@ -1033,19 +1035,8 @@ function stopAll() {
   unlight(); allBtn.setAttribute("aria-pressed", "false");
 }
 function playAll() {
-  // go clockwise round the frame: top row, right side, bottom row, left side
-  let cards = [...grid.querySelectorAll(".card")].map(c => ({ w: c.dataset.w, el: c, r: c.getBoundingClientRect() }));
-  const sr = scene.getBoundingClientRect(), mid = r => (r.top + r.bottom) / 2;
-  if (cur.list) {
-    // word-list pages read in order
-  } else if (matchMedia("(orientation: portrait)").matches) {
-    // portrait: the words are a list under the picture, so read it in order
-    cards.sort((a, b) => Math.abs(a.r.top - b.r.top) < a.r.height / 2 ? a.r.left - b.r.left : a.r.top - b.r.top);
-  } else {
-    const side = c => mid(c.r) < sr.top ? 0 : mid(c.r) > sr.bottom ? 2 : c.r.left > sr.left ? 1 : 3;
-    const key = [c => c.r.left, c => c.r.top, c => -c.r.left, c => -c.r.top];
-    cards = [0, 1, 2, 3].flatMap(k => cards.filter(c => side(c) === k).sort((a, b) => key[k](a) - key[k](b)));
-  }
+  // the cards' own order (clockwise round the frame, see buildCards), the same in every layout
+  const cards = [...grid.querySelectorAll(".card")].map(c => ({ w: c.dataset.w, el: c }));
   const run = ++allRun, list = cards.map(c => c.w);
   allBtn.setAttribute("aria-pressed", "true");
   let i = 0;
@@ -1055,8 +1046,9 @@ function playAll() {
     const w = list[i++];
     light(w, true); play(w);
     cards[i - 1].el.scrollIntoView({ block: "nearest", behavior: "smooth" });
-    player.onended = () => { allTimer = setTimeout(step, 900); };
-    player.onerror = () => { allTimer = setTimeout(step, 300); };
+    player.onended = () => { clearTimeout(allTimer); allTimer = setTimeout(step, 900); };
+    player.onerror = () => { clearTimeout(allTimer); allTimer = setTimeout(step, 300); };
+    allTimer = setTimeout(step, 6000);   // a clip that never reports its end (a blocked one, on iPad) must not stop the rest
   };
   step();
 }
