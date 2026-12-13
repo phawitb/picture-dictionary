@@ -158,10 +158,21 @@ footer { margin-top: 22px; color: var(--muted); font-size: .85em; text-align: ce
 .sents p { margin: 0; min-width: 0; } .sents .s1 { font-weight: 700; } .sents .s1 b { color: var(--spruce); }
 .sents .s2 { color: var(--muted); font-weight: 600; font-size: .92em; }
 .entry { display: flow-root; }
-.kuva { float: right; width: 150px; height: 108px; margin: 12px 0 8px 14px; padding: 6px; box-sizing: border-box; background: #fff; border: 2px solid #e6dccb; border-radius: 12px; }
+/* the right-hand column of an entry: Wiktionary's photo above the book's drawing (side by side on a phone) */
+.media { float: right; display: flex; flex-direction: column; align-items: flex-end; gap: 8px; margin: 12px 0 8px 14px; }
+.media:empty { display: none; }
+.photo { margin: 0; width: 240px; }
+.photo img { display: block; width: 100%; height: 170px; object-fit: cover; box-sizing: border-box; border: 2px solid #e6dccb; border-radius: 12px; background: #fff; }
+.photo figcaption { margin-top: 3px; color: var(--muted); font-size: .75em; font-weight: 600; line-height: 1.3; }
+.photo figcaption a { color: inherit; }
+.kuva { flex: none; width: 150px; height: 108px; padding: 6px; box-sizing: border-box; background: #fff; border: 2px solid #e6dccb; border-radius: 12px; }
 .kuva svg, .chip .ic { display: block; width: 100%; height: 100%; }
 .chip .ic { width: 30px; height: 30px; margin-left: -6px; flex: none; }
-@media (max-width: 600px) { .kuva { width: 116px; height: 84px; } }
+@media (max-width: 600px) {
+  .media { float: none; flex-direction: row; align-items: flex-start; margin: 12px 0 0; }
+  .photo { flex: 1; min-width: 0; width: auto; } .photo img { height: 130px; }
+  .kuva { width: 116px; height: 84px; }
+}
 .dmsg { color: var(--muted); font-weight: 700; padding: 6px 4px; margin: 0; }
 .dstart { margin-top: 4px; color: var(--muted); font-weight: 700; }
 .dstart .chips { margin-top: 10px; } .dstart .chip { padding: 5px 14px; }
@@ -340,7 +351,9 @@ async function definitions(w) {
   }
   return null;
 }
-async function wikitext(page) {
+const WT = {};
+const wikitext = page => WT[page] ||= wikitext1(page);
+async function wikitext1(page) {
   const d = await getJSON(`${WK}/w/api.php?action=parse&prop=wikitext&format=json&formatversion=2&origin=*&page=${encodeURIComponent(page)}`);
   return d && d.parse ? d.parse.wikitext : "";
 }
@@ -364,6 +377,34 @@ async function translations(w) {
   }
   return out;
 }
+// the first picture in the page's Finnish (or English) section, as a thumbnail from Wikimedia Commons, with its caption
+async function photo(page, lang) {
+  let t = await wikitext(page);
+  const i = t.indexOf(lang === "fi" ? "==Finnish==" : "==English=="); if (i < 0) return null;
+  t = t.slice(i + 11); const j = t.search(/\n==[^=]/); if (j >= 0) t = t.slice(0, j);
+  for (const m of t.matchAll(/\[\[(?:File|Image):/g)) {
+    // split the link on its top-level "|" (captions may hold [[links]] and {{templates}})
+    const parts = [""]; let depth = 0, k = m.index + 2;
+    for (; k < t.length; k++) {
+      const two = t.substr(k, 2);
+      if (two === "[[" || two === "{{") { depth++; parts[parts.length - 1] += two; k++; }
+      else if (two === "]]" || two === "}}") { if (two === "]]" && !depth) break; depth--; parts[parts.length - 1] += two; k++; }
+      else if (t[k] === "|" && !depth) parts.push("");
+      else parts[parts.length - 1] += t[k];
+    }
+    const name = parts[0].replace(/^(File|Image):/, "").trim();
+    if (!/\.(jpe?g|png|gif|svg|webp|tiff?)$/i.test(name)) continue;
+    const plain = x => x.replace(/\{\{[^{}]*?\|([^|{}]*)\}\}/g, "$1").replace(/\{\{[^{}]*\}\}/g, "").replace(/\[\[(?:[^|\]]*\|)?([^\]]*)\]\]/g, "$1").replace(/'{2,}/g, "").trim();
+    const opts = /^(thumb|thumbnail|frame|frameless|border|right|left|center|none|upright.*|\d+(x\d+)?px|alt=.*|link=.*|lang=.*)$/i;
+    const alt = (parts.find(x => /^alt=/i.test(x.trim())) || "").replace(/^\s*alt=/i, "");
+    const cap = plain(parts.slice(1).filter(x => !opts.test(x.trim())).pop() || "");
+    const d = await getJSON(`${WK}/w/api.php?action=query&prop=imageinfo&iiprop=url&iiurlwidth=480&format=json&formatversion=2&origin=*&titles=${encodeURIComponent("File:" + name)}`);
+    const ii = d && d.query && d.query.pages[0].imageinfo;
+    if (ii && ii[0].thumburl) return { src: ii[0].thumburl, href: ii[0].descriptionurl, cap, alt: plain(alt) || cap || page };
+  }
+  return null;
+}
+const photoFig = x => `<figure class="photo"><img src="${esc(x.src)}" alt="${esc(x.alt)}" loading="lazy"><figcaption>${esc(x.cap)}${x.cap ? " · " : ""}<a href="${esc(x.href)}" target="_blank" rel="noopener">Wikimedia Commons</a></figcaption></figure>`;
 // example sentences from Tatoeba (CC BY 2.0 FR): short ones that really contain the word (or a form of it), each with its translation
 const RUDE = /vit+u|perkele|saatana|paska|helvet|jumalaut|fuck|shit|bitch|damn|bastard|kill|sex/i;
 async function sentences(w, lang) {
@@ -445,7 +486,7 @@ async function lookup(w) {
   // only Wiktionary's entries; the book adds its picture (and its recording, on the sound button) when it has the word
   if (fi.length) {
     const word = mine ? mine[0] : title;
-    cards.push(`<article class="entry"><div class="ehead"><h2 lang="fi">${esc(word)}</h2>${sndBtn(word, "fi")}<span class="lang">Finnish</span></div>${mine ? `<div class="kuva">${pic(mine, "")}</div>` : ""}
+    cards.push(`<article class="entry"><div class="ehead"><h2 lang="fi">${esc(word)}</h2>${sndBtn(word, "fi")}<span class="lang">Finnish</span></div><div class="media" data-l="fi">${mine ? `<div class="kuva">${pic(mine, "")}</div>` : ""}</div>
       ${fi.map(p => `<p class="pos">${esc(p.partOfSpeech)}</p><ol class="defs">${p.definitions.map(d => {
         const t = clean(d.definition); if (!t) return "";
         const ex = (d.parsedExamples || []).slice(0, 2).map(x => `<span class="ex"><i lang="fi">${clean(x.example)}</i>${x.translation ? ` — ${clean(x.translation)}` : ""}</span>`).join("")
@@ -454,7 +495,7 @@ async function lookup(w) {
   }
   if (tr.length) {
     const shot = viaEn.find(e => tr.some(g => g.ws.some(x => fold(x.w) === fold(e[0])))) || tr.flatMap(g => g.ws).map(x => bookWord(x.w)).find(Boolean);
-    cards.push(`<article class="entry"><div class="ehead"><h2>${esc(title)}</h2>${sndBtn(title, "en")}<span class="lang en">English → Finnish</span></div>${shot ? `<div class="kuva">${pic(shot, "")}</div>` : ""}
+    cards.push(`<article class="entry"><div class="ehead"><h2>${esc(title)}</h2>${sndBtn(title, "en")}<span class="lang en">English → Finnish</span></div><div class="media" data-l="en">${shot ? `<div class="kuva">${pic(shot, "")}</div>` : ""}</div>
       ${tr.map(g => `<div class="tr">${g.gloss ? `<div class="gl">${esc(g.gloss)}</div>` : ""}<div class="chips">${g.ws.map(chip).join("")}</div></div>`).join("")}<div class="sx" data-l="en"></div></article>`);
   }
   // a Finnish word typed in English mode (or the other way) reads first in the language that was asked
@@ -463,6 +504,8 @@ async function lookup(w) {
   if (!off && got) cards.push(`<p class="dnote">From <a href="https://en.wiktionary.org/wiki/${encodeURIComponent(title)}" target="_blank" rel="noopener">Wiktionary</a> (CC BY-SA)<span class="tat" hidden> · sentences from <a href="https://tatoeba.org" target="_blank" rel="noopener">Tatoeba</a> (CC BY 2.0 FR)</span></p>`);
   res.innerHTML = cards.join("");
   if (res.querySelector("[data-k]")) kuvat().then(d => d && res.querySelectorAll("svg[data-k]").forEach(g => { g.innerHTML = `<use href="#k${d.map[g.dataset.k]}" width="100%" height="100%"/>`; }));
+  // the photos come after the text, each at the top of its entry's picture column
+  for (const l of ["fi", "en"]) { const box = res.querySelector(`.media[data-l="${l}"]`); if (box) photo(title, l).then(x => { if (x && shown === w) box.insertAdjacentHTML("afterbegin", photoFig(x)); }).catch(() => {}); }
   // the sentences come later (Tatoeba is slower), into their entry
   for (const [l, p] of [["fi", sfP], ["en", seP]]) p.then(ss => {
     const box = shown === w && res.querySelector(`.sx[data-l="${l}"]`);
