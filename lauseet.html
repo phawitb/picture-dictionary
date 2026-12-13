@@ -58,7 +58,9 @@ body { background: var(--paper) !important; }
 .bar { width: 130px; height: 12px; border-radius: 99px; background: #eee6d6; border: 2px solid var(--ink); overflow: hidden; }
 .bar i { display: block; height: 100%; background: var(--ok); transition: width .3s; }
 
-.main { display: grid; grid-template-columns: 290px 1fr; min-height: 0; }
+/* one column on every screen: topics are picked from the ≡ list at the foot */
+.main { display: grid; grid-template-columns: 1fr; min-height: 0; }
+.main > .topics { display: none; }
 
 /* topics */
 .topics { list-style: none; margin: 0; padding: 14px; display: flex; flex-direction: column; gap: 6px; border-right: 2px dashed var(--line); }
@@ -194,10 +196,8 @@ body { background: var(--paper) !important; }
   .top .phead .acts { flex-wrap: nowrap; }
   .top .prog { margin-left: 4px; flex-direction: column; align-items: flex-end; gap: 4px; }
   .top .prog .bar { width: 90px; }
-  /* the ≡ button folds the topic column away and back */
-  .main.nocol { grid-template-columns: 1fr; }
-  .main.nocol .topics { display: none; }
-  .main.nocol #menu { background: var(--ink); color: #fff; }
+  /* the topic list opens just above the ≡ button */
+  .tmenu { left: var(--ml, 50%); transform: none; }
 }
 @media (min-width: 761px) and (max-width: 1180px) {
   #all span { display: none; }
@@ -507,13 +507,10 @@ panel.addEventListener("click", e => { if (Date.now() - dragged < 350) { e.stopP
 // ≡ at the foot: pick any topic from a list
 const tmenu = $("tmenu");
 function menu(open) { tmenu.hidden = !open; $("menu").setAttribute("aria-expanded", open);
+  tmenu.style.setProperty("--ml", $("menu").getBoundingClientRect().left + "px");
   if (open) { tmenu.innerHTML = TOPICS.map((t, i) => `<li><button type="button" data-i="${i}" aria-current="${i === cur}"><span class="n">${i + 1}</span>${t.icon.replace("<g", '<svg viewBox="0 0 64 64" aria-hidden="true"><g') + "</svg>"}${up(t.en)}</button></li>`).join("");
     tmenu.querySelector('[aria-current="true"]').scrollIntoView({ block: "nearest" }); } }
-const wideScr = matchMedia("(min-width: 761px)"), main = document.querySelector(".main");
-// laptops: ≡ shows or hides the topic column (remembered); phones: it opens the topic list
-function col(show) { main.classList.toggle("nocol", !show); store.set("nocol", !show); }
-col(!store.get("nocol", false));
-$("menu").onclick = e => { e.stopPropagation(); if (wideScr.matches) col(main.classList.contains("nocol")); else menu(tmenu.hidden); };
+$("menu").onclick = e => { e.stopPropagation(); menu(tmenu.hidden); };
 tmenu.onclick = e => { const b = e.target.closest("button"); if (b) { menu(false); show(+b.dataset.i, true); } };
 addEventListener("click", e => { if (!tmenu.hidden && !tmenu.contains(e.target)) menu(false); });
 addEventListener("keydown", e => { if (e.key === "Escape") menu(false); });
