@@ -115,14 +115,13 @@ body { background: var(--paper) !important; }
 .row .en { color: var(--muted); font-weight: 700; margin-top: 2px; }
 .hide-en .row .en { filter: blur(6px); cursor: pointer; user-select: none; transition: filter .2s; }
 .hide-en .row .en.peek { filter: none; }
-/* word by word: opened with the magnifier button under the sentence */
+/* word by word: shown under the sentence once anything on its card is tapped */
 .words { display: none; flex-wrap: wrap; gap: 6px; margin-top: 8px; padding: 0; list-style: none; }
 .row.open .words { display: flex; }
 .words li { background: #fff; border: 2px solid var(--line, #e6dcc6); border-radius: 10px; padding: 3px 8px 4px; line-height: 1.15; }
 .words b { display: block; font: 800 1em var(--font-display); color: var(--ink, #24303a); }
 .words span { display: block; font-size: .82em; font-weight: 700; color: var(--spruce); }
 .words i { display: block; font-size: .74em; font-style: normal; color: var(--muted); }
-.ibtn.look[aria-pressed="true"] { background: var(--sun, #f2c14e); }
 .btns { display: flex; gap: 6px; }
 .ibtn {
   all: unset; cursor: pointer; box-sizing: border-box; width: 42px; height: 42px; display: grid; place-items: center; border-radius: 50%;
@@ -405,7 +404,6 @@ const $ = id => document.getElementById(id);
 const up = t => t[0].toUpperCase() + t.slice(1);   // menus are in English
 const PLAY = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg>';
 const SLOW = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 16h15a3 3 0 0 0 3-3v-1"/><path d="M5 16a6 6 0 0 1 12 0"/><circle cx="20" cy="9.5" r="2"/><path d="M7 16v3M15 16v3"/></svg>';
-const LOOK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5l5 5"/></svg>';
 const TICK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
 
 // per-viewer conveniences: which sentences I know, English hidden or not, the last topic
@@ -460,7 +458,6 @@ function show(i, scroll) {
     <div class="btns">
       <button class="ibtn play" type="button" data-act="play" aria-label="Listen" title="Listen">${PLAY}</button>
       <button class="ibtn" type="button" data-act="slow" aria-label="Slowly" title="Slowly">${SLOW}</button>
-      <button class="ibtn look" type="button" data-act="words" aria-pressed="false" aria-label="Word by word" title="Word by word">${LOOK}</button>
       <button class="ibtn tick" type="button" data-act="know" aria-pressed="${known.has(s.n)}" aria-label="I know this" title="I know this">${TICK}</button>
     </div></li>`).join("");
   const ico = t => t.icon.replace("<g", '<svg viewBox="0 0 64 64" aria-hidden="true"><g') + "</svg>";
@@ -471,15 +468,14 @@ function show(i, scroll) {
 }
 $("list").addEventListener("click", e => {
   const row = e.target.closest(".row"); if (!row) return;
+  row.classList.add("open");   // any tap on a card also opens its sentence word by word
   const s = ALL[row.dataset.n - 1], b = e.target.closest("[data-act]");
   if (!b) { if (e.target.closest(".en") && hideEn) e.target.closest(".en").classList.toggle("peek"); else if (e.target.closest(".fi, .pic")) {
     // tapping the Finnish also shows its English while the English is hidden
     if (hideEn && e.target.closest(".fi")) row.querySelector(".en").classList.add("peek");
     stopAll(); say(s);
   } return; }
-  if (b.dataset.act === "words") {
-    b.setAttribute("aria-pressed", row.classList.toggle("open"));
-  } else if (b.dataset.act === "know") {
+  if (b.dataset.act === "know") {
     known.has(s.n) ? known.delete(s.n) : known.add(s.n); store.set("known", [...known]);
     b.setAttribute("aria-pressed", known.has(s.n)); row.classList.toggle("known", known.has(s.n)); progress();
   } else { stopAll(); say(s, b.dataset.act === "slow"); }
