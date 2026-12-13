@@ -188,6 +188,11 @@ body { background: var(--paper) !important; }
 .jb:focus-visible { outline: 3px solid var(--sun); outline-offset: 3px; }
 .jb.no { background: var(--berry); } .jb.yes { background: var(--ok); }
 .jb.hear { width: 56px; height: 56px; background: #fff; color: var(--spruce); } .jb.hear svg { width: 28px; height: 28px; }
+/* once answered: the other cards fade so the right one stands out */
+.opts.done .opt { cursor: default; transition: opacity .25s, filter .25s, transform .2s; }
+.opts.done .opt:not(.right):not(.wrong) { opacity: .3; filter: grayscale(.8); }
+.opts.done .opt.wrong { opacity: .75; }
+.opts.done .opt.right { transform: scale(1.03); position: relative; z-index: 1; }
 .fb { min-height: 1.6em; font-weight: 800; margin-top: 10px; }
 .fb.ok { color: var(--ok); } .fb.no { color: var(--berry); }
 .row2 { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; margin-top: 12px; }
@@ -462,6 +467,7 @@ $("bx").addEventListener("click", e => {
     if (Q.done) return; Q.done = true;
     const right = +b.dataset.n === s.n; if (right) Q.ok++;
     player.pause(); right ? ding() : buzz();
+    $("bx").querySelector(".opts").classList.add("done");
     $("bx").querySelectorAll(".opt").forEach(o => { if (+o.dataset.n === s.n) o.classList.add("right"); else if (o === b) o.classList.add("wrong"); });
     $("fb").className = "fb " + (right ? "ok" : "no"); $("fb").innerHTML = (right ? "Correct! ✓ " : "Almost — ") + `<span style="color:var(--ink)">${s.fi}</span>`;
     $("nx").hidden = false; $("nx").focus();
