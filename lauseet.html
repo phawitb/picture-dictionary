@@ -126,7 +126,8 @@ body { background: var(--paper) !important; }
 /* previous / next topic stay at the foot of the screen while reading */
 .pnav { position: sticky; bottom: 0; z-index: 4; background: var(--paper); border-top: 2px dashed var(--line);
   padding: 8px 0 max(8px, env(safe-area-inset-bottom, 0px)); }
-.pnav .tbtn { min-width: 0; max-width: 48%; }
+.pnav .tbtn { min-width: 0; max-width: 48%; gap: 6px; }
+.pnav .ico { display: contents; } .pnav .ico svg { width: 26px; height: 26px; flex: none; }
 .pnav .tbtn span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
 /* practice */
@@ -223,7 +224,7 @@ body { background: var(--paper) !important; }
   .row { display: grid; grid-template-columns: 1fr auto; grid-template-areas: "pic pic" "txt btns"; align-items: center; gap: 8px 6px; padding: 8px 8px 10px; }
   .row .pic { grid-area: pic; } .row .txt { grid-area: txt; padding: 0 2px 0 4px; } .row .btns { grid-area: btns; padding: 0; gap: 4px; }
   .row .ibtn { width: 36px; height: 36px; } .row .ibtn svg { width: 19px; height: 19px; }
-  .pnav { margin: 12px -12px -14px; padding-left: 12px; padding-right: 12px; } .pnav .tbtn { height: 2.3em; font-size: .92em; }
+  .pnav { margin: 12px -12px -14px; padding-left: 12px; padding-right: 12px; } .pnav { gap: 6px; } .pnav .tbtn { height: 2.3em; font-size: .86em; padding: 0 .6em; gap: 4px; max-width: 50%; } .pnav .ico svg { width: 22px; height: 22px; }
 }
 </style>
 <body>
@@ -289,7 +290,7 @@ body { background: var(--paper) !important; }
         </div>
       </div>
       <ol class="list" id="list"></ol>
-      <div class="pnav"><button class="tbtn" id="prev" type="button">‹ <span id="prevt"></span></button><button class="tbtn" id="next" type="button"><span id="nextt"></span> ›</button></div>
+      <div class="pnav"><button class="tbtn" id="prev" type="button">‹ <i class="ico" id="previ"></i><span id="prevt"></span></button><button class="tbtn" id="next" type="button"><i class="ico" id="nexti"></i><span id="nextt"></span> ›</button></div>
     </section>
   </div>
 </div>
@@ -365,7 +366,9 @@ function show(i, scroll) {
       <button class="ibtn" type="button" data-act="slow" aria-label="Slowly" title="Slowly">${SLOW}</button>
       <button class="ibtn tick" type="button" data-act="know" aria-pressed="${known.has(s.n)}" aria-label="I know this" title="I know this">${TICK}</button>
     </div></li>`).join("");
+  const ico = t => t.icon.replace("<g", '<svg viewBox="0 0 64 64" aria-hidden="true"><g') + "</svg>";
   $("prevt").textContent = TOPICS[(cur + 9) % 10].fi; $("nextt").textContent = TOPICS[(cur + 1) % 10].fi;
+  $("previ").innerHTML = ico(TOPICS[(cur + 9) % 10]); $("nexti").innerHTML = ico(TOPICS[(cur + 1) % 10]);
   if (scroll) innerWidth <= 760 ? $("panel").scrollIntoView({ block: "start" }) : scrollTo({ top: 0 });
   progress();
 }
