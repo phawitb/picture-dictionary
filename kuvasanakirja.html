@@ -498,8 +498,25 @@ let cur = null, AUDIO = {}, WORDS = [];
 // audio
 const player = new Audio();
 function play(w) {
-  if (!AUDIO[w]) return;
-  try { player.pause(); player.src = AUDIO[w]; player.play().catch(() => {}); } catch (e) {}
+  if (!(w in AUDIO)) return;
+  playSrc(AUDIO[w], w);
+}
+function playSrc(src, w) {
+  try { speechSynthesis.cancel(); } catch (e) {}
+  if (!src) return speak(w);
+  try { player.pause(); player.src = src; player.play().catch(() => {}); } catch (e) {}
+}
+// a word with no recording yet (an empty clip) is read by the browser's own Finnish voice
+function speak(w) {
+  try {
+    player.pause();
+    const u = new SpeechSynthesisUtterance(w), v = speechSynthesis.getVoices().find(v => /^fi/i.test(v.lang));
+    u.lang = "fi-FI"; u.rate = .85;
+    if (v) u.voice = v;
+    u.onend = () => player.onended && player.onended();
+    u.onerror = () => player.onerror && player.onerror();
+    speechSynthesis.speak(u);
+  } catch (e) { player.onerror && player.onerror(); }
 }
 // short rising chime for a right answer
 let actx;
@@ -949,7 +966,8 @@ let allRun = 0, allTimer;
 function stopAll() {
   if (!allRun) return;
   allRun = 0; clearTimeout(allTimer); player.onended = player.onerror = null;
-  player.pause(); unlight(); allBtn.setAttribute("aria-pressed", "false");
+  player.pause(); try { speechSynthesis.cancel(); } catch (e) {}
+  unlight(); allBtn.setAttribute("aria-pressed", "false");
 }
 function playAll() {
   // go clockwise round the frame: top row, right side, bottom row, left side
@@ -1037,7 +1055,7 @@ wlCols.addEventListener("click", e => {
   wlCols.querySelectorAll(".wl-row.on").forEach(x => x.classList.remove("on"));
   r.classList.add("on");
   const w = r.dataset.w;
-  need(r.dataset.c, d => { player.src = d.audio[w]; player.play().catch(() => {}); });
+  need(r.dataset.c, d => playSrc(d.audio[w], w));
 });
 
 // ---------- page turning ----------
