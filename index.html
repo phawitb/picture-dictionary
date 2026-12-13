@@ -665,9 +665,21 @@ async function wikiPic(host, title) {
   if (!pg || pg.missing || !pg.thumbnail || (pg.pageprops && "disambiguation" in pg.pageprops)) return null;
   return { src: pg.thumbnail.source, href: `https://${host}/wiki/${encodeURIComponent(pg.title)}`, cap: pg.title, alt: pg.title, site: "Wikipedia" };
 }
-async function webPhoto(fi, en) {
-  const a = fi && await wikiPic("fi.wikipedia.org", fi).catch(() => null);
-  return a || (en ? wikiPic("en.wikipedia.org", en.replace(/^(a|an|the|to)\s+/i, "")).catch(() => null) : null);
+// last, the first photo Wikimedia Commons finds for the meaning ("sairas" has no article picture: "sick")
+async function commonsPic(q) {
+  const d = await getJSON(`https://commons.wikimedia.org/w/api.php?action=query&format=json&formatversion=2&origin=*&generator=search&gsrnamespace=6&gsrlimit=5&gsrsearch=${encodeURIComponent(q + " filetype:bitmap")}&prop=imageinfo&iiprop=url&iiurlwidth=480`);
+  const pg = ((d && d.query && d.query.pages) || []).sort((a, b) => a.index - b.index).find(p => p.imageinfo && p.imageinfo[0].thumburl);
+  return pg ? { src: pg.imageinfo[0].thumburl, href: pg.imageinfo[0].descriptionurl, cap: "", alt: q } : null;
+}
+// a noun: its Wikipedia article (Finnish, then English); any other word (sairas = "sick, ill") would land on a namesake
+// article (the river Ill), so it goes straight to a Commons search for its first meanings together
+async function webPhoto(fi, en, noun) {
+  const ms = (en || "").split(/\s*[,;(]\s*/).map(x => x.replace(/^(a|an|the|to)\s+/i, "").replace(/[)\s]+$/, "")).filter(Boolean);
+  if (noun) {
+    const a = fi && await wikiPic("fi.wikipedia.org", fi).catch(() => null) || ms[0] && await wikiPic("en.wikipedia.org", ms[0]).catch(() => null);
+    if (a) return a;
+  }
+  return ms.length ? commonsPic(ms.slice(0, 2).join(" ")).catch(() => null) : null;
 }
 const photoFig = x => `<figure class="photo"><img src="${esc(x.src)}" alt="${esc(x.alt)}" loading="lazy"><figcaption>${esc(x.cap)}${x.cap ? " · " : ""}<a href="${esc(x.href)}" target="_blank" rel="noopener">${x.site || "Wikimedia Commons"}</a></figcaption></figure>`;
 // example sentences from Tatoeba (CC BY 2.0 FR): short ones that really contain the word (or a form of it), each with its translation
@@ -835,11 +847,13 @@ async function lookup(w, box) {
   if (res.querySelector("[data-k]")) kuvat().then(d => d && res.querySelectorAll("svg[data-k]").forEach(g => { g.innerHTML = `<use href="#k${d.map[g.dataset.k]}" width="100%" height="100%"/>`; }));
   // the photos come after the text; Wiktionary's photo, when there is one, takes the place of the book's drawing
   // and with neither, a picture from Wikipedia
-  const gloss = l => { const h = heads.find(x => x.l === l); return h ? h.g.split(/\s*[,;(]\s*/)[0] : ""; };
+  // the first real meaning: not "past participle of väsyä" when a later one says "tired"
+  const gloss = l => { if (l === "fi") return fi.flatMap(p => p.definitions).map(d => text(clean(d.definition)).replace(/\[[^\]]*\]|\([^)]*\)/g, "").trim()).find(g => g && !/\bof\b/.test(g)) || ""; const h = heads.find(x => x.l === l); return h ? h.g : ""; };
+  const noun = ps => !!(ps && ps[0] && /noun/i.test(ps[0].partOfSpeech));   // mainly a noun: sairas is first "ill, sick", only then "a sick person"
   for (const l of ["fi", "en"]) {
     const box = res.querySelector(`.media[data-l="${l}"]`); if (!box) continue;
     photo(title, l).catch(() => null).then(x => x || (box.querySelector(".kuva") ? null
-      : l === "fi" ? webPhoto(baseForm(fi) || title, / of /.test(gloss("fi")) ? "" : gloss("fi")) : webPhoto("", title)))
+      : l === "fi" ? webPhoto(baseForm(fi) || title, gloss("fi"), noun(fi)) : webPhoto("", title, noun(got && got.d.en))))
       .then(x => { if (x && live()) box.innerHTML = photoFig(x); }).catch(() => {});
   }
   // nothing found: perhaps typed without ä / ö ("aanella" -> "äänellä")
