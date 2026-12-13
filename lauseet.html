@@ -70,7 +70,6 @@ body { background: var(--paper) !important; }
 .topic svg { width: 44px; height: 44px; }
 .topic .t { display: flex; flex-direction: column; min-width: 0; }
 .topic .f { font-weight: 800; line-height: 1.15; }
-.topic .e { font-size: .8em; color: var(--muted); font-weight: 700; }
 .dots { display: flex; gap: 3px; margin-top: 4px; }
 .dots b { width: 7px; height: 7px; border-radius: 50%; background: #e3d9c6; }
 .dots b.on { background: var(--ok); }
@@ -227,7 +226,7 @@ body { background: var(--paper) !important; }
   .topic { grid-template-columns: auto auto; align-items: center; width: auto; gap: 0 5px; padding: 3px 8px 3px 5px; border-radius: 10px; }
   .topic[aria-current="true"] { box-shadow: none; }
   .topic .n { display: none; } .topic svg { width: 22px; height: 22px; }
-  .topic .f { font-size: .72em; white-space: nowrap; } .topic .e { display: none; } .dots { gap: 2px; margin-top: 2px; } .dots b { width: 3px; height: 3px; }
+  .topic .f { font-size: .72em; white-space: nowrap; } .dots { gap: 2px; margin-top: 2px; } .dots b { width: 3px; height: 3px; }
   .panel { padding: 10px 12px 14px; scroll-margin-top: var(--tsh, 60px); }
   /* one line: the topic's name (English under it) on the left, the buttons on the right */
   .phead { gap: 8px; margin: -10px -12px 10px; padding: 6px 12px; flex-wrap: nowrap; }
@@ -397,7 +396,7 @@ function progress() {
 
 $("topics").innerHTML = TOPICS.map((t, i) => `<li><button class="topic" type="button" data-i="${i}">
   <span class="n">${i + 1}</span>${t.icon.replace("<g", '<svg viewBox="0 0 64 64" aria-hidden="true"><g') + "</svg>"}
-  <span class="t"><span class="f">${up(t.en)}</span><span class="e" lang="fi">${t.fi}</span><span class="dots">${"<b></b>".repeat(10)}</span></span></button></li>`).join("");
+  <span class="t"><span class="f">${up(t.en)}</span><span class="dots">${"<b></b>".repeat(10)}</span></span></button></li>`).join("");
 $("topics").addEventListener("click", e => { const b = e.target.closest(".topic"); if (b) show(+b.dataset.i, true); });
 
 function show(i, scroll) {
