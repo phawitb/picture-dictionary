@@ -97,6 +97,9 @@ body { background: var(--paper) !important; }
 .tbtn.go { background: var(--berry); color: #fff; }
 .tbtn.go:hover { background: #b32e28; }
 .tbtn[aria-pressed="true"] { background: var(--ink); color: #fff; }
+/* while Play all runs it turns yellow with a stop square, as in the picture book */
+#all[aria-pressed="true"] { background: var(--sun); border-color: var(--sun); color: var(--ink); }
+#all .stop, #all[aria-pressed="true"] .go { display: none; } #all[aria-pressed="true"] .stop { display: inline; }
 
 /* two columns of sentence cards: a big picture on top, the sentence and its buttons below it, all inside the card */
 .list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
@@ -377,7 +380,7 @@ body { background: var(--paper) !important; }
         <div class="pic" id="ppic"></div>
         <div><h2 id="pfi"></h2><div class="en" id="pen"></div></div>
         <div class="acts">
-          <button class="tbtn" id="all" type="button"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 5l12 7-12 7z"/></svg><span>Play all</span></button>
+          <button class="tbtn" id="all" type="button"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path class="go" d="M7 5l12 7-12 7z"/><rect class="stop" x="7" y="7" width="10" height="10" rx="1.5"/></svg><span>Play all</span></button>
           <button class="tbtn" id="hide" type="button" aria-pressed="false" aria-label="Hide English" title="Hide English"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/><path class="slash" d="M4 4l16 16"/></svg></button>
           <button class="tbtn go" id="prac" type="button" aria-label="Practice" title="Practice"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/></svg><span>Practice</span></button>
         </div>
@@ -429,7 +432,9 @@ function playAll() {
   if (chain) return stopAll();
   const list = TOPICS[cur].s, id = {}; chain = id; setAllBtn(true);
   const step = i => { if (chain !== id) return; if (i >= list.length) return stopAll();
-    say(list[i], false, () => setTimeout(() => step(i + 1), 700)); };
+    say(list[i], false, () => setTimeout(() => step(i + 1), 700));
+    // the page follows the sentence being read
+    const row = document.querySelector(`.row[data-n="${list[i].n}"]`); row && row.scrollIntoView({ block: "center", behavior: "smooth" }); };
   step(0);
 }
 
