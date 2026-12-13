@@ -76,8 +76,15 @@ body { background: var(--paper); padding: var(--top, env(safe-area-inset-top, 0p
 .paper { border-radius: 0; box-shadow: none; }
 @media (max-width: 600px) {
   header { gap: 10px; flex-wrap: wrap; }
-  header svg { width: 48px; height: 48px; }
-  .install { font-size: 14px; }
+  header svg { width: 36px; height: 36px; }
+  header { margin-bottom: 14px; } h1 { font-size: 1.6em; }
+  .install { font-size: 13px; padding: .45em .85em; }
+  /* smaller cards, so both parts of the course show at once */
+  .paper { padding: 14px; } .grid { gap: 12px; }
+  .card .pic { aspect-ratio: 2.2 / 1; object-fit: cover; }
+  .card .body { padding: 8px 12px 10px; gap: 2px; }
+  .card h2 { font-size: 1.2em; } .card .en { font-size: .9em; }
+  .card .meta { padding-top: 4px; font-size: .82em; }
 }
 footer { margin-top: 22px; color: var(--muted); font-size: .85em; text-align: center; }
 </style>
