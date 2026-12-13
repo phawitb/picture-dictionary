@@ -178,6 +178,9 @@ body { background: var(--paper) !important; }
 .card .pic { width: min(260px, 100%); margin: 0 auto 4px; }
 .card { margin: 6px 0 16px; padding: 16px; border: 2.5px solid var(--ink); border-radius: 16px; background: var(--card); min-height: 150px; display: grid; place-items: center; gap: 8px; }
 .card .q { font: 800 1.35em var(--font-display); color: var(--spruce); }
+.qen { all: unset; cursor: pointer; display: inline-grid; place-items: center; width: 1.6em; height: 1.6em; margin-left: .35em; vertical-align: -.25em;
+  border-radius: 50%; border: 2px solid var(--ink); background: #fff; color: var(--spruce); font-size: .8em; }
+.qen svg { width: 60%; height: 60%; } .qen:focus-visible { outline: 3px solid var(--sun); outline-offset: 2px; }
 .card .a { font: 800 1.6em/1.2 var(--font-display); }
 /* judge yourself: big round ✗ / 🔊 / ✓ a child can tap without reading */
 .judge { display: flex; justify-content: center; align-items: center; gap: 18px; margin-top: 14px; }
@@ -374,6 +377,16 @@ function say(s, slow, done) {
   player.src = `lauseet/audio/${s.a}${slow ? "s" : ""}.mp3`;
   player.play().catch(() => {});
 }
+// the English prompt read aloud by the device's own English voice
+function sayEn(t) {
+  if (!window.speechSynthesis) return;
+  player.pause(); speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(t.replace(/([!?.])?\s*\/\s*/g, (m, p) => (p || ".") + " ")); u.lang = "en-US"; u.rate = .9;
+  const v = speechSynthesis.getVoices().find(v => /^en[-_]US/i.test(v.lang)) || speechSynthesis.getVoices().find(v => /^en/i.test(v.lang));
+  if (v) u.voice = v;
+  speechSynthesis.speak(u);
+}
+const hush = () => window.speechSynthesis && speechSynthesis.cancel();
 function stopAll() { chain = null; player.pause(); player.onended = null; document.querySelectorAll(".row.playing").forEach(r => r.classList.remove("playing")); setAllBtn(false); }
 function setAllBtn(on) { $("all").querySelector("span").textContent = on ? "Stop" : "Play all"; $("all").setAttribute("aria-pressed", on); }
 function playAll() {
@@ -452,7 +465,7 @@ function openPrac() {
     <button class="mode" type="button" data-m="mix"><span class="ic">🔀</span><span><b>Mixed</b><span>Listen and choose · 10 sentences from all topics</span></span></button></div>`;
   $("bx").querySelector(".mode").focus();
 }
-function closePrac() { stopAll(); Q = null; $("ov").hidden = true; }
+function closePrac() { stopAll(); hush(); Q = null; $("ov").hidden = true; }
 $("prac").onclick = openPrac;
 $("close").onclick = closePrac;
 $("ov").addEventListener("click", e => { if (e.target === $("ov")) closePrac(); });
@@ -462,7 +475,8 @@ $("bx").addEventListener("click", e => {
     Q = { mode: m.dataset.m === "say" ? "say" : "listen", list: pool, i: 0, ok: 0, pool: m.dataset.m === "mix" ? ALL : TOPICS[cur].s }; return ask(); }
   const b = e.target.closest("[data-q]"); if (!b || !Q) return;
   const s = Q.list[Q.i], q = b.dataset.q;
-  if (q === "hear") say(s); else if (q === "slow") say(s, true);
+  if (q !== "en") hush();
+  if (q === "en") sayEn(s.en); else if (q === "hear") say(s); else if (q === "slow") say(s, true);
   else if (q === "opt") {
     if (Q.done) return; Q.done = true;
     const right = +b.dataset.n === s.n; if (right) Q.ok++;
@@ -520,12 +534,13 @@ function ask() {
       <div class="fb" id="fb"></div><div class="row2"><button class="tbtn go" type="button" data-q="next" id="nx" hidden>Next ›</button></div>`;
     setTimeout(() => say(s), 250);
   } else {
-    $("bx").innerHTML = head + `<div class="card">${pic(s)}<div class="q">${s.en}</div><div class="a" id="ans" hidden>${s.fi}</div></div>
+    $("bx").innerHTML = head + `<div class="card">${pic(s)}<div class="q">${s.en}<button class="qen" type="button" data-q="en" aria-label="Read the English aloud">${PLAY}</button></div><div class="a" id="ans" hidden>${s.fi}</div></div>
       <button class="tbtn go" type="button" data-q="show">Show</button>
       <div class="judge" id="judge" hidden><button class="jb no" type="button" data-q="no" aria-label="Still learning" title="Still learning">${CROSS}</button>
         <button class="jb hear" type="button" data-q="hear" aria-label="Listen" title="Listen">${PLAY}</button>
         <button class="jb yes" type="button" data-q="yes" aria-label="I knew it!" title="I knew it!">${TICK}</button></div>`;
     $("bx").querySelector("[data-q=show]").focus();
+    setTimeout(() => sayEn(s.en), 250);
   }
 }
 function finish() {
