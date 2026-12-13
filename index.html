@@ -179,6 +179,8 @@ footer { margin-top: 22px; color: var(--muted); font-size: .85em; text-align: ce
 .sents .snd { margin-top: 1px; }
 .sents p { margin: 0; min-width: 0; } .sents .s1 { font-weight: 700; } .sents .s1 b { color: var(--spruce); }
 .sents .s2 { color: var(--muted); font-weight: 600; font-size: .92em; }
+.sw { color: inherit; text-decoration: underline dotted 1.5px #d6cdb8; text-underline-offset: 3px; border-radius: 4px; }
+.sw:hover, .sw:active { color: var(--spruce); text-decoration-color: currentColor; background: #e8f2ed; }
 .entry { display: flow-root; }
 /* the right-hand column of an entry: Wiktionary's photo above the book's drawing (side by side on a phone) */
 .media { float: right; display: flex; flex-direction: column; align-items: flex-end; gap: 8px; margin: 12px 0 8px 14px; }
@@ -526,8 +528,13 @@ async function sentences(w, lang) {
   return out;
 }
 // the looked-up word in bold inside its sentence
-const marked = (t, f) => f ? t.split(/([\p{L}\p{N}'-]+)/u).map(v => fold(v).startsWith(f) ? `<b>${esc(v)}</b>` : esc(v)).join("") : esc(t);
-const sentList = ss => ss.length ? `<p class="pos">Example sentences</p><ul class="sents">${ss.map(x => `<li>${sndBtn(x.fi, "fi", 1)}<p><span class="s1" lang="fi">${marked(x.fi, x.mark)}</span><br><span class="s2">${esc(x.en)}</span></p></li>`).join("")}</ul>` : "";
+// every word of a sentence can be tapped to look it up in turn; f: the word being looked up, in bold
+const marked = (t, f) => t.split(/([\p{L}][\p{L}'-]*)/u).map((v, i) => {
+  if (i % 2 === 0) return esc(v);
+  const a = `<a class="sw" href="#dict/${encodeURIComponent(v.toLowerCase())}">${esc(v)}</a>`;
+  return f && fold(v).startsWith(f) ? `<b>${a}</b>` : a;
+}).join("");
+const sentList = ss => ss.length ? `<p class="pos">Example sentences</p><ul class="sents">${ss.map(x => `<li>${sndBtn(x.fi, "fi", 1)}<p><span class="s1" lang="fi">${marked(x.fi, x.mark)}</span><br><span class="s2" lang="en">${marked(x.en)}</span></p></li>`).join("")}</ul>` : "";
 // Wiktionary's definition HTML -> plain text, its word links kept as links inside this dictionary
 function clean(html) {
   const doc = new DOMParser().parseFromString(`<div>${html || ""}</div>`, "text/html");
