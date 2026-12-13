@@ -519,7 +519,7 @@ $("mywords").addEventListener("click", e => {
   if (open) $("mywords").querySelectorAll('.wrow a[aria-expanded="true"]').forEach(o => { o.setAttribute("aria-expanded", false); o.closest("li").nextElementSibling.hidden = true; });
   a.setAttribute("aria-expanded", open); ex.hidden = !open;
   if (open) li.scrollIntoView({ block: "nearest", behavior: "smooth" });
-  if (open && !ex.dataset.w) lookup(li.querySelector(".save").dataset.w, ex);
+  if (open && !ex.dataset.w) { const b = li.querySelector(".save"); lookup(b.dataset.w, ex, b.dataset.l); }
 });
 function showMine() {
   const m = store.get("myWords");
@@ -806,7 +806,8 @@ const chip = x => { const e = x.e || bookWord(x.w); return `<span class="chip">$
 
 // ---------- one look-up: a Finnish entry and/or an English -> Finnish entry ----------
 // box: where to show it (a word opened in My words); otherwise the Dictionary's own results, and the word goes into Recent
-async function lookup(w, box) {
+// only: in My words, just the entry that was saved ("alas" saved as Finnish does not also show English "alas")
+async function lookup(w, box, only) {
   if (!box) { shown = w; q.value = w; $("dclear").hidden = false; items = []; draw(); }
   const res = box || $("dres"); res.dataset.w = w;
   const live = () => res.dataset.w === w && (box || shown === w);
@@ -821,7 +822,7 @@ async function lookup(w, box) {
   const cards = [], fi = got && got.d.fi || [], title = got ? got.t : w;
   // only Wiktionary's entries; the book adds its picture (and its recording, on the sound button) when it has the word
   const heads = [], text = h => { const t = document.createElement("div"); t.innerHTML = h; return t.textContent.trim(); };
-  if (fi.length) {
+  if (fi.length && only !== "en") {
     const word = mine ? mine[0] : title;
     // what My words shows under the word: its first meaning
     const x = { w: word, g: text(fi.flatMap(p => p.definitions).map(d => clean(d.definition)).find(Boolean) || ""), l: "fi" }; heads.push(x);
@@ -832,7 +833,7 @@ async function lookup(w, box) {
           || (d.examples || []).slice(0, 2).map(x => `<span class="ex"><i lang="fi">${clean(x)}</i></span>`).join("");
         return `<li>${t}${ex}</li>`; }).join("")}</ol>`).join("")}<div class="sx" data-l="fi"></div></article>`);
   }
-  if (tr.length) {
+  if (tr.length && only !== "fi") {
     const shot = viaEn.find(e => tr.some(g => g.ws.some(x => fold(x.w) === fold(e[0])))) || tr.flatMap(g => g.ws).map(x => bookWord(x.w)).find(Boolean);
     const x = { w: title, g: [...new Set(tr.flatMap(g => g.ws.map(v => v.w)))].slice(0, 4).join(", "), l: "en" }; heads.push(x);
     cards.push(`<article class="entry"><div class="ehead"><h2>${esc(title)}</h2>${sndBtn(title, "en")}<span class="lang en">English → Finnish</span>${saveBtn(x)}</div><div class="media" data-l="en">${shot ? `<div class="kuva">${pic(shot, "")}</div>` : ""}</div>
