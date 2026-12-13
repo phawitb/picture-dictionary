@@ -583,7 +583,7 @@ addEventListener("resize", fitTitle);
 // chapter strip: every chapter as a tab; the open one is marked and slides to the middle
 const strip = $("#strip");
 // Sanasto (the word list) is always the first tab, pinned outside the sideways-scrolling chapters
-const tab = ([id, fi, en], i) => `<button type="button" data-i="${i}" title="${id === "sanasto" ? "" : "Chapter " + (i + 1) + " · "}${fi} — ${en}"><svg aria-hidden="true"><use href="#t-${id}"/></svg><span>${id === "sanasto" ? "" : `<span class="n">${i + 1}</span>`}${fi}</span></button>`;
+const tab = ([id, fi, en], i) => `<button type="button" data-i="${i}" title="${id === "sanasto" ? "" : "Chapter " + (i + 1) + " · "}${fi} — ${en}"><svg aria-hidden="true"><use href="#t-${id}"/></svg><span>${id === "sanasto" ? "" : `<span class="n">${i + 1}</span>`}${en[0].toUpperCase() + en.slice(1)}</span></button>`;
 strip.innerHTML = CHAPTERS.map((c, i) => c[0] === "sanasto" ? "" : `<li>${tab(c, i)}</li>`).join("");
 strip.insertAdjacentHTML("beforebegin", CHAPTERS.map((c, i) => c[0] === "sanasto" ? tab(c, i).replace("<button", '<button class="pin"') : "").join(""));
 function markStrip(i) {
