@@ -81,7 +81,6 @@ body { background: var(--paper) !important; }
 .phead { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; margin-bottom: 14px; }
 .phead .pic { width: 84px; height: 84px; flex: none; background: var(--card); border: 2.5px solid var(--ink); border-radius: 16px; padding: 8px; box-shadow: 0 4px 0 rgba(36, 48, 58, .2); }
 .phead .pic svg { width: 100%; height: 100%; }
-.phead .k { font: 800 .75em var(--font-body); letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
 .phead h2 { margin: 0; font: 800 clamp(1.7em, 4.5vw, 2.4em)/1 var(--font-display); }
 .phead .en { color: var(--spruce); font: 700 1.15em var(--font-display); }
 .acts { display: flex; gap: 8px; flex-wrap: wrap; margin-left: auto; }
@@ -190,7 +189,6 @@ body { background: var(--paper) !important; }
   .top h1 { font-size: 1.45em; white-space: nowrap; }
   .top .phead { flex: 1; min-width: 0; margin: 0 0 0 4px; gap: 12px; flex-wrap: nowrap; }
   .top .phead .pic { width: 54px; height: 54px; padding: 5px; border-radius: 12px; border-width: 2px; box-shadow: 0 3px 0 rgba(36, 48, 58, .2); }
-  .top .phead .k { font-size: .68em; }
   .top .phead h2 { font-size: 1.6em; white-space: nowrap; }
   .top .phead .en { font-size: .95em; }
   .top .phead .acts { flex-wrap: nowrap; }
@@ -202,7 +200,7 @@ body { background: var(--paper) !important; }
   .main.nocol #menu { background: var(--ink); color: #fff; }
 }
 @media (min-width: 761px) and (max-width: 1180px) {
-  #all span, .top .phead .k { display: none; }
+  #all span { display: none; }
   .top h1 { font-size: 1.15em; white-space: normal; width: 6.2em; }
 }
 @media (min-width: 761px) and (max-width: 940px) {
@@ -235,7 +233,7 @@ body { background: var(--paper) !important; }
   .phead > div:not(.acts) { flex: 1; min-width: 0; }
   /* the topic's name and buttons stay at the top while reading */
   .phead { position: sticky; top: var(--tsh, 60px); z-index: 4; background: var(--paper); border-bottom: 2px dashed var(--line); transition: transform .25s ease; }
-  .phead .pic, .phead .k { display: none; }
+  .phead .pic { display: none; }
   .phead h2 { font-size: 1.15em; line-height: 1.1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .phead .en { display: block; font-size: .72em; line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .acts { margin-left: auto; flex: none; gap: 5px; flex-wrap: nowrap; } .acts .tbtn { height: 2em; padding: 0 .65em; font-size: .9em; justify-content: center; box-shadow: 0 2px 0 rgba(36, 48, 58, .25); }
   #all span { display: none; }
@@ -255,7 +253,7 @@ body { background: var(--paper) !important; }
 }
 @media (max-width: 380px) { .phead { padding-left: 8px; padding-right: 8px; gap: 5px; } .phead h2 { font-size: .94em; } .acts .tbtn { padding: 0 .45em; } }
 /* the eye: hide / show the English; crossed out while it is hidden */
-#hide, .hbtn { width: 2.5em; padding: 0; justify-content: center; flex: none; } .hbtn svg { width: 1.2em; height: 1.2em; } #hide svg { width: 1.3em; height: 1.3em; }
+#hide, .hbtn { width: 2.5em; padding: 0; justify-content: center; flex: none; } .hbtn { border-radius: 12px; } .hbtn svg { width: 1.2em; height: 1.2em; } #hide svg { width: 1.3em; height: 1.3em; }
 #hide .slash { display: none; } #hide[aria-pressed="true"] .slash { display: inline; }
 @media (max-width: 760px) { #hide { width: 2.3em; } }
 /* a sideways swipe turns the topic like a book leaf: a copy of the old page swings over its hinge (as in the picture book) */
@@ -333,7 +331,7 @@ body { background: var(--paper) !important; }
     <section class="panel" id="panel">
       <div class="phead">
         <div class="pic" id="ppic"></div>
-        <div><div class="k" id="pk"></div><h2 id="pfi"></h2><div class="en" id="pen"></div></div>
+        <div><h2 id="pfi"></h2><div class="en" id="pen"></div></div>
         <div class="acts">
           <button class="tbtn" id="all" type="button"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 5l12 7-12 7z"/></svg><span>Play all</span></button>
           <button class="tbtn" id="hide" type="button" aria-pressed="false" aria-label="Hide English" title="Hide English"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/><path class="slash" d="M4 4l16 16"/></svg></button>
@@ -408,7 +406,6 @@ function show(i, scroll) {
   document.querySelectorAll(".topic").forEach((b, j) => b.setAttribute("aria-current", j === cur));
   const tb = document.querySelector(`.topic[data-i="${cur}"]`); tb && tb.scrollIntoView({ block: "nearest", inline: "nearest" });
   $("ppic").innerHTML = t.icon.replace("<g", '<svg viewBox="0 0 64 64" aria-hidden="true"><g') + "</svg>";
-  $("pk").textContent = `Topic ${cur + 1} / ${TOPICS.length} · sentences ${t.s[0].n}–${t.s[9].n}`;
   $("pfi").textContent = t.fi; $("pen").textContent = t.en;
   $("list").innerHTML = t.s.map(s => `<li class="row${known.has(s.n) ? " known" : ""}" data-n="${s.n}">
     <span class="num">${s.n}</span>
