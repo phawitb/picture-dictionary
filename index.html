@@ -203,6 +203,7 @@ footer { margin-top: 22px; color: var(--muted); font-size: .85em; text-align: ce
 .dmsg { color: var(--muted); font-weight: 700; padding: 6px 4px; margin: 0; }
 .dstart { margin-top: 4px; color: var(--muted); font-weight: 700; }
 .dstart .chips { margin-top: 10px; } .dstart .chip { padding: 5px 14px; }
+.sfrom { text-transform: none; letter-spacing: 0; color: var(--muted); font-weight: 700; } .sfrom a { color: var(--spruce); }
 .dnote { color: var(--muted); font-size: .82em; text-align: center; margin: 4px 0 0; }
 .dnote a { color: inherit; }
 @media (max-width: 600px) {
@@ -683,6 +684,20 @@ async function tatoeba(w, lang) {
   }
   return out;
 }
+// "adessive singular of ääni" -> "ääni": the word an inflected form comes from (Wiktionary's link in its definition)
+const baseForm = fi => {
+  for (const d of fi.flatMap(p => p.definitions)) { const m = /form-of-definition-link[\s\S]*?<a[^>]*title="([^"#:]+)"/.exec(d.definition || ""); if (m) return m[1]; }
+  return "";
+};
+// the same word with ä for a and ö for o in any places, those Wiktionary has a page for (at most 6 a/o's: 64 spellings, one request)
+async function dotted(w) {
+  const lw = w.toLowerCase(), at = [...lw].map((c, i) => "ao".includes(c) ? i : -1).filter(i => i >= 0).slice(0, 6);
+  if (!at.length) return [];
+  const vs = [];
+  for (let m = 1; m < 1 << at.length; m++) { const c = [...lw]; at.forEach((i, k) => { if (m >> k & 1) c[i] = c[i] === "a" ? "ä" : "ö"; }); vs.push(c.join("")); }
+  const d = await getJSON(`${WK}/w/api.php?action=query&format=json&formatversion=2&origin=*&titles=${encodeURIComponent(vs.slice(0, 50).join("|"))}`);
+  return ((d && d.query && d.query.pages) || []).filter(p => !p.missing).map(p => p.title);
+}
 // the looked-up word in bold inside its sentence
 // every word of a sentence can be tapped to look it up in turn; f: the word being looked up, in bold
 const marked = (t, f) => t.split(/([\p{L}][\p{L}'-]*)/u).map((v, i) => {
@@ -690,7 +705,7 @@ const marked = (t, f) => t.split(/([\p{L}][\p{L}'-]*)/u).map((v, i) => {
   const a = `<a class="sw" href="#dict/${encodeURIComponent(v.toLowerCase())}">${esc(v)}</a>`;
   return f && fold(v).startsWith(f) ? `<b>${a}</b>` : a;
 }).join("");
-const sentList = ss => ss.length ? `<p class="pos">Example sentences</p><ul class="sents">${ss.map(x => `<li>${sndBtn(x.fi, "fi", 1)}<p><span class="s1" lang="fi">${marked(x.fi, x.mark)}</span><br><span class="s2" lang="en">${marked(x.en)}</span></p></li>`).join("")}</ul>` : "";
+const sentList = (ss, from) => ss.length ? `<p class="pos">Example sentences${from ? ` <span class="sfrom">with <a href="#dict/${encodeURIComponent(from)}">${esc(from)}</a></span>` : ""}</p><ul class="sents">${ss.map(x => `<li>${sndBtn(x.fi, "fi", 1)}<p><span class="s1" lang="fi">${marked(x.fi, x.mark)}</span><br><span class="s2" lang="en">${marked(x.en)}</span></p></li>`).join("")}</ul>` : "";
 // Wiktionary's definition HTML -> plain text, its word links kept as links inside this dictionary
 function clean(html) {
   const doc = new DOMParser().parseFromString(`<div>${html || ""}</div>`, "text/html");
@@ -802,17 +817,22 @@ async function lookup(w, box) {
   // a Finnish word typed in English mode (or the other way) reads first in the language that was asked
   if (cards.length === 2 && viaEn.length && !mine) { cards.reverse(); heads.reverse(); }
   if (heads.length && !box) remember(heads[0]);
-  if (!cards.length) cards.push(`<p class="dmsg">${off ? "No internet connection: offline, only the picture dictionary's own words can be looked up." : `No Finnish or English entry for “${esc(w)}”. Check the spelling, or try the word's basic form.`}</p>`);
+  if (!cards.length) cards.push(`<p class="dmsg">${off ? "No internet connection: offline, only the picture dictionary's own words can be looked up." : `No Finnish or English entry for “${esc(w)}”. Check the spelling, or try the word's basic form.`}</p><div class="dstart" id="dym" hidden></div>`);
   if (!off && got) cards.push(`<p class="dnote">From <a href="https://en.wiktionary.org/wiki/${encodeURIComponent(title)}" target="_blank" rel="noopener">Wiktionary</a> (CC BY-SA)<span class="tat" hidden> · sentences from <a href="https://tatoeba.org" target="_blank" rel="noopener">Tatoeba</a> (CC BY 2.0 FR)</span></p>`);
   res.innerHTML = cards.join("");
   if (res.querySelector("[data-k]")) kuvat().then(d => d && res.querySelectorAll("svg[data-k]").forEach(g => { g.innerHTML = `<use href="#k${d.map[g.dataset.k]}" width="100%" height="100%"/>`; }));
   // the photos come after the text; Wiktionary's photo, when there is one, takes the place of the book's drawing
   for (const l of ["fi", "en"]) { const box = res.querySelector(`.media[data-l="${l}"]`); if (box) photo(title, l).then(x => { if (x && live()) box.innerHTML = photoFig(x); }).catch(() => {}); }
-  // the sentences come later (Tatoeba is slower), into their entry
-  for (const [l, p] of [["fi", sfP], ["en", seP]]) p.then(ss => {
+  // nothing found: perhaps typed without ä / ö ("aanella" -> "äänellä")
+  if (!off && !got) dotted(w).then(ws => { const b = live() && res.querySelector("#dym"); if (b && ws.length) { b.innerHTML = `Did you mean: <div class="chips">${ws.map(x => `<span class="chip"><a lang="fi" href="#dict/${encodeURIComponent(x)}">${esc(x)}</a></span>`).join("")}</div>`; b.hidden = false; } }).catch(() => {});
+  // the sentences come later (Tatoeba is slower), into their entry; an inflected form with none borrows its basic form's
+  const base = baseForm(fi);
+  for (const [l, p] of [["fi", sfP], ["en", seP]]) p.then(async ss => {
+    let from = "";
+    if (l === "fi" && !ss.length && base && fold(base) !== f) { ss = await sentences(base, "fi").catch(() => []); from = base; }
     const box = live() && res.querySelector(`.sx[data-l="${l}"]`);
     if (!box || !ss.length) return;
-    box.innerHTML = sentList(ss); const t = res.querySelector(".tat"); if (t) t.hidden = false;
+    box.innerHTML = sentList(ss, from); const t = res.querySelector(".tat"); if (t) t.hidden = false;
   });
 }
 // ---------- Practise: a quiz made from My words, ten questions at a time ----------
