@@ -462,7 +462,8 @@ const isSaved = x => store.get("myWords").some(y => same(x, y));
 function remember(x) { store.set("dictHistory", [x, ...store.get("dictHistory").filter(y => !same(x, y))].slice(0, 30)); }
 const STAR = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5l2.6 5.3 5.8.8-4.2 4.1 1 5.8L12 16.8l-5.2 2.7 1-5.8-4.2-4.1 5.8-.8z"/></svg>';
 const saveBtn = (x, sm) => `<button class="save${sm ? " sm" : ""}" type="button" data-w="${esc(x.w)}" data-g="${esc(x.g)}" data-l="${x.l}" aria-pressed="${isSaved(x)}" aria-label="Save ${esc(x.w)} to My words" title="Save to My words">${STAR}</button>`;
-const wrow = x => `<li class="wrow"><a href="#dict/${encodeURIComponent(x.w)}"><b lang="${x.l}">${esc(x.w)}</b><span>${esc(x.g)}</span></a>${sndBtn(x.w, x.l, 1)}${saveBtn(x, 1)}</li>`;
+// in My words the row has no star (unsaving is in the opened entry); elsewhere it does
+const wrow = (x, mine) => `<li class="wrow" data-w="${esc(x.w)}" data-l="${x.l}"><a href="#dict/${encodeURIComponent(x.w)}"><b lang="${x.l}">${esc(x.w)}</b><span>${esc(x.g)}</span></a>${sndBtn(x.w, x.l, 1)}${mine ? "" : saveBtn(x, 1)}</li>`;
 document.addEventListener("click", e => {
   const b = e.target.closest(".save"); if (!b) return;
   const x = { w: b.dataset.w, g: b.dataset.g, l: b.dataset.l }, list = store.get("myWords"), on = !list.some(y => same(x, y));
@@ -519,14 +520,14 @@ $("mywords").addEventListener("click", e => {
   if (open) $("mywords").querySelectorAll('.wrow a[aria-expanded="true"]').forEach(o => { o.setAttribute("aria-expanded", false); o.closest("li").nextElementSibling.hidden = true; });
   a.setAttribute("aria-expanded", open); ex.hidden = !open;
   if (open) li.scrollIntoView({ block: "nearest", behavior: "smooth" });
-  if (open && !ex.dataset.w) { const b = li.querySelector(".save"); lookup(b.dataset.w, ex, b.dataset.l); }
+  if (open && !ex.dataset.w) lookup(li.dataset.w, ex, li.dataset.l);
 });
 function showMine() {
   const m = store.get("myWords");
   $("mywords").innerHTML = `<div class="dhead"><h2 class="big">My words<small>${m.length || ""}</small></h2>${m.length ? `<a class="gbtn" href="#mywords/practise"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4.5v15l12.5-7.5z"/></svg>Practise</a>` : ""}</div>`
     // two groups: Finnish words, and English words (with their Finnish)
     + (m.length ? [["fi", "Finnish"], ["en", "English"]].map(([l, name]) => { const g = m.filter(x => x.l === l); return g.length ? `<h3 class="wgroup"><span class="lang${l === "en" ? " en" : ""}">${name}</span><small>${g.length}</small></h3>
-      <ul class="wlist">${g.map(x => wrow(x).replace("<a ", '<a aria-expanded="false" ') + '<li class="wexp" hidden></li>').join("")}</ul>` : ""; }).join("") : `<p class="dmsg" style="margin-top:12px">No saved words yet. In the Dictionary, tap ☆ next to a word to keep it here.</p>`);
+      <ul class="wlist">${g.map(x => wrow(x, 1).replace("<a ", '<a aria-expanded="false" ') + '<li class="wexp" hidden></li>').join("")}</ul>` : ""; }).join("") : `<p class="dmsg" style="margin-top:12px">No saved words yet. In the Dictionary, tap ☆ next to a word to keep it here.</p>`);
 }
 
 // ---------- suggestions while typing: the book's words first, then Wiktionary's titles ----------
