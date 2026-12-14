@@ -458,18 +458,14 @@ function view() {
   if (!w && matchMedia("(pointer: fine)").matches) q.focus();
 }
 addEventListener("hashchange", () => { try { hush(); } catch (e) {} view(); });
-// the Dictionary tab puts the cursor in the search box at once; this has to happen inside the tap itself, or a phone won't open its keyboard
-// (the jump to #dict comes first: a link's own jump afterwards would take the focus away again).
-// iPhone and iPad won't open the keyboard for a box that was hidden until this same tap, so an invisible box that is always
-// on the page takes the focus first (the keyboard opens for it), and the search box takes it over a moment later
-const kb = Object.assign(document.createElement("input"), { type: "text", tabIndex: -1 });
-kb.setAttribute("aria-hidden", "true"); kb.style.cssText = "position:fixed;top:0;left:0;width:1px;height:1px;opacity:0;font-size:16px;border:0;padding:0;pointer-events:none";
-document.body.append(kb);
+// the Dictionary tab's first tap only opens the page (no keyboard over it); a second tap puts the cursor in the search box,
+// inside the tap itself so a phone opens its keyboard
 $("tdict").addEventListener("click", e => {
-  e.preventDefault(); if (location.hash !== "#dict") location.hash = "dict";
-  kb.focus();
-  $("learn").hidden = $("mywords").hidden = true; $("dict").hidden = false; document.body.dataset.v = "dict"; q.value = ""; $("dclear").hidden = true; q.focus();
-  setTimeout(() => { if (document.activeElement !== q) q.focus(); }, 60);
+  e.preventDefault();
+  const again = document.body.dataset.v === "dict";
+  if (location.hash !== "#dict") location.hash = "dict";
+  if (again) { q.focus(); return; }
+  if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
 });
 
 // the book's own words (ch/sanat.js, [Finnish, English, chapter, has sound]): suggestions at once, also offline
