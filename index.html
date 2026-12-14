@@ -418,6 +418,16 @@ const PARTS = [
       <path d="M140 84H280Q292 84 292 96V136Q292 148 280 148H252V166L230 148H140Q128 148 128 136V96Q128 84 140 84Z" fill="#7fc0ea"/></g>
       <text x="110" y="82" text-anchor="middle" font-family="Baloo 2, sans-serif" font-weight="800" font-size="26" fill="#24303a">Moi!</text>
       <text x="210" y="124" text-anchor="middle" font-family="Baloo 2, sans-serif" font-weight="800" font-size="22" fill="#24303a">Mitä kuuluu?</text>` },
+  { fi: "Jutellaan!", en: "Questions and answers for a conversation", meta: "9 topics", href: "jutellaan.html",
+    pic: `<rect width="320" height="180" fill="#dcefe4"/>
+      <g stroke="#24303a" stroke-width="2.5" stroke-linejoin="round">
+      <circle cx="58" cy="74" r="22" fill="#2f5aa8"/><circle cx="262" cy="122" r="22" fill="#2f6b5a"/>
+      <path d="M100 40H210Q222 40 222 52V88Q222 100 210 100H104L88 112V52Q88 40 100 40Z" fill="#eef5fb"/>
+      <path d="M110 92H218Q230 92 230 104V140Q230 152 218 152V164L202 152H110Q98 152 98 140V104Q98 92 110 92Z" fill="#fff"/></g>
+      <text x="58" y="82" text-anchor="middle" font-family="Baloo 2, sans-serif" font-weight="800" font-size="22" fill="#fff">Q</text>
+      <text x="262" y="130" text-anchor="middle" font-family="Baloo 2, sans-serif" font-weight="800" font-size="22" fill="#fff">A</text>
+      <text x="155" y="78" text-anchor="middle" font-family="Baloo 2, sans-serif" font-weight="800" font-size="22" fill="#24303a">Mistä olet?</text>
+      <text x="164" y="130" text-anchor="middle" font-family="Baloo 2, sans-serif" font-weight="800" font-size="20" fill="#24303a">Thaimaasta.</text>` },
 ];
 document.getElementById("grid").innerHTML = PARTS.map(p => {
   const inner = `<svg class="pic" viewBox="0 0 320 180" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${p.pic}</svg>
@@ -449,10 +459,17 @@ function view() {
 }
 addEventListener("hashchange", () => { try { hush(); } catch (e) {} view(); });
 // the Dictionary tab puts the cursor in the search box at once; this has to happen inside the tap itself, or a phone won't open its keyboard
-// (the jump to #dict comes first: a link's own jump afterwards would take the focus away again)
+// (the jump to #dict comes first: a link's own jump afterwards would take the focus away again).
+// iPhone and iPad won't open the keyboard for a box that was hidden until this same tap, so an invisible box that is always
+// on the page takes the focus first (the keyboard opens for it), and the search box takes it over a moment later
+const kb = Object.assign(document.createElement("input"), { type: "text", tabIndex: -1 });
+kb.setAttribute("aria-hidden", "true"); kb.style.cssText = "position:fixed;top:0;left:0;width:1px;height:1px;opacity:0;font-size:16px;border:0;padding:0;pointer-events:none";
+document.body.append(kb);
 $("tdict").addEventListener("click", e => {
   e.preventDefault(); if (location.hash !== "#dict") location.hash = "dict";
+  kb.focus();
   $("learn").hidden = $("mywords").hidden = true; $("dict").hidden = false; document.body.dataset.v = "dict"; q.value = ""; $("dclear").hidden = true; q.focus();
+  setTimeout(() => { if (document.activeElement !== q) q.focus(); }, 60);
 });
 
 // the book's own words (ch/sanat.js, [Finnish, English, chapter, has sound]): suggestions at once, also offline
