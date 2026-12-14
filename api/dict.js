@@ -47,16 +47,24 @@ export function parse(html) {
 
 async function page(w) {
   const r = await fetch(BASE + encodeURIComponent(w), { headers: { "User-Agent": "Mozilla/5.0 (Suomea picture dictionary)" } });
-  return r.ok ? r.text() : "";
+  return r.ok || r.status === 403 ? r.text() : "";
+}
+
+// dict.com's Cloudflare turns away Vercel's servers ("Just a moment..."), so the site mostly reads the copy made
+// from a home connection by dcfetch.mjs (dc.json); this answers on the local server, and on Vercel if it is ever let in
+export async function lookup(q) {
+  const t = await page(q); if (/<title>Just a moment/.test(t)) throw new Error("blocked");
+  const first = parse(t);
+  const body = { lang: first ? first.lang : "", entries: first ? [first.entry] : [] };
+  if (first) for (const n of first.more.slice(0, 3)) { const x = parse(await page(`${first.entry.head}_${n}`)); if (x) body.entries.push(x.entry); }
+  return body;
 }
 
 export default async function handler(req, res) {
   const q = String(req.query.q || "").trim().slice(0, 60);
   if (!q) return res.status(400).end();
   try {
-    const first = parse(await page(q));
-    const body = { lang: first ? first.lang : "", entries: first ? [first.entry] : [] };
-    if (first) for (const n of first.more.slice(0, 3)) { const x = parse(await page(`${first.entry.head}_${n}`)); if (x) body.entries.push(x.entry); }
+    const body = await lookup(q);
     res.setHeader("Content-Type", "application/json; charset=utf-8");
     res.setHeader("Cache-Control", "public, max-age=86400, s-maxage=2592000");
     res.send(JSON.stringify(body));

@@ -803,7 +803,16 @@ const kuvat = () => KUVAT_P ||= chapter("kuvat").then(d => { if (d) $("kdefs").i
 const pic = (e, cls) => `<svg class="${cls}" aria-hidden="true" data-k="${SANAT.indexOf(e)}"></svg>`;
 const bookWord = w => SANAT.find(v => fold(v[0]) === fold(w));
 // dict.com (Lingea's dictionary, through api/dict): the main meanings when it has the word; Wiktionary's are the fallback
-const dictcom = w => fetch(`api/dict?q=${encodeURIComponent(w)}`).then(r => r.ok ? r.json() : null).catch(() => null);
+// the common words come from the copy in dc/ (made by dcfetch.mjs; it also works offline), split in 32 parts by a hash of the word;
+// a form points to its basic word ("@omena"). Other words ask api/dict, which dict.com answers only on the local server
+const DC = {}, dcPart = k => { let h = 0; for (const c of k) h = (h * 31 + c.codePointAt(0)) >>> 0; return h % 32; };
+const dcGet = k => (DC[dcPart(k)] ||= fetch(`dc/${dcPart(k)}.json`).then(r => r.ok ? r.json() : {}).catch(() => ({}))).then(d => d[k]);
+const dictcom = async (w, saved) => {
+  const k = w.trim().toLowerCase().normalize("NFC"); let v = await dcGet(k);
+  if (typeof v === "string") v = await dcGet(v.slice(1));
+  if (v !== undefined || saved) return v || null;
+  return fetch(`api/dict?q=${encodeURIComponent(w)}`).then(r => r.ok ? r.json() : null).catch(() => null);
+};
 // one dict.com entry: pronunciation and forms, then its meanings by part of speech, then its phrases (Finnish first)
 const dcBody = (es, l) => es.map((e, i) => `${es.length > 1 ? `<p class="hom" lang="${l}">${esc(e.head)}<sup>${i + 1}</sup></p>` : ""}${e.pron || e.forms ? `<p class="forms">${e.pron ? `<b>[${esc(e.pron)}]</b> ` : ""}${esc(e.forms)}</p>` : ""}
   ${e.blocks.map(b => `${b.pos ? `<p class="pos">${esc(b.pos)}</p>` : ""}${l === "fi"
@@ -827,7 +836,10 @@ async function lookup(w, box, only) {
   const trP = translations(w.toLowerCase()).catch(() => []);
   const sfP = sentences(w, "fi").catch(() => []), seP = sentences(w, "en").catch(() => []), dcP = dictcom(w);
   try { got = await definitions(w); if (got && got.d.en) tr = got.t === w.toLowerCase() ? await trP : await translations(got.t); } catch (e) { off = true; }
-  const dc = await dcP, dfi = dc && dc.lang === "fi" ? dc.entries : [], den = dc && dc.lang === "en" ? dc.entries : [];
+  let dc = await dcP;
+  // a form the copy does not have ("talossammekin"): Wiktionary knows its basic word, which the copy may have
+  if (!(dc && dc.entries.length) && got && got.d.fi) { const b = baseForm(got.d.fi); if (b && fold(b) !== f) dc = await dictcom(b, 1) || dc; }
+  const dfi = dc && dc.lang === "fi" ? dc.entries : [], den = dc && dc.lang === "en" ? dc.entries : [];
   if (dc && dc.entries.length) off = false;
   if (!live()) return;
   const cards = [], fi = got && got.d.fi || [], title = got ? got.t : w;
