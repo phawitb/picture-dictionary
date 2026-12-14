@@ -82,12 +82,12 @@ h2 .th { font: 700 .55em var(--font-body); color: var(--muted); }
   display: flex; flex-direction: column; gap: 8px; }
 .card.wide { grid-column: 1 / -1; }
 /* the card's picture beside its question */
-.top { display: flex; align-items: center; gap: 10px; }
-.top .msg { flex: 1; min-width: 0; }
+.qrow { display: flex; align-items: center; gap: 10px; }
+.qrow .msg { flex: 1; min-width: 0; }
 .pic { flex: none; width: 116px; aspect-ratio: 4 / 3; border-radius: 12px; border: 2px solid var(--ink); background: #fff; display: block; }
 .pic.pbig { width: min(100%, 240px); align-self: center; }
 .qpic { width: min(70%, 220px); margin: 0 auto 8px; }
-@media (max-width: 520px) { .top { flex-direction: column; align-items: stretch; } .top .pic { width: 136px; align-self: center; } }
+@media (max-width: 520px) { .qrow { flex-direction: column; align-items: stretch; } .qrow .pic { width: 136px; align-self: center; } }
 
 /* chat bubbles: the teacher's question on the left, the answer on the right */
 .msg { display: flex; align-items: flex-end; gap: 8px; max-width: 94%; }
@@ -345,7 +345,7 @@ const cell = c => Array.isArray(c) ? `<td><span class="fi" lang="fi" style="font
   : /^[a-zäöå -]+$/i.test(c) && !/^(Finnish)$/.test(c) ? `<td lang="fi">${esc(c)} ${btns(c)}</td>` : `<td>${esc(c)}</td>`;
 const pic = k => PICS[k] ? `<svg class="pic" viewBox="0 0 160 120" aria-hidden="true">${PICS[k]}</svg>` : "";
 const qk = x => (Array.isArray(x[0]) ? x[0] : x)[0];
-const withPic = (k, q) => `<div class="top">${pic(k)}${q}</div>`;
+const withPic = (k, q) => `<div class="qrow">${pic(k)}${q}</div>`;
 function part(p) {
   if (p.qa) return `<div class="card">${withPic(qk(p.qa[0]), msg("q", p.qa[0]))}${msg("a", p.qa[1], 1)}</div>`;
   if (p.talk) return `<div class="card wide">${pic(p.talk[0][1]).replace('class="pic"', 'class="pic pbig"')}${p.talk.map(([w, fi, th]) => msg(w, [fi, th], w === "a")).join("")}</div>`;
