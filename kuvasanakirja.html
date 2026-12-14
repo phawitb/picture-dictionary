@@ -10,7 +10,13 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="apple-mobile-web-app-title" content="Suomea">
 <script>if ("serviceWorker" in navigator) addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));</script>
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<style>html { touch-action: manipulation; }</style>
+<script>
+// no zooming by a slip of the fingers: iPhone and iPad Safari ignore user-scalable=no, so their pinch and double tap are stopped here
+for (const t of ["gesturestart", "gesturechange"]) document.addEventListener(t, e => e.preventDefault(), { passive: false });
+document.addEventListener("touchmove", e => { if (e.touches.length > 1) e.preventDefault(); }, { passive: false });
+</script>
 <title>Kuvasanakirja</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="lib/fonts.css">
@@ -393,7 +399,7 @@ body { margin: 0; padding: var(--top, env(safe-area-inset-top, 0px)) env(safe-ar
 .strip .pin::after { content: ""; position: absolute; right: -14px; top: 0; bottom: 0; border-right: 2px solid #d6cdb8; }
 .strip .pin[aria-current="true"] { color: var(--ink); background: #fdf0c8; border-color: var(--sun); box-shadow: 0 2px 0 #b8892a; }
 /* page turning: a copy of the old page lifts from its outer edge and swings over the hinge like a book leaf */
-.app { touch-action: pan-y pinch-zoom; }
+.app { touch-action: pan-y; }
 .flip { position: absolute; z-index: 5; perspective: 3200px; pointer-events: none; }
 .flip .cast { position: absolute; inset: 0; border-radius: 8px; opacity: 0; }
 .flip[data-dir="1"] .cast { background: linear-gradient(to left, rgba(40,30,10,.32), rgba(40,30,10,0) 65%); }

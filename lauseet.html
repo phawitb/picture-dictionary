@@ -11,7 +11,13 @@
 <meta name="apple-mobile-web-app-title" content="Suomea">
 <script src="lib/page-flip.browser.js"></script>
 <script>if ("serviceWorker" in navigator) addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));</script>
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<style>html { touch-action: manipulation; }</style>
+<script>
+// no zooming by a slip of the fingers: iPhone and iPad Safari ignore user-scalable=no, so their pinch and double tap are stopped here
+for (const t of ["gesturestart", "gesturechange"]) document.addEventListener(t, e => e.preventDefault(), { passive: false });
+document.addEventListener("touchmove", e => { if (e.touches.length > 1) e.preventDefault(); }, { passive: false });
+</script>
 <title>100 peruslausetta</title>
 <link rel="stylesheet" href="lib/fonts.css">
 <style>
@@ -311,7 +317,7 @@ body { background: var(--paper) !important; }
 #hide .slash { display: none; } #hide[aria-pressed="true"] .slash { display: inline; }
 @media (max-width: 760px) { #hide { width: 2.3em; } }
 /* a sideways swipe turns the topic like a paper leaf (as in the picture book): a four-page copy, each page cut down the middle */
-.panel { touch-action: pan-y pinch-zoom; }
+.panel { touch-action: pan-y; }
 .book { position: fixed !important; z-index: 15; pointer-events: none; margin: 0; }
 .leafpg { overflow: hidden; background: var(--paper); }
 .leafpg > .panel { position: absolute; margin: 0; }
