@@ -40,7 +40,7 @@ button { font: inherit; color: inherit; }
 
 /* top bar, with the topics as a strip under it */
 .top { position: sticky; top: 0; z-index: 10; background: var(--paper); border-bottom: 2px dashed var(--line); }
-.bar { display: flex; align-items: center; gap: 12px; padding: 14px 16px 8px; }
+.bar { display: flex; align-items: center; gap: 12px; padding: 14px 16px 12px; }
 .hbtn { display: inline-grid; place-items: center; flex: none; width: 2.4em; height: 2.4em; border-radius: 999px; background: #f3eee2; border: 1px solid #ddd5c3; color: var(--ink); }
 .hbtn svg { width: 1.2em; height: 1.2em; }
 .top h1 { margin: 0; font: 800 clamp(1.5em, 4vw, 2.1em)/1 var(--font-display); }
@@ -49,16 +49,30 @@ button { font: inherit; color: inherit; }
 .tg { all: unset; cursor: pointer; box-sizing: border-box; padding: 6px 12px; border-radius: 999px; border: 2px solid var(--ink); background: #fff;
   font: 800 .85em var(--font-body); box-shadow: 0 2px 0 rgba(36, 48, 58, .25); white-space: nowrap; }
 .tg[aria-pressed="true"] { background: var(--sun); }
-.tg:focus-visible, .chip:focus-visible, .say:focus-visible, .cover:focus-visible { outline: 3px solid var(--sun); outline-offset: 2px; }
-.chips { display: flex; gap: 6px; overflow-x: auto; padding: 4px 16px 12px; scrollbar-width: none; }
-.chips::-webkit-scrollbar { display: none; }
-.chip { flex: none; text-decoration: none; color: var(--ink); padding: 5px 12px; border-radius: 999px; background: #f3eee2; border: 2px solid transparent; font: 800 .88em var(--font-body); }
-.chip b { color: var(--berry); margin-right: 4px; }
-.chip[aria-current="true"] { background: #fff1c9; border-color: var(--ink); }
+.tg:focus-visible, .say:focus-visible, .cover:focus-visible { outline: 3px solid var(--sun); outline-offset: 2px; }
+/* ≡, ‹ and the next topic stay at the foot of the screen (as in 100 peruslausetta) */
+.pnav { position: sticky; bottom: 0; z-index: 9; display: flex; gap: 10px; background: var(--paper); border-top: 2px dashed var(--line);
+  padding: 8px 16px max(8px, env(safe-area-inset-bottom, 0px)); margin-top: 18px; }
+.fb { all: unset; cursor: pointer; box-sizing: border-box; display: inline-flex; align-items: center; gap: 6px; height: 2.6em; padding: 0 1em; border-radius: 999px;
+  background: #fff; border: 2px solid var(--ink); box-shadow: 0 2px 0 rgba(36, 48, 58, .25); font: 800 .95em var(--font-body); min-width: 0; max-width: 75%; }
+.fb:focus-visible { outline: 3px solid var(--sun); outline-offset: 2px; }
+.fb.ic { flex: none; width: 2.6em; padding: 0; justify-content: center; }
+.fb.ic svg { width: 1.3em; height: 1.3em; }
+.fb.pv { margin-left: auto; }
+.fb span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.fb .k { color: var(--berry); }
+.tmenu { position: fixed; z-index: 20; left: var(--ml, 16px); bottom: calc(64px + env(safe-area-inset-bottom, 0px));
+  width: min(92vw, 360px); max-height: 70vh; overflow-y: auto; margin: 0; padding: 6px; list-style: none; box-sizing: border-box;
+  background: var(--paper); border: 2.5px solid var(--ink); border-radius: 16px; box-shadow: 0 8px 24px rgba(36, 48, 58, .25); }
+.tmenu button { display: flex; align-items: baseline; gap: 10px; width: 100%; padding: 8px 10px; border: 0; border-radius: 10px; background: none; text-align: left; cursor: pointer; font-weight: 700; }
+.tmenu button:hover { background: #fff6dd; }
+.tmenu button[aria-current="true"] { background: #fdf0c8; }
+.tmenu .n { color: var(--berry); min-width: 1.4em; text-align: right; font-weight: 800; }
+.tmenu i { font-style: normal; color: var(--muted); font-size: .85em; }
 
 /* a topic */
-section { padding: 22px 16px 6px; scroll-margin-top: 120px; }
-@media (max-width: 600px) { section { scroll-margin-top: 150px; } }
+section { padding: 22px 16px 6px; }
+main { min-height: calc(100vh - 160px); }
 h2 { margin: 0; font: 800 1.6em/1.15 var(--font-display); display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
 h2 .n { color: var(--berry); }
 h2 .th { font: 700 .55em var(--font-body); color: var(--muted); }
@@ -112,7 +126,7 @@ body:not(.hide) .cover { display: none; }
 @media (max-width: 600px) {
   .bar { flex-wrap: wrap; padding: 10px 12px 6px; } .sw { width: 100%; justify-content: flex-start; margin-left: 0; }
   .top .sub { display: none; } section { padding: 18px 12px 4px; } h2 { font-size: 1.35em; }
-  .chips { padding: 2px 12px 10px; } .msg { max-width: 100%; }
+ .msg { max-width: 100%; } .pnav { padding-left: 12px; padding-right: 12px; }
 }
 </style>
 <body>
@@ -123,9 +137,10 @@ body:not(.hide) .cover { display: none; }
       <div><h1>Jutellaan!</h1><span class="sub">Questions and answers for a conversation</span></div>
       <div class="sw"><button class="tg" id="thb" type="button" aria-pressed="true">English</button><button class="tg" id="hide" type="button" aria-pressed="false">Hide answers</button></div>
     </div>
-    <nav class="chips" id="chips" aria-label="Topics"></nav>
   </header>
   <main id="main"></main>
+  <ul class="tmenu" id="tmenu" hidden></ul>
+  <nav class="pnav" aria-label="Topics"><button class="fb ic" id="menu" type="button" aria-label="All topics" title="All topics" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button><button class="fb ic pv" id="prev" type="button" aria-label="Previous topic" title="Previous topic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><button class="fb" id="next" type="button"><span id="nextt"></span> ›</button></nav>
   <p class="foot">The answers belong to an invented learner, Niran: change them to fit your own life. Voice: Google.</p>
 </div>
 <script>
@@ -255,16 +270,29 @@ function part(p) {
     ? `<p>${esc(p.note[0])}</p><div class="rows"><div class="row"><span class="w"><span class="fi" lang="fi">${esc(p.note[1][0])}</span><span class="th">${esc(p.note[1][1])}</span></span>${btns(p.note[1][0])}</div></div>` : ""}</div>`;
   return "";
 }
-document.getElementById("main").innerHTML = T.map((t, i) => `<section id="t${i + 1}"><h2><span class="n">${i + 1}.</span><span lang="fi">${esc(t.fi)}</span><span class="th">${esc(t.en)}</span></h2>${t.lead ? `<p class="lead th">${esc(t.lead)}</p>` : ""}<div class="cards">${t.parts.map(part).join("")}</div></section>`).join("");
-const chips = document.getElementById("chips");
-chips.innerHTML = T.map((t, i) => `<a class="chip" href="#t${i + 1}"><b>${i + 1}</b><span lang="fi">${esc(t.fi)}</span></a>`).join("");
+const $ = id => document.getElementById(id);
+$("main").innerHTML = T.map((t, i) => `<section id="t${i + 1}" hidden><h2><span class="n">${i + 1}.</span><span lang="fi">${esc(t.fi)}</span><span class="th">${esc(t.en)}</span></h2>${t.lead ? `<p class="lead th">${esc(t.lead)}</p>` : ""}<div class="cards">${t.parts.map(part).join("")}</div></section>`).join("");
 
-// the topic in view is marked in the strip (and kept in sight there)
-const io = new IntersectionObserver(es => es.forEach(e => {
-  if (!e.isIntersecting) return;
-  chips.querySelectorAll(".chip").forEach(c => { const on = c.getAttribute("href") === "#" + e.target.id; c.setAttribute("aria-current", on); if (on) c.scrollIntoView({ block: "nearest", inline: "nearest" }); });
-}), { rootMargin: "-130px 0px -60% 0px" });
-document.querySelectorAll("section").forEach(s => io.observe(s));
+// ---------- one topic at a time, picked as in 100 peruslausetta: ≡ lists them all, ‹ goes back, the next one is named at the right ----------
+let cur = 0;
+function show(i, scroll) {
+  stop(); cur = (i + T.length) % T.length; store.set("topic", cur);
+  history.replaceState(null, "", "#t" + (cur + 1));
+  document.querySelectorAll("#main section").forEach((s, j) => s.hidden = j !== cur);
+  const n = T[(cur + 1) % T.length]; $("nextt").innerHTML = `<b class="k">${(cur + 1) % T.length + 1}</b> ${esc(n.fi)}`;
+  if (scroll) scrollTo({ top: 0 });
+}
+$("next").onclick = () => show(cur + 1, true);
+$("prev").onclick = () => show(cur - 1, true);
+const tmenu = $("tmenu");
+function menu(open) { tmenu.hidden = !open; $("menu").setAttribute("aria-expanded", open);
+  tmenu.style.setProperty("--ml", $("menu").getBoundingClientRect().left + "px");
+  if (open) { tmenu.innerHTML = T.map((t, i) => `<li><button type="button" data-i="${i}" aria-current="${i === cur}"><span class="n">${i + 1}</span><span><span lang="fi">${esc(t.fi)}</span> <i>${esc(t.en)}</i></span></button></li>`).join("");
+    tmenu.querySelector('[aria-current="true"]').scrollIntoView({ block: "nearest" }); } }
+$("menu").onclick = e => { e.stopPropagation(); menu(tmenu.hidden); };
+tmenu.onclick = e => { const b = e.target.closest("button"); if (b) { menu(false); show(+b.dataset.i, true); } };
+addEventListener("click", e => { if (!tmenu.hidden && !tmenu.contains(e.target)) menu(false); });
+addEventListener("keydown", e => { if (e.key === "Escape") menu(false); });
 
 // ---------- switches, kept for next time ----------
 const store = { get: k => { try { return localStorage.getItem("jut_" + k); } catch (e) { return null; } }, set: (k, v) => { try { localStorage.setItem("jut_" + k, v); } catch (e) {} } };
@@ -304,6 +332,8 @@ document.addEventListener("click", e => {
   // "Play both": every normal-speed line in the card, in order (an uncovered answer only)
   const p = e.target.closest(".play"); if (p) run([...p.closest(".card").querySelectorAll(".say:not(.slow)")].filter(x => !(document.body.classList.contains("hide") && x.closest(".bub").querySelector(".cover"))));
 });
+// the topic in the address (#t3), else the one open last time
+{ const h = +(location.hash.match(/^#t(\d+)$/) || [])[1]; show(h >= 1 && h <= T.length ? h - 1 : +store.get("topic") || 0); }
 </script>
 </body>
 </html>
