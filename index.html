@@ -167,6 +167,9 @@ footer { margin-top: 22px; color: var(--muted); font-size: .85em; text-align: ce
 .snd.on, .snd.on:hover { background: var(--sun); color: var(--ink); }
 .pos { margin: 14px 0 4px; font: 800 .8em var(--font-body); text-transform: uppercase; letter-spacing: .06em; color: var(--berry); }
 .defs { margin: 0; padding-left: 1.5em; } .defs li { margin: 5px 0; font-weight: 600; line-height: 1.45; }
+.forms { margin: 2px 0 0; color: var(--muted); font-weight: 700; font-size: .9em; } .forms b { color: var(--ink); font-weight: 800; }
+.hom { margin: 16px 0 0; padding-top: 10px; border-top: 2px dashed #e6dccb; font: 800 1.15em var(--font-display); }
+.phr { margin: 0; padding-left: 1.2em; list-style: "· "; } .phr li { margin: 4px 0; font-weight: 600; line-height: 1.4; } .phr i { font-style: normal; font-weight: 800; color: var(--spruce); }
 .ex { display: block; margin-top: 3px; color: var(--muted); font-weight: 600; font-size: .92em; }
 .ex i { color: var(--ink); }
 .w { color: var(--spruce); font-weight: 800; text-decoration: underline dotted 1.5px; text-underline-offset: 3px; }
@@ -799,6 +802,15 @@ let KUVAT_P = null;
 const kuvat = () => KUVAT_P ||= chapter("kuvat").then(d => { if (d) $("kdefs").innerHTML = d.defs; return d; });
 const pic = (e, cls) => `<svg class="${cls}" aria-hidden="true" data-k="${SANAT.indexOf(e)}"></svg>`;
 const bookWord = w => SANAT.find(v => fold(v[0]) === fold(w));
+// dict.com (Lingea's dictionary, through api/dict): the main meanings when it has the word; Wiktionary's are the fallback
+const dictcom = w => fetch(`api/dict?q=${encodeURIComponent(w)}`).then(r => r.ok ? r.json() : null).catch(() => null);
+// one dict.com entry: pronunciation and forms, then its meanings by part of speech, then its phrases (Finnish first)
+const dcBody = (es, l) => es.map((e, i) => `${es.length > 1 ? `<p class="hom" lang="${l}">${esc(e.head)}<sup>${i + 1}</sup></p>` : ""}${e.pron || e.forms ? `<p class="forms">${e.pron ? `<b>[${esc(e.pron)}]</b> ` : ""}${esc(e.forms)}</p>` : ""}
+  ${e.blocks.map(b => `${b.pos ? `<p class="pos">${esc(b.pos)}</p>` : ""}${l === "fi"
+    ? (b.senses.length ? `<ol class="defs">${b.senses.map(x => `<li>${esc(x.t)}</li>`).join("")}</ol>` : "")
+    : b.senses.map(x => `<div class="tr">${x.n ? `<div class="gl">${esc(x.n)}</div>` : ""}<div class="chips">${x.w.map(w => chip({ w })).join("")}</div></div>`).join("")}${b.phr.length
+    ? `<ul class="phr">${b.phr.slice(0, 10).map(x => l === "fi" ? `<li><i lang="fi">${esc(x.a)}</i> — ${esc(x.b)}</li>` : `<li>${esc(x.a)} — <i lang="fi">${esc(x.b)}</i></li>`).join("")}</ul>` : ""}`).join("")}`).join("");
+const dcGloss = es => [...new Set(es.flatMap(e => e.blocks.flatMap(b => b.senses.flatMap(x => x.w))))];
 const chip = x => { const e = x.e || bookWord(x.w); return `<span class="chip">${e ? pic(e, "ic") : ""}<a lang="fi" href="#dict/${encodeURIComponent(x.w)}">${esc(x.w)}</a>${x.q ? `<i>${esc(x.q)}</i>` : ""}${sndBtn(x.w, "fi", 1)}</span>`; };
 
 // ---------- one look-up: a Finnish entry and/or an English -> Finnish entry ----------
@@ -813,34 +825,40 @@ async function lookup(w, box, only) {
   let got = null, tr = [], off = false;
   // the English translations are fetched alongside the definitions, and used if the word turns out to be English
   const trP = translations(w.toLowerCase()).catch(() => []);
-  const sfP = sentences(w, "fi").catch(() => []), seP = sentences(w, "en").catch(() => []);
+  const sfP = sentences(w, "fi").catch(() => []), seP = sentences(w, "en").catch(() => []), dcP = dictcom(w);
   try { got = await definitions(w); if (got && got.d.en) tr = got.t === w.toLowerCase() ? await trP : await translations(got.t); } catch (e) { off = true; }
+  const dc = await dcP, dfi = dc && dc.lang === "fi" ? dc.entries : [], den = dc && dc.lang === "en" ? dc.entries : [];
+  if (dc && dc.entries.length) off = false;
   if (!live()) return;
   const cards = [], fi = got && got.d.fi || [], title = got ? got.t : w;
   // only Wiktionary's entries; the book adds its picture (and its recording, on the sound button) when it has the word
   const heads = [], text = h => { const t = document.createElement("div"); t.innerHTML = h; return t.textContent.trim(); };
-  if (fi.length && only !== "en") {
-    const word = mine ? mine[0] : title;
+  if ((fi.length || dfi.length) && only !== "en") {
+    // dict.com gives the basic word ("omenoihin" -> omena, "aanella" -> ääni)
+    const word = mine ? mine[0] : dfi.length ? dfi[0].head : title;
     // what My words shows under the word: its first meaning
-    const x = { w: word, g: text(fi.flatMap(p => p.definitions).map(d => clean(d.definition)).find(Boolean) || ""), l: "fi" }; heads.push(x);
+    const x = { w: word, g: dfi.length ? dfi[0].blocks.flatMap(b => b.senses).map(s => s.t)[0] || "" : text(fi.flatMap(p => p.definitions).map(d => clean(d.definition)).find(Boolean) || ""), l: "fi" }; heads.push(x);
     cards.push(`<article class="entry"><div class="ehead"><h2 lang="fi">${esc(word)}</h2>${sndBtn(word, "fi")}<span class="lang">Finnish</span>${saveBtn(x)}</div><div class="media" data-l="fi">${mine ? `<div class="kuva">${pic(mine, "")}</div>` : ""}</div>
-      ${fi.map(p => `<p class="pos">${esc(p.partOfSpeech)}</p><ol class="defs">${p.definitions.map(d => {
+      ${dfi.length ? dcBody(dfi, "fi") : fi.map(p => `<p class="pos">${esc(p.partOfSpeech)}</p><ol class="defs">${p.definitions.map(d => {
         const t = clean(d.definition); if (!t) return "";
         const ex = (d.parsedExamples || []).slice(0, 2).map(x => `<span class="ex"><i lang="fi">${clean(x.example)}</i>${x.translation ? ` — ${clean(x.translation)}` : ""}</span>`).join("")
           || (d.examples || []).slice(0, 2).map(x => `<span class="ex"><i lang="fi">${clean(x)}</i></span>`).join("");
         return `<li>${t}${ex}</li>`; }).join("")}</ol>`).join("")}<div class="sx" data-l="fi"></div></article>`);
   }
-  if (tr.length && only !== "fi") {
-    const shot = viaEn.find(e => tr.some(g => g.ws.some(x => fold(x.w) === fold(e[0])))) || tr.flatMap(g => g.ws).map(x => bookWord(x.w)).find(Boolean);
-    const x = { w: title, g: [...new Set(tr.flatMap(g => g.ws.map(v => v.w)))].slice(0, 4).join(", "), l: "en" }; heads.push(x);
-    cards.push(`<article class="entry"><div class="ehead"><h2>${esc(title)}</h2>${sndBtn(title, "en")}<span class="lang en">English → Finnish</span>${saveBtn(x)}</div><div class="media" data-l="en">${shot ? `<div class="kuva">${pic(shot, "")}</div>` : ""}</div>
-      ${tr.map(g => `<div class="tr">${g.gloss ? `<div class="gl">${esc(g.gloss)}</div>` : ""}<div class="chips">${g.ws.map(chip).join("")}</div></div>`).join("")}<div class="sx" data-l="en"></div></article>`);
+  if ((tr.length || den.length) && only !== "fi") {
+    const ws = den.length ? dcGloss(den) : [...new Set(tr.flatMap(g => g.ws.map(v => v.w)))], et = den.length ? den[0].head : title;
+    const shot = viaEn.find(e => ws.some(x => fold(x) === fold(e[0]))) || ws.map(bookWord).find(Boolean);
+    const x = { w: et, g: ws.slice(0, 4).join(", "), l: "en" }; heads.push(x);
+    cards.push(`<article class="entry"><div class="ehead"><h2>${esc(et)}</h2>${sndBtn(et, "en")}<span class="lang en">English → Finnish</span>${saveBtn(x)}</div><div class="media" data-l="en">${shot ? `<div class="kuva">${pic(shot, "")}</div>` : ""}</div>
+      ${den.length ? dcBody(den, "en") : tr.map(g => `<div class="tr">${g.gloss ? `<div class="gl">${esc(g.gloss)}</div>` : ""}<div class="chips">${g.ws.map(chip).join("")}</div></div>`).join("")}<div class="sx" data-l="en"></div></article>`);
   }
   // a Finnish word typed in English mode (or the other way) reads first in the language that was asked
   if (cards.length === 2 && viaEn.length && !mine) { cards.reverse(); heads.reverse(); }
   if (heads.length && !box) remember(heads[0]);
   if (!cards.length) cards.push(`<p class="dmsg">${off ? "No internet connection: offline, only the picture dictionary's own words can be looked up." : `No Finnish or English entry for “${esc(w)}”. Check the spelling, or try the word's basic form.`}</p><div class="dstart" id="dym" hidden></div>`);
-  if (!off && got) cards.push(`<p class="dnote">From <a href="https://en.wiktionary.org/wiki/${encodeURIComponent(title)}" target="_blank" rel="noopener">Wiktionary</a> (CC BY-SA)<span class="tat" hidden> · sentences from <a href="https://tatoeba.org" target="_blank" rel="noopener">Tatoeba</a> (CC BY 2.0 FR)</span></p>`);
+  const fromDc = dc && dc.entries.length && `<a href="https://dict.com/finnish-english/${encodeURIComponent(dc.entries[0].head)}" target="_blank" rel="noopener">dict.com</a> (Lingea)`,
+    fromWk = got && (!dfi.length && fi.length || !den.length && tr.length) && `<a href="https://en.wiktionary.org/wiki/${encodeURIComponent(title)}" target="_blank" rel="noopener">Wiktionary</a> (CC BY-SA)`;
+  if (!off && (fromDc || fromWk)) cards.push(`<p class="dnote">From ${[fromDc, fromWk].filter(Boolean).join(" and ")}<span class="tat" hidden> · sentences from <a href="https://tatoeba.org" target="_blank" rel="noopener">Tatoeba</a> (CC BY 2.0 FR)</span></p>`);
   res.innerHTML = cards.join("");
   if (res.querySelector("[data-k]")) kuvat().then(d => d && res.querySelectorAll("svg[data-k]").forEach(g => { g.innerHTML = `<use href="#k${d.map[g.dataset.k]}" width="100%" height="100%"/>`; }));
   // the photos come after the text; Wiktionary's photo, when there is one, takes the place of the book's drawing
@@ -851,13 +869,14 @@ async function lookup(w, box, only) {
   for (const l of ["fi", "en"]) {
     const box = res.querySelector(`.media[data-l="${l}"]`); if (!box) continue;
     photo(title, l).catch(() => null).then(x => x || (box.querySelector(".kuva") ? null
-      : l === "fi" ? webPhoto(baseForm(fi) || title, gloss("fi"), pos(fi)) : webPhoto("", title, pos(got && got.d.en))))
+      : l === "fi" ? (dfi.length ? webPhoto(dfi[0].head, dcGloss(dfi.slice(0, 1)).join(", "), dfi[0].blocks[0] && dfi[0].blocks[0].pos) : webPhoto(baseForm(fi) || title, gloss("fi"), pos(fi)))
+      : den.length ? webPhoto("", den[0].head, den[0].blocks[0] && den[0].blocks[0].pos) : webPhoto("", title, pos(got && got.d.en))))
       .then(x => { if (x && live()) box.innerHTML = photoFig(x); }).catch(() => {});
   }
   // nothing found: perhaps typed without ä / ö ("aanella" -> "äänellä")
-  if (!off && !got) dotted(w).then(ws => { const b = live() && res.querySelector("#dym"); if (b && ws.length) { b.innerHTML = `Did you mean: <div class="chips">${ws.map(x => `<span class="chip"><a lang="fi" href="#dict/${encodeURIComponent(x)}">${esc(x)}</a></span>`).join("")}</div>`; b.hidden = false; } }).catch(() => {});
+  if (!off && !got && !(dc && dc.entries.length)) dotted(w).then(ws => { const b = live() && res.querySelector("#dym"); if (b && ws.length) { b.innerHTML = `Did you mean: <div class="chips">${ws.map(x => `<span class="chip"><a lang="fi" href="#dict/${encodeURIComponent(x)}">${esc(x)}</a></span>`).join("")}</div>`; b.hidden = false; } }).catch(() => {});
   // the sentences come later (Tatoeba is slower), into their entry; an inflected form with none borrows its basic form's
-  const base = baseForm(fi);
+  const base = dfi.length ? dfi[0].head : baseForm(fi);
   for (const [l, p] of [["fi", sfP], ["en", seP]]) p.then(async ss => {
     let from = "";
     if (l === "fi" && !ss.length && base && fold(base) !== f) { ss = await sentences(base, "fi").catch(() => []); from = base; }
