@@ -836,9 +836,13 @@ async function lookup(w, box, only) {
   const trP = translations(w.toLowerCase()).catch(() => []);
   const sfP = sentences(w, "fi").catch(() => []), seP = sentences(w, "en").catch(() => []), dcP = dictcom(w);
   try { got = await definitions(w); if (got && got.d.en) tr = got.t === w.toLowerCase() ? await trP : await translations(got.t); } catch (e) { off = true; }
-  let dc = await dcP;
-  // a form the copy does not have ("talossammekin"): Wiktionary knows its basic word, which the copy may have
-  if (!(dc && dc.entries.length) && got && got.d.fi) { const b = baseForm(got.d.fi); if (b && fold(b) !== f) dc = await dictcom(b, 1) || dc; }
+  let dc = await dcP, near = "";
+  // dict.com also answers with a word that only looks alike ("kukat" -> kuka, "kukkaro" -> kukka), so when Wiktionary knows
+  // the word, its basic form decides: kukat is a form of kukka, kukkaro a word of its own (Wiktionary's entry then)
+  const wf = got && got.d.fi || [], dh = dc && dc.lang === "fi" && dc.entries.length ? dc.entries[0].head : "";
+  if (wf.length && !(dc && dc.lang === "en") && fold(dh) !== f) { const b = baseForm(wf); dc = b && fold(b) === fold(dh) ? dc : b && fold(b) !== f ? await dictcom(b, 1) : null; }
+  // and without one (a typo, "aanella"), the nearest entry, said as such
+  else if (dh && fold(dh) !== f && !wf.length) near = dh;
   const dfi = dc && dc.lang === "fi" ? dc.entries : [], den = dc && dc.lang === "en" ? dc.entries : [];
   if (dc && dc.entries.length) off = false;
   if (!live()) return;
@@ -851,7 +855,7 @@ async function lookup(w, box, only) {
     // what My words shows under the word: its first meaning
     const x = { w: word, g: dfi.length ? dfi[0].blocks.flatMap(b => b.senses).map(s => s.t)[0] || "" : text(fi.flatMap(p => p.definitions).map(d => clean(d.definition)).find(Boolean) || ""), l: "fi" }; heads.push(x);
     cards.push(`<article class="entry"><div class="ehead"><h2 lang="fi">${esc(word)}</h2>${sndBtn(word, "fi")}<span class="lang">Finnish</span>${saveBtn(x)}</div><div class="media" data-l="fi">${mine ? `<div class="kuva">${pic(mine, "")}</div>` : ""}</div>
-      ${dfi.length ? dcBody(dfi, "fi") : fi.map(p => `<p class="pos">${esc(p.partOfSpeech)}</p><ol class="defs">${p.definitions.map(d => {
+      ${dfi.length && fold(word) !== f && !mine ? `<p class="forms">${near ? `No entry for “${esc(w)}”; the nearest:` : `“${esc(w)}” is a form of ${esc(word)}`}</p>` : ""}${dfi.length ? dcBody(dfi, "fi") : fi.map(p => `<p class="pos">${esc(p.partOfSpeech)}</p><ol class="defs">${p.definitions.map(d => {
         const t = clean(d.definition); if (!t) return "";
         const ex = (d.parsedExamples || []).slice(0, 2).map(x => `<span class="ex"><i lang="fi">${clean(x.example)}</i>${x.translation ? ` — ${clean(x.translation)}` : ""}</span>`).join("")
           || (d.examples || []).slice(0, 2).map(x => `<span class="ex"><i lang="fi">${clean(x)}</i></span>`).join("");
