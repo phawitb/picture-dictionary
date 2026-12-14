@@ -107,8 +107,6 @@ body.noth .th { display: none; }
 .cover { all: unset; cursor: pointer; position: absolute; inset: -2px; border-radius: inherit; background: repeating-linear-gradient(45deg, #dfeae3 0 10px, #e8f2ed 10px 20px);
   border: 2px dashed var(--spruce); display: grid; place-items: center; font: 800 .85em var(--font-body); color: var(--spruce); }
 body:not(.hide) .cover { display: none; }
-.play { all: unset; cursor: pointer; align-self: flex-start; font: 800 .8em var(--font-body); color: var(--spruce); padding: 2px 4px; }
-.play:hover { text-decoration: underline; }
 
 /* tips and tables */
 .tip { background: #fff8e1; border: 2px dashed #e2c46e; border-radius: 14px; padding: 10px 14px; margin-top: 12px; }
@@ -261,9 +259,9 @@ const msg = (who, x, cover) => `<div class="msg ${who}"><span class="who" aria-h
 const cell = c => Array.isArray(c) ? `<td><span class="fi" lang="fi" style="font-size:1em">${esc(c[0])}</span> ${btns(c[0])}<span class="th">${esc(c[1])}</span></td>`
   : /^[a-zäöå -]+$/i.test(c) && !/^(Finnish)$/.test(c) ? `<td lang="fi">${esc(c)} ${btns(c)}</td>` : `<td>${esc(c)}</td>`;
 function part(p) {
-  if (p.qa) return `<div class="card">${msg("q", p.qa[0])}${msg("a", p.qa[1], 1)}<button class="play" type="button">▶ Play both</button></div>`;
-  if (p.talk) return `<div class="card wide">${p.talk.map(([w, fi, th]) => msg(w, [fi, th], w === "a")).join("")}<button class="play" type="button">▶ Play the conversation</button></div>`;
-  if (p.speech) return `<div class="card wide">${msg("q", p.speech)}<div class="msg a"><span class="who" aria-hidden="true">A</span><div class="bub">${p.lines.map(line).join("")}<button class="cover" type="button">Tap to show the answer</button></div></div><button class="play" type="button">▶ Play all</button></div>`;
+  if (p.qa) return `<div class="card">${msg("q", p.qa[0])}${msg("a", p.qa[1], 1)}</div>`;
+  if (p.talk) return `<div class="card wide">${p.talk.map(([w, fi, th]) => msg(w, [fi, th], w === "a")).join("")}</div>`;
+  if (p.speech) return `<div class="card wide">${msg("q", p.speech)}<div class="msg a"><span class="who" aria-hidden="true">A</span><div class="bub">${p.lines.map(line).join("")}<button class="cover" type="button">Tap to show the answer</button></div></div></div>`;
   if (p.list) return `<div class="card wide"><div class="rows">${p.list.map(l => `<div class="row"><span class="w"><span class="fi" lang="fi">${esc(l[0])}</span><span class="th">${esc(l[1])}</span></span>${btns(l[0])}</div>`).join("")}</div></div>`;
   if (p.tip) return `<div class="tip card wide"><h3>${esc(p.tip)}</h3>${p.rows ? `<div class="rows">${p.rows.map(l => `<div class="row"><span class="w"><span class="fi" lang="fi">${esc(l[0])}</span><span class="th">${esc(l[1])}</span></span>${/…$/.test(l[0]) ? "" : btns(l[0])}</div>`).join("")}</div>` : ""}${p.table
     ? `<div class="tblw"><table class="tbl"><tr>${p.table[0].map(h => `<th>${esc(h)}</th>`).join("")}</tr>${p.table.slice(1).map(r => `<tr>${r.map(cell).join("")}</tr>`).join("")}</table></div>` : ""}${p.note
@@ -306,8 +304,8 @@ toggle("hide", "hide", store.get("hide") === "1");
 
 // ---------- sound: Google's voice through api/tts (Safari plays it); the browser's own voice if that fails (offline) ----------
 const player = new Audio();
-let queue = [], playing = null, sayN = 0;
-function stop() { sayN++; queue = []; player.pause(); try { speechSynthesis.cancel(); } catch (e) {} if (playing) playing.classList.remove("on"); playing = null; }
+let playing = null, sayN = 0;
+function stop() { sayN++; player.pause(); try { speechSynthesis.cancel(); } catch (e) {} if (playing) playing.classList.remove("on"); playing = null; }
 function speak(s, slow, btn) {
   return new Promise(done => {
     if (playing) playing.classList.remove("on");
@@ -322,15 +320,9 @@ function speak(s, slow, btn) {
     player.play().catch(fallback);
   });
 }
-async function run(bs) {
-  stop(); const mine = queue = [...bs];
-  while (queue === mine && mine.length) { const b = mine.shift(); await speak(b.dataset.s, false, b); await new Promise(r => setTimeout(r, 350)); }
-}
 document.addEventListener("click", e => {
   const c = e.target.closest(".cover"); if (c) { c.closest(".bub").classList.add("shown"); c.remove(); return; }
   const b = e.target.closest(".say"); if (b) { stop(); speak(b.dataset.s, !!b.dataset.slow, b); return; }
-  // "Play both": every normal-speed line in the card, in order (an uncovered answer only)
-  const p = e.target.closest(".play"); if (p) run([...p.closest(".card").querySelectorAll(".say:not(.slow)")].filter(x => !(document.body.classList.contains("hide") && x.closest(".bub").querySelector(".cover"))));
 });
 // the topic in the address (#t3), else the one open last time
 { const h = +(location.hash.match(/^#t(\d+)$/) || [])[1]; show(h >= 1 && h <= T.length ? h - 1 : +store.get("topic") || 0); }
