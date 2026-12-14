@@ -26,7 +26,7 @@ document.addEventListener("touchmove", e => { if (e.touches.length > 1) e.preven
 :root {
   color-scheme: light;
   --paper: #fffdf8; --card: #fffaf0; --line: #e6dccb;
-  --ink: #24303a; --muted: #6b7680; --berry: #c8362f; --spruce: #2f6b5a; --sun: #f2c14e; --sky: #7fc0ea;
+  --ink: #24303a; --muted: #6b7680; --berry: #c8362f; --spruce: #2f6b5a; --sun: #f2c14e; --sky: #7fc0ea; --ok: #2e8b57;
   --q: #eef5fb; --a: #e8f2ed;
   --font-display: "Baloo 2", "Nunito", system-ui, sans-serif;
   --font-body: "Nunito", system-ui, sans-serif;
@@ -120,6 +120,35 @@ body:not(.hide) .cover { display: none; }
 .tbl th { background: #f3eee2; font-weight: 800; }
 .tbl td[lang="fi"] { font-weight: 800; }
 .tblw { overflow-x: auto; }
+/* practice: hear a question, pick the answer that fits (as in 100 peruslausetta) */
+.tg.go { background: var(--spruce); color: #fff; }
+.ov { position: fixed; inset: 0; z-index: 30; display: grid; place-items: center; padding: 16px; background: rgba(20, 34, 33, .72); }
+.box { width: min(560px, 100%); max-height: 100%; overflow: auto; padding: 20px; text-align: center; background: var(--paper); border: 2.5px solid var(--ink); border-radius: 20px; }
+.bh { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 6px; }
+.bh h3 { margin: 0; font: 800 1.3em var(--font-display); text-align: left; }
+.step { font-weight: 800; color: var(--muted); font-size: .85em; letter-spacing: .1em; }
+.qbar { height: 8px; border-radius: 99px; background: #eee6d6; margin: 8px 0 14px; overflow: hidden; }
+.qbar i { display: block; height: 100%; background: var(--sun); transition: width .3s; }
+.ears { display: flex; align-items: center; justify-content: center; gap: 12px; margin: 4px 0 10px; }
+.big { all: unset; cursor: pointer; width: 76px; height: 76px; border-radius: 50%; display: inline-grid; place-items: center; background: #2f5aa8; color: #fff; border: 3px solid var(--ink); box-shadow: 0 4px 0 rgba(36, 48, 58, .3); }
+.big svg { width: 36px; height: 36px; } .big.slow { width: 52px; height: 52px; background: #fff; color: #2f5aa8; } .big.slow svg { width: 26px; height: 26px; }
+.big:focus-visible, .opt:focus-visible, .pb:focus-visible { outline: 3px solid var(--sun); outline-offset: 3px; }
+.qtx { margin: 0 0 14px; font: 800 1.2em/1.3 var(--font-display); }
+.qtx.blur { filter: blur(6px); cursor: pointer; user-select: none; }
+.qtx small { display: block; font: 600 .7em var(--font-body); color: var(--muted); }
+.opts { display: grid; gap: 8px; }
+.opt { all: unset; cursor: pointer; box-sizing: border-box; padding: 10px 12px; border: 2px solid var(--ink); border-radius: 14px; background: #fff; font: 800 1em/1.3 var(--font-display);
+  text-align: left; box-shadow: 0 3px 0 rgba(36, 48, 58, .2); }
+.opt:hover { background: #fff6dd; }
+.opt small { display: block; font: 600 .8em var(--font-body); color: var(--muted); }
+.opt.right { background: #d9f0df; border-color: var(--ok); box-shadow: 0 0 0 3px var(--ok); }
+.opt.wrong { background: #f8dcda; border-color: var(--berry); box-shadow: 0 0 0 3px var(--berry); }
+.opts.done .opt { cursor: default; } .opts.done .opt:not(.right):not(.wrong) { opacity: .35; }
+.res { min-height: 1.5em; font-weight: 800; margin-top: 10px; } .res.ok { color: var(--ok); } .res.no { color: var(--berry); }
+.row2 { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; margin-top: 12px; }
+.pb { all: unset; cursor: pointer; box-sizing: border-box; padding: 8px 18px; border-radius: 999px; border: 2px solid var(--ink); background: #fff; font: 800 .95em var(--font-body); box-shadow: 0 2px 0 rgba(36, 48, 58, .25); }
+.pb.go { background: var(--sun); }
+.score { font: 800 3em var(--font-display); margin: 6px 0; }
 .foot { text-align: center; color: var(--muted); font-size: .82em; margin-top: 26px; }
 @media (max-width: 600px) {
   .bar { flex-wrap: wrap; padding: 10px 12px 6px; } .sw { width: 100%; justify-content: flex-start; margin-left: 0; }
@@ -133,10 +162,13 @@ body:not(.hide) .cover { display: none; }
     <div class="bar">
       <a class="hbtn" href="index.html" aria-label="Home" title="Home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11l8-6 8 6M6 10v9h12v-9"/></svg></a>
       <div><h1>Jutellaan!</h1><span class="sub">Questions and answers for a conversation</span></div>
-      <div class="sw"><button class="tg" id="thb" type="button" aria-pressed="true">English</button><button class="tg" id="hide" type="button" aria-pressed="false">Hide answers</button></div>
+      <div class="sw"><button class="tg" id="thb" type="button" aria-pressed="true">English</button><button class="tg" id="hide" type="button" aria-pressed="false">Hide answers</button><button class="tg go" id="prac" type="button">Practice</button></div>
     </div>
   </header>
   <main id="main"></main>
+  <div class="ov" id="ov" hidden><div class="box" role="dialog" aria-modal="true" aria-labelledby="bt">
+    <div class="bh"><h3 id="bt">Practice</h3><button class="hbtn" id="close" type="button" aria-label="Close" style="cursor:pointer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+    <div id="bx"></div></div></div>
   <ul class="tmenu" id="tmenu" hidden></ul>
   <nav class="pnav" aria-label="Topics"><button class="fb ic" id="menu" type="button" aria-label="All topics" title="All topics" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button><button class="fb ic pv" id="prev" type="button" aria-label="Previous topic" title="Previous topic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><button class="fb" id="next" type="button"><span id="nextt"></span> ›</button></nav>
   <p class="foot">The answers belong to an invented learner, Niran: change them to fit your own life. Voice: Google.</p>
@@ -346,6 +378,69 @@ document.addEventListener("click", e => {
   const c = e.target.closest(".cover"); if (c) { c.closest(".bub").classList.add("shown"); c.remove(); return; }
   const b = e.target.closest(".say"); if (b) { stop(); speak(b.dataset.s, !!b.dataset.slow, b); return; }
 });
+// ---------- practice: the question is heard (its words are blurred until tapped), and the answer that fits is picked from four ----------
+// a topic's question-answer pairs (a conversation gives its own pairs); a topic with fewer than four practises every topic, ten at random
+const first = x => Array.isArray(x[0]) ? x[0] : x;
+const pairsOf = t => t.parts.flatMap(p => p.qa ? [{ q: first(p.qa[0]), a: first(p.qa[1]) }]
+  : p.talk ? p.talk.flatMap((l, i) => l[0] === "q" && p.talk[i + 1] ? [{ q: [l[1], l[2]], a: [p.talk[i + 1][1], p.talk[i + 1][2]] }] : []) : []);
+const ALLP = T.flatMap(pairsOf);
+const shuffle = a => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; };
+let Q = null;
+function openPrac(all) {
+  stop(); const own = pairsOf(T[cur]), mine = !all && own.length >= 4;
+  $("bt").innerHTML = mine ? `Practice · <span lang="fi">${esc(T[cur].fi)}</span>` : "Practice · all topics";
+  Q = { list: mine ? shuffle(own) : shuffle(ALLP).slice(0, 10), pool: mine ? own : ALLP, i: 0, ok: 0, all: !mine };
+  $("ov").hidden = false; ask();
+}
+function closePrac() { stop(); Q = null; $("ov").hidden = true; }
+function ask() {
+  const p = Q.list[Q.i], n = Q.list.length; Q.done = false;
+  const opts = shuffle([p, ...shuffle(Q.pool.filter(o => o.a[0] !== p.a[0])).slice(0, 3)]);
+  $("bx").innerHTML = `<div class="step">${Q.i + 1} / ${n}</div><div class="qbar"><i style="width:${Q.i / n * 100}%"></i></div>
+    <div class="ears"><button class="big" type="button" data-q="hear" aria-label="Listen again">${SPK}</button><button class="big slow" type="button" data-q="slow" aria-label="Slowly">${SLOW}</button></div>
+    <p class="qtx blur" data-q="show" title="Tap to see the question"><span lang="fi">${esc(p.q[0])}</span><small>${esc(p.q[1])}</small></p>
+    <div class="opts">${opts.map(o => `<button class="opt" type="button" data-q="opt" data-a="${esc(o.a[0])}"><span lang="fi">${esc(o.a[0])}</span><small hidden>${esc(o.a[1])}</small></button>`).join("")}</div>
+    <div class="res" id="res"></div><div class="row2"><button class="pb go" type="button" data-q="next" id="nx" hidden>Next ›</button></div>`;
+  setTimeout(() => Q && speak(p.q[0]), 250);
+}
+function finish() {
+  const n = Q.list.length, msg = Q.ok === n ? "Perfect! 🎉" : Q.ok >= n * .7 ? "Well done! 👏" : "Good start, keep practising!";
+  $("bx").innerHTML = `<div class="step">Correct</div><div class="score">${Q.ok} / ${n}</div><p style="font-weight:800;font-size:1.1em;margin:0 0 14px">${msg}</p>
+    <div class="row2"><button class="pb" type="button" data-q="close">Close</button>${Q.all ? "" : `<button class="pb" type="button" data-q="all">All topics</button>`}<button class="pb go" type="button" data-q="again">Again</button></div>`;
+}
+// the same answer sounds as the other practices: a rising chime, a low double buzz
+let actx;
+function tone(notes, type, vol, len) {
+  try { actx = actx || new (window.AudioContext || window.webkitAudioContext)(); const t = actx.currentTime;
+    notes.forEach(([f, d]) => { const o = actx.createOscillator(), g = actx.createGain(), at = t + d;
+      o.type = type; o.frequency.value = f; g.gain.setValueAtTime(0, at); g.gain.linearRampToValueAtTime(vol, at + .015); g.gain.exponentialRampToValueAtTime(.001, at + len);
+      o.connect(g).connect(actx.destination); o.start(at); o.stop(at + len + .05); }); } catch (e) {}
+}
+const ding = () => tone([[784, 0], [1047, .09], [1319, .18]], "triangle", .22, .45), buzz = () => tone([[196, 0], [170, .16]], "square", .08, .15);
+$("prac").onclick = () => openPrac(false);
+$("close").onclick = closePrac;
+$("ov").addEventListener("click", e => { if (e.target === $("ov")) closePrac(); });
+addEventListener("keydown", e => { if (e.key === "Escape" && !$("ov").hidden) closePrac(); });
+$("bx").addEventListener("click", e => {
+  const b = e.target.closest("[data-q]"); if (!b || !Q) return;
+  const p = Q.list[Q.i], q = b.dataset.q;
+  if (q === "hear" || q === "slow") { stop(); speak(p.q[0], q === "slow"); }
+  else if (q === "show") b.classList.remove("blur");
+  else if (q === "opt") {
+    if (Q.done) return; Q.done = true;
+    const right = b.dataset.a === p.a[0]; if (right) Q.ok++;
+    stop(); right ? ding() : buzz();
+    $("bx").querySelector(".opts").classList.add("done"); $("bx").querySelector(".qtx").classList.remove("blur");
+    $("bx").querySelectorAll(".opt").forEach(o => { o.querySelector("small").hidden = false; if (o.dataset.a === p.a[0]) o.classList.add("right"); else if (o === b) o.classList.add("wrong"); });
+    $("res").className = "res " + (right ? "ok" : "no"); $("res").textContent = right ? "Correct! ✓" : "Not quite: the green one fits.";
+    setTimeout(() => Q && Q.list[Q.i] === p && speak(p.a[0]), 600);   // then the right answer is heard
+    $("nx").hidden = false; $("nx").focus();
+  } else if (q === "next") { stop(); ++Q.i < Q.list.length ? ask() : finish(); }
+  else if (q === "again") { Q.list = shuffle(Q.list); Q.i = 0; Q.ok = 0; ask(); }
+  else if (q === "all") openPrac(true);
+  else if (q === "close") closePrac();
+});
+
 // the topic in the address (#t3), else the one open last time
 { const h = +(location.hash.match(/^#t(\d+)$/) || [])[1]; show(h >= 1 && h <= T.length ? h - 1 : +store.get("topic") || 0); }
 </script>
