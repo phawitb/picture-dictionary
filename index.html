@@ -510,7 +510,7 @@ function showStats() {
 function start() {
   shown = null; const h = store.get("dictHistory");
   $("dres").innerHTML = h.length
-    ? `<div class="dhead"><h2>Recent</h2><button class="linkbtn" type="button" id="hclear">Clear</button></div><ul class="wlist">${h.map(wrow).join("")}</ul>`
+    ? `<div class="dhead"><h2>Recent</h2><button class="linkbtn" type="button" id="hclear">Clear</button></div><ul class="wlist">${h.map(x => wrow(x)).join("")}</ul>`
     : `<div class="dstart">Type a word in Finnish or English. Try:
     <div class="chips">${["kiitos", "talo", "koira", "house", "coffee", "happy"].map(w => `<span class="chip"><a href="#dict/${encodeURIComponent(w)}">${w}</a></span>`).join("")}</div></div>`;
   if (h.length) $("hclear").onclick = () => { store.set("dictHistory", []); start(); };
