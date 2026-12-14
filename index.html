@@ -667,21 +667,16 @@ async function wikiPic(host, title) {
   if (!pg || pg.missing || !pg.thumbnail || (pg.pageprops && "disambiguation" in pg.pageprops)) return null;
   return { src: pg.thumbnail.source, href: `https://${host}/wiki/${encodeURIComponent(pg.title)}`, cap: pg.title, alt: pg.title, site: "Wikipedia" };
 }
-// last, the first photo Wikimedia Commons finds for the meaning ("sairas" has no article picture: "sick")
-async function commonsPic(q) {
-  const d = await getJSON(`https://commons.wikimedia.org/w/api.php?action=query&format=json&formatversion=2&origin=*&generator=search&gsrnamespace=6&gsrlimit=5&gsrsearch=${encodeURIComponent(q + " filetype:bitmap")}&prop=imageinfo&iiprop=url&iiurlwidth=480`);
-  const pg = ((d && d.query && d.query.pages) || []).sort((a, b) => a.index - b.index).find(p => p.imageinfo && p.imageinfo[0].thumburl);
-  return pg ? { src: pg.imageinfo[0].thumburl, href: pg.imageinfo[0].descriptionurl, cap: "", alt: q } : null;
-}
-// a noun: its Wikipedia article (Finnish, then English); any other word (sairas = "sick, ill") would land on a namesake
-// article (the river Ill), so it goes straight to a Commons search for its first meanings together
-async function webPhoto(fi, en, noun) {
-  const ms = (en || "").split(/\s*[,;(]\s*/).map(x => x.replace(/^(a|an|the|to)\s+/i, "").replace(/[)\s]+$/, "")).filter(Boolean);
-  if (noun) {
-    const a = fi && await wikiPic("fi.wikipedia.org", fi).catch(() => null) || ms[0] && await wikiPic("en.wikipedia.org", ms[0]).catch(() => null);
-    if (a) return a;
-  }
-  return ms.length ? commonsPic(ms.slice(0, 2).join(" ")).catch(() => null) : null;
+// a picture only where it is likely right (a wrong picture teaches the wrong word, no picture does not):
+// first English Wiktionary's own picture for the meaning (chosen for that sense: "kuusi" -> spruce, "iloinen" -> happy),
+// then, for a noun only, its Wikipedia article (Finnish, then English); a search by keyword is too often off, so none.
+// Only nouns and adjectives borrow a picture: "alas" (adverb, "down") would get the down feather
+async function webPhoto(fi, en, pos) {
+  const noun = /noun/i.test(pos); if (!noun && !/adjective/i.test(pos)) return null;
+  const ms = (en || "").split(/\s*[,;(]\s*/).map(x => x.replace(/^(a|an|the|to)\s+/i, "").replace(/[)\s]+$/, "")).filter(x => x && !/\s/.test(x));
+  const a = ms[0] && fold(ms[0]) !== fold(fi) && await photo(ms[0], "en").catch(() => null);
+  if (a || !noun) return a || null;
+  return fi && await wikiPic("fi.wikipedia.org", fi).catch(() => null) || ms[0] && wikiPic("en.wikipedia.org", ms[0]).catch(() => null) || null;
 }
 const photoFig = x => `<figure class="photo"><img src="${esc(x.src)}" alt="${esc(x.alt)}" loading="lazy"><figcaption>${esc(x.cap)}${x.cap ? " · " : ""}<a href="${esc(x.href)}" target="_blank" rel="noopener">${x.site || "Wikimedia Commons"}</a></figcaption></figure>`;
 // example sentences from Tatoeba (CC BY 2.0 FR): short ones that really contain the word (or a form of it), each with its translation
@@ -852,11 +847,11 @@ async function lookup(w, box, only) {
   // and with neither, a picture from Wikipedia
   // the first real meaning: not "past participle of väsyä" when a later one says "tired"
   const gloss = l => { if (l === "fi") return fi.flatMap(p => p.definitions).map(d => text(clean(d.definition)).replace(/\[[^\]]*\]|\([^)]*\)/g, "").trim()).find(g => g && !/\bof\b/.test(g)) || ""; const h = heads.find(x => x.l === l); return h ? h.g : ""; };
-  const noun = ps => !!(ps && ps[0] && /noun/i.test(ps[0].partOfSpeech));   // mainly a noun: sairas is first "ill, sick", only then "a sick person"
+  const pos = ps => ps && ps[0] ? ps[0].partOfSpeech : "";   // what it mainly is: sairas is first "ill, sick" (adjective), only then "a sick person"
   for (const l of ["fi", "en"]) {
     const box = res.querySelector(`.media[data-l="${l}"]`); if (!box) continue;
     photo(title, l).catch(() => null).then(x => x || (box.querySelector(".kuva") ? null
-      : l === "fi" ? webPhoto(baseForm(fi) || title, gloss("fi"), noun(fi)) : webPhoto("", title, noun(got && got.d.en))))
+      : l === "fi" ? webPhoto(baseForm(fi) || title, gloss("fi"), pos(fi)) : webPhoto("", title, pos(got && got.d.en))))
       .then(x => { if (x && live()) box.innerHTML = photoFig(x); }).catch(() => {});
   }
   // nothing found: perhaps typed without ä / ö ("aanella" -> "äänellä")
