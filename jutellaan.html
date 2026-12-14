@@ -109,9 +109,10 @@ body.noth .th { display: none; }
 .say svg { width: 14px; height: 14px; }
 .say.on { background: var(--sun); color: var(--ink); }
 /* play the whole topic, line by line */
-.pall { all: unset; cursor: pointer; box-sizing: border-box; flex: none; align-self: center; margin-left: auto; width: 42px; height: 42px; border-radius: 50%;
+.pall { all: unset; cursor: pointer; box-sizing: border-box; flex: none; align-self: center; margin-left: auto; width: 34px; height: 34px; border-radius: 50%;
   display: grid; place-items: center; background: var(--spruce); color: #fff; border: 2px solid var(--ink); box-shadow: 0 3px 0 rgba(36, 48, 58, .25); }
-.pall svg { width: 20px; height: 20px; }
+.pall svg { width: 17px; height: 17px; }
+.pall + .tg.go { margin-left: 0; }
 .pall.on { background: var(--berry); }
 .pall:focus-visible { outline: 3px solid var(--sun); outline-offset: 2px; }
 .btns { display: flex; gap: 4px; flex: none; margin-left: auto; padding-left: 4px; }
@@ -205,7 +206,7 @@ body:not(.hide) .cover { display: none; }
     <div class="bar">
       <a class="hbtn" href="index.html" aria-label="Home" title="Home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11l8-6 8 6M6 10v9h12v-9"/></svg></a>
       <div><h1>Jutellaan!</h1><span class="sub">Questions and answers for a conversation</span></div>
-      <div class="sw"><button class="tg" id="thb" type="button" aria-pressed="true">English</button><button class="tg" id="hide" type="button" aria-pressed="false">Hide answers</button><button class="tg go" id="prac" type="button">Practice</button></div>
+      <div class="sw"><button class="tg" id="thb" type="button" aria-pressed="true">English</button><button class="tg" id="hide" type="button" aria-pressed="false">Hide answers</button><button class="pall" id="pall" type="button" aria-label="Play the whole topic" title="Play the whole topic"></button><button class="tg go" id="prac" type="button">Practice</button></div>
     </div>
   </header>
   <main id="main"></main>
@@ -374,7 +375,7 @@ function part(p) {
   return "";
 }
 const $ = id => document.getElementById(id);
-$("main").innerHTML = T.map((t, i) => `<section id="t${i + 1}" hidden><h2><span class="n">${i + 1}.</span>${icon(i)}<span lang="fi">${esc(t.fi)}</span><span class="th">${esc(t.en)}</span><button class="pall" type="button" aria-label="Play the whole topic" title="Play the whole topic">${PLAY}</button></h2>${t.lead ? `<p class="lead th">${esc(t.lead)}</p>` : ""}<div class="cards">${t.parts.map(part).join("")}</div></section>`).join("");
+$("main").innerHTML = T.map((t, i) => `<section id="t${i + 1}" hidden><h2><span class="n">${i + 1}.</span>${icon(i)}<span lang="fi">${esc(t.fi)}</span><span class="th">${esc(t.en)}</span></h2>${t.lead ? `<p class="lead th">${esc(t.lead)}</p>` : ""}<div class="cards">${t.parts.map(part).join("")}</div></section>`).join("");
 
 // ---------- one topic at a time, picked as in 100 peruslausetta: ≡ lists them all, ‹ goes back, the next one is named at the right ----------
 let cur = 0;
@@ -410,12 +411,12 @@ toggle("hide", "hide", store.get("hide") === "1");
 // ---------- sound: Google's voice through api/tts (Safari plays it); the browser's own voice if that fails (offline) ----------
 const player = new Audio();
 // the whole topic: every Finnish line in turn (the normal-speed buttons), until it ends or something else is played
-let runAll = null;
+let runAll = null; $("pall").innerHTML = PLAY;
 function endAll() { if (!runAll) return; runAll.classList.remove("on"); runAll.innerHTML = PLAY; runAll.setAttribute("aria-label", "Play the whole topic"); runAll = null; }
 async function playAll(b) {
   if (runAll === b) return stop();
   stop(); runAll = b; b.classList.add("on"); b.innerHTML = STOPI; b.setAttribute("aria-label", "Stop");
-  for (const x of b.closest("section").querySelectorAll(".say:not(.slow)")) {
+  for (const x of document.querySelectorAll("#main section:not([hidden]) .say:not(.slow)")) {
     if (runAll !== b) return;
     x.scrollIntoView({ block: "center", behavior: "smooth" });
     await speak(x.dataset.s, false, x);
