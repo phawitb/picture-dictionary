@@ -22,7 +22,7 @@ document.addEventListener("touchmove", e => { if (e.touches.length > 1) e.preven
 <style>
 /* Jutellaan!: a speaking test (or any first conversation) in nine topics. Each card is one question and its answer, as a
    chat: the teacher on the left, you on the right. Every Finnish line has its sound (Google's voice, api/tts; normal and slow).
-   "Hide answers" covers your side to practise; "Thai" shows or hides the translations. The answers are an invented person's. */
+   "Hide answers" covers your side to practise; "English" shows or hides the translations. The answers are an invented person's. */
 :root {
   color-scheme: light;
   --paper: #fffdf8; --card: #fffaf0; --line: #e6dccb;
@@ -121,7 +121,7 @@ body:not(.hide) .cover { display: none; }
     <div class="bar">
       <a class="hbtn" href="index.html" aria-label="Home" title="Home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11l8-6 8 6M6 10v9h12v-9"/></svg></a>
       <div><h1>Jutellaan!</h1><span class="sub">Questions and answers for a conversation</span></div>
-      <div class="sw"><button class="tg" id="thb" type="button" aria-pressed="true">ภาษาไทย</button><button class="tg" id="hide" type="button" aria-pressed="false">Hide answers</button></div>
+      <div class="sw"><button class="tg" id="thb" type="button" aria-pressed="true">English</button><button class="tg" id="hide" type="button" aria-pressed="false">Hide answers</button></div>
     </div>
     <nav class="chips" id="chips" aria-label="Topics"></nav>
   </header>
@@ -129,108 +129,108 @@ body:not(.hide) .cover { display: none; }
   <p class="foot">The answers belong to an invented learner, Niran: change them to fit your own life. Voice: Google.</p>
 </div>
 <script>
-// ---------- the lesson. Lines: [Finnish, Thai]; a line may have alternatives: [[fi, th], [fi, th]] said "or" ----------
+// ---------- the lesson. Lines: [Finnish, English]; a line may have alternatives: [[fi, en], [fi, en]] said "or" ----------
 // kinds: qa (question -> answer), talk (a whole conversation), speech (a long answer), list (phrases), table, tip
 const T = [
-  { fi: "Esittely", th: "แนะนำตัว", en: "Introducing yourself", parts: [
-    { qa: [["Kuka sinä olet?", "คุณคือใคร"], ["Minä olen Niran.", "ผมชื่อนิรันดร์"]] },
-    { qa: [["Mikä sinun nimesi on?", "คุณชื่ออะไร"], ["Minun nimeni on Niran Suksai.", "ผมชื่อนิรันดร์ สุขใส"]] },
-    { qa: [["Mistä olet kotoisin?", "คุณมาจากไหน / บ้านเกิดอยู่ที่ไหน"], ["Olen kotoisin Thaimaasta, Chiang Maista.", "ผมมาจากประเทศไทย จากเชียงใหม่"]] },
-    { qa: [["Mikä sinun kansalaisuutesi on?", "คุณมีสัญชาติอะไร"], ["Olen thaimaalainen.", "ผมเป็นคนไทย"]] },
-    { qa: [["Missä asut?", "คุณอาศัยอยู่ที่ไหน"], ["Asun Tampereella, Hervannassa.", "ผมอยู่ที่ตัมเปเร ย่านแฮร์วันตา"]] },
-    { qa: [[["Minkä ikäinen olet?", "คุณอายุเท่าไร"], ["Kuinka vanha olet?", "คุณอายุเท่าไร"]], ["Olen kolmekymmentäkaksi vuotta vanha.", "ผมอายุ 32 ปี"]] },
-    { qa: [["Mitä kieliä puhut?", "คุณพูดภาษาอะไรบ้าง"], ["Puhun thaita, englantia ja vähän suomea.", "ผมพูดภาษาไทย อังกฤษ และฟินแลนด์ได้นิดหน่อย"]] },
-    { qa: [["Mitä teet työksesi?", "คุณทำงานอะไร"], ["Olen insinööri. Työskentelen IT-yrityksessä.", "ผมเป็นวิศวกร ทำงานที่บริษัทไอที"]] },
-    { qa: [["Mitä opiskelet?", "คุณเรียนอะไร"], ["Opiskelen suomea kielikurssilla.", "ผมเรียนภาษาฟินแลนด์ที่คอร์สภาษา"]] },
-    { qa: [["Miksi opiskelet suomea?", "ทำไมคุณเรียนภาษาฟินแลนด์"], ["Opiskelen suomea, koska asun Suomessa.", "ผมเรียนภาษาฟินแลนด์เพราะผมอยู่ฟินแลนด์"]] },
-    { tip: "จำความแตกต่างนี้", rows: [["Olen Thaimaasta.", "ผมมาจากประเทศไทย"], ["Olen thaimaalainen.", "ผมเป็นคนไทย"], ["Asun Suomessa.", "ผมอาศัยอยู่ในฟินแลนด์"]] },
+  { fi: "Esittely", en: "Introducing yourself", parts: [
+    { qa: [["Kuka sinä olet?", "Who are you?"], ["Minä olen Niran.", "I am Niran."]] },
+    { qa: [["Mikä sinun nimesi on?", "What is your name?"], ["Minun nimeni on Niran Suksai.", "My name is Niran Suksai."]] },
+    { qa: [["Mistä olet kotoisin?", "Where are you from?"], ["Olen kotoisin Thaimaasta, Chiang Maista.", "I am from Thailand, from Chiang Mai."]] },
+    { qa: [["Mikä sinun kansalaisuutesi on?", "What is your nationality?"], ["Olen thaimaalainen.", "I am Thai."]] },
+    { qa: [["Missä asut?", "Where do you live?"], ["Asun Tampereella, Hervannassa.", "I live in Tampere, in Hervanta."]] },
+    { qa: [[["Minkä ikäinen olet?", "How old are you?"], ["Kuinka vanha olet?", "How old are you?"]], ["Olen kolmekymmentäkaksi vuotta vanha.", "I am 32 years old."]] },
+    { qa: [["Mitä kieliä puhut?", "What languages do you speak?"], ["Puhun thaita, englantia ja vähän suomea.", "I speak Thai, English and a little Finnish."]] },
+    { qa: [["Mitä teet työksesi?", "What do you do for a living?"], ["Olen insinööri. Työskentelen IT-yrityksessä.", "I am an engineer. I work at an IT company."]] },
+    { qa: [["Mitä opiskelet?", "What do you study?"], ["Opiskelen suomea kielikurssilla.", "I study Finnish on a language course."]] },
+    { qa: [["Miksi opiskelet suomea?", "Why do you study Finnish?"], ["Opiskelen suomea, koska asun Suomessa.", "I study Finnish because I live in Finland."]] },
+    { tip: "Remember the difference", rows: [["Olen Thaimaasta.", "I am from Thailand."], ["Olen thaimaalainen.", "I am Thai."], ["Asun Suomessa.", "I live in Finland."]] },
   ] },
-  { fi: "Perhe", th: "ครอบครัว", en: "Family", parts: [
-    { qa: [["Onko sinulla perhettä?", "คุณมีครอบครัวไหม"], ["Kyllä, minulla on vaimo ja poika.", "มีครับ ผมมีภรรยาและลูกชาย"]] },
-    { qa: [["Onko sinulla lapsia?", "คุณมีลูกไหม"], ["Kyllä, minulla on yksi poika.", "มีครับ ผมมีลูกชายหนึ่งคน"]] },
-    { qa: [["Minkä ikäinen sinun poikasi on?", "ลูกชายคุณอายุเท่าไร"], ["Hän on viisi vuotta vanha.", "เขาอายุห้าขวบ"]] },
-    { qa: [["Onko sinulla sisaruksia?", "คุณมีพี่น้องไหม"], [["Minulla on kaksi siskoa.", "ผมมีพี่สาวหรือน้องสาวสองคน"], ["Minulla ei ole sisaruksia.", "ผมไม่มีพี่น้อง"]]] },
-    { qa: [["Millainen sinun perheesi on?", "ครอบครัวของคุณเป็นอย่างไร"], ["Minun perheeni on pieni.", "ครอบครัวของผมเป็นครอบครัวเล็ก"]] },
-    { tip: "มี / ไม่มี", rows: [["Minulla on…", "ผมมี…"], ["Minulla ei ole…", "ผมไม่มี…"], ["Minulla ei ole lemmikkiä.", "ผมไม่มีสัตว์เลี้ยง"]] },
+  { fi: "Perhe", en: "Family", parts: [
+    { qa: [["Onko sinulla perhettä?", "Do you have a family?"], ["Kyllä, minulla on vaimo ja poika.", "Yes, I have a wife and a son."]] },
+    { qa: [["Onko sinulla lapsia?", "Do you have children?"], ["Kyllä, minulla on yksi poika.", "Yes, I have one son."]] },
+    { qa: [["Minkä ikäinen sinun poikasi on?", "How old is your son?"], ["Hän on viisi vuotta vanha.", "He is five years old."]] },
+    { qa: [["Onko sinulla sisaruksia?", "Do you have brothers or sisters?"], [["Minulla on kaksi siskoa.", "I have two sisters."], ["Minulla ei ole sisaruksia.", "I have no brothers or sisters."]]] },
+    { qa: [["Millainen sinun perheesi on?", "What is your family like?"], ["Minun perheeni on pieni.", "My family is small."]] },
+    { tip: "I have / I don't have", rows: [["Minulla on…", "I have…"], ["Minulla ei ole…", "I don't have…"], ["Minulla ei ole lemmikkiä.", "I don't have a pet."]] },
   ] },
-  { fi: "Koti ja asunto", th: "บ้านและห้อง", en: "Home", lead: "เลือกคำตอบให้ตรงกับบ้านจริงของคุณ", parts: [
-    { qa: [["Millaisessa asunnossa asut?", "คุณอยู่บ้าน/ห้องพักแบบไหน"], ["Asun kerrostaloasunnossa.", "ผมอยู่ในอพาร์ตเมนต์"]] },
-    { qa: [["Millainen sinun asuntosi on?", "ที่พักของคุณเป็นอย่างไร"], ["Asuntoni on pieni mutta valoisa.", "ที่พักของผมเล็กแต่สว่าง"]] },
-    { qa: [["Kuinka monta huonetta asunnossasi on?", "ที่พักคุณมีกี่ห้อง"], ["Asunnossani on kaksi huonetta ja keittiö.", "ที่พักผมมีสองห้องและห้องครัว"]] },
-    { qa: [["Mitä sinun makuuhuoneessasi on?", "ห้องนอนคุณมีอะไรบ้าง"], ["Makuuhuoneessani on sänky, pöytä ja vaatekaappi.", "ห้องนอนผมมีเตียง โต๊ะ และตู้เสื้อผ้า"]] },
-    { qa: [["Onko asunnossasi sauna?", "ที่พักคุณมีซาวน่าไหม"], ["Ei, asunnossani ei ole saunaa.", "ไม่มีครับ ที่พักผมไม่มีซาวน่า"]] },
-    { qa: [["Missä pöytä on?", "โต๊ะอยู่ที่ไหน"], ["Pöytä on ikkunan vieressä.", "โต๊ะอยู่ข้างหน้าต่าง"]] },
-    { tip: "คำบอกตำแหน่ง", table: [["Finnish", "ไทย", "ตัวอย่าง"],
-      ["vieressä", "ข้าง ๆ", ["Tuoli on pöydän vieressä.", "เก้าอี้อยู่ข้างโต๊ะ"]],
-      ["edessä", "ข้างหน้า", ["Olen kirjaston edessä.", "ผมอยู่หน้าห้องสมุด"]],
-      ["takana", "ข้างหลัง", ["Laukku on tuolin takana.", "กระเป๋าอยู่หลังเก้าอี้"]],
-      ["päällä", "บน", ["Kirja on pöydän päällä.", "หนังสืออยู่บนโต๊ะ"]],
-      ["alla", "ใต้", ["Laukku on pöydän alla.", "กระเป๋าอยู่ใต้โต๊ะ"]]] },
-    { tip: "ระวัง: มี / ไม่มี", rows: [["Makuuhuoneessa on sänky.", "ในห้องนอนมีเตียง"], ["Makuuhuoneessa ei ole sänkyä.", "ในห้องนอนไม่มีเตียง (sänky → sänkyä)"]] },
+  { fi: "Koti ja asunto", en: "Home", lead: "Change the answers to fit your own home.", parts: [
+    { qa: [["Millaisessa asunnossa asut?", "What kind of home do you live in?"], ["Asun kerrostaloasunnossa.", "I live in a flat in an apartment building."]] },
+    { qa: [["Millainen sinun asuntosi on?", "What is your home like?"], ["Asuntoni on pieni mutta valoisa.", "My home is small but bright."]] },
+    { qa: [["Kuinka monta huonetta asunnossasi on?", "How many rooms are there in your home?"], ["Asunnossani on kaksi huonetta ja keittiö.", "My home has two rooms and a kitchen."]] },
+    { qa: [["Mitä sinun makuuhuoneessasi on?", "What is in your bedroom?"], ["Makuuhuoneessani on sänky, pöytä ja vaatekaappi.", "In my bedroom there is a bed, a table and a wardrobe."]] },
+    { qa: [["Onko asunnossasi sauna?", "Is there a sauna in your home?"], ["Ei, asunnossani ei ole saunaa.", "No, there is no sauna in my home."]] },
+    { qa: [["Missä pöytä on?", "Where is the table?"], ["Pöytä on ikkunan vieressä.", "The table is next to the window."]] },
+    { tip: "Where things are", table: [["Finnish", "English", "Example"],
+      ["vieressä", "next to", ["Tuoli on pöydän vieressä.", "The chair is next to the table."]],
+      ["edessä", "in front of", ["Olen kirjaston edessä.", "I am in front of the library."]],
+      ["takana", "behind", ["Laukku on tuolin takana.", "The bag is behind the chair."]],
+      ["päällä", "on (top of)", ["Kirja on pöydän päällä.", "The book is on the table."]],
+      ["alla", "under", ["Laukku on pöydän alla.", "The bag is under the table."]]] },
+    { tip: "Careful: there is / there isn't", rows: [["Makuuhuoneessa on sänky.", "There is a bed in the bedroom."], ["Makuuhuoneessa ei ole sänkyä.", "There is no bed in the bedroom. (sänky → sänkyä)"]] },
   ] },
-  { fi: "Tavallinen päivä", th: "กิจวัตรและเวลา", en: "A normal day", lead: "ตัวเลขเวลาในคำตอบเป็นตัวอย่างสำหรับฝึก", parts: [
-    { qa: [[["Monelta heräät?", "คุณตื่นกี่โมง"], ["Mihin aikaan heräät?", "คุณตื่นกี่โมง"]], ["Herään yleensä kuudelta.", "ปกติผมตื่นหกโมง"]] },
-    { qa: [["Mitä teet aamulla?", "ตอนเช้าคุณทำอะไร"], ["Syön aamupalaa ja juon kahvia.", "ผมกินอาหารเช้าและดื่มกาแฟ"]] },
-    { qa: [["Mitä syöt aamupalaksi?", "คุณกินอะไรเป็นอาหารเช้า"], ["Syön puuroa ja leipää.", "ผมกินโจ๊กข้าวโอ๊ตและขนมปัง"]] },
-    { qa: [["Monelta menet töihin?", "คุณไปทำงานกี่โมง"], ["Menen töihin kahdeksalta.", "ผมไปทำงานแปดโมง"]] },
-    { qa: [["Millä menet töihin?", "คุณไปทำงานด้วยอะไร"], ["Menen töihin bussilla.", "ผมนั่งรถเมล์ไปทำงาน"]] },
-    { qa: [["Missä syöt lounasta?", "คุณกินอาหารกลางวันที่ไหน"], ["Syön lounasta työpaikalla.", "ผมกินอาหารกลางวันที่ที่ทำงาน"]] },
-    { qa: [["Monelta syöt lounasta?", "คุณกินอาหารกลางวันกี่โมง"], ["Syön lounasta kello yksitoista.", "ผมกินอาหารกลางวันสิบเอ็ดโมง"]] },
-    { qa: [["Mitä teet työn jälkeen?", "คุณทำอะไรหลังเลิกงาน"], ["Työn jälkeen menen kotiin ja teen ruokaa.", "หลังเลิกงานผมกลับบ้านและทำอาหาร"]] },
-    { qa: [["Mitä teet illalla?", "ตอนเย็นคุณทำอะไร"], ["Opiskelen suomea ja katson televisiota.", "ผมเรียนภาษาฟินแลนด์และดูทีวี"]] },
-    { qa: [["Monelta menet nukkumaan?", "คุณเข้านอนกี่โมง"], ["Menen nukkumaan kymmeneltä illalla.", "ผมเข้านอนสี่ทุ่ม"]] },
-    { tip: "“ตอนนี้กี่โมง” กับ “ทำสิ่งนั้นกี่โมง”", table: [["Mitä kello on? ตอนนี้กี่โมง", "Monelta…? ทำกี่โมง"],
-      [["Kello on kuusi.", "ตอนนี้หกโมง"], ["Herään kuudelta.", "ผมตื่นตอนหกโมง"]],
-      [["Kello on puoli seitsemän.", "ตอนนี้หกโมงครึ่ง"], ["Herään puoli seitsemältä.", "ผมตื่นหกโมงครึ่ง"]],
-      [["Kello on varttia yli kuusi.", "ตอนนี้หกโมงสิบห้า"], ["Herään varttia yli kuusi.", "ผมตื่นหกโมงสิบห้า"]],
-      [["Kello on varttia vaille seitsemän.", "ตอนนี้หกโมงสี่สิบห้า"], ["Herään varttia vaille seitsemän.", "ผมตื่นหกโมงสี่สิบห้า"]]],
-      note: ["ถ้านึกคำผันไม่ทัน ใช้แบบตัวเลขได้:", ["Herään kello kuusi kolmekymmentä.", "ผมตื่น 06:30 น."]] },
+  { fi: "Tavallinen päivä", en: "A normal day", lead: "The times in the answers are only examples.", parts: [
+    { qa: [[["Monelta heräät?", "What time do you wake up?"], ["Mihin aikaan heräät?", "What time do you wake up?"]], ["Herään yleensä kuudelta.", "I usually wake up at six."]] },
+    { qa: [["Mitä teet aamulla?", "What do you do in the morning?"], ["Syön aamupalaa ja juon kahvia.", "I eat breakfast and drink coffee."]] },
+    { qa: [["Mitä syöt aamupalaksi?", "What do you eat for breakfast?"], ["Syön puuroa ja leipää.", "I eat porridge and bread."]] },
+    { qa: [["Monelta menet töihin?", "What time do you go to work?"], ["Menen töihin kahdeksalta.", "I go to work at eight."]] },
+    { qa: [["Millä menet töihin?", "How do you get to work?"], ["Menen töihin bussilla.", "I go to work by bus."]] },
+    { qa: [["Missä syöt lounasta?", "Where do you eat lunch?"], ["Syön lounasta työpaikalla.", "I eat lunch at work."]] },
+    { qa: [["Monelta syöt lounasta?", "What time do you eat lunch?"], ["Syön lounasta kello yksitoista.", "I eat lunch at eleven o'clock."]] },
+    { qa: [["Mitä teet työn jälkeen?", "What do you do after work?"], ["Työn jälkeen menen kotiin ja teen ruokaa.", "After work I go home and cook."]] },
+    { qa: [["Mitä teet illalla?", "What do you do in the evening?"], ["Opiskelen suomea ja katson televisiota.", "I study Finnish and watch TV."]] },
+    { qa: [["Monelta menet nukkumaan?", "What time do you go to bed?"], ["Menen nukkumaan kymmeneltä illalla.", "I go to bed at ten in the evening."]] },
+    { tip: "“What time is it?” and “At what time?”", table: [["Mitä kello on? What time is it?", "Monelta…? At what time…?"],
+      [["Kello on kuusi.", "It is six o'clock."], ["Herään kuudelta.", "I wake up at six."]],
+      [["Kello on puoli seitsemän.", "It is half past six."], ["Herään puoli seitsemältä.", "I wake up at half past six."]],
+      [["Kello on varttia yli kuusi.", "It is a quarter past six."], ["Herään varttia yli kuusi.", "I wake up at a quarter past six."]],
+      [["Kello on varttia vaille seitsemän.", "It is a quarter to seven."], ["Herään varttia vaille seitsemän.", "I wake up at a quarter to seven."]]],
+      note: ["If the right form doesn't come to mind, say the numbers:", ["Herään kello kuusi kolmekymmentä.", "I wake up at 6:30."]] },
   ] },
-  { fi: "Vapaa-aika ja ruoka", th: "เวลาว่าง อาหาร และความชอบ", en: "Free time and food", parts: [
-    { qa: [["Mitä teet vapaa-ajalla?", "เวลาว่างคุณทำอะไร"], ["Vapaa-ajalla teen ruokaa ja kuuntelen musiikkia.", "เวลาว่างผมทำอาหารและฟังเพลง"]] },
-    { qa: [["Mitä harrastat?", "คุณมีงานอดิเรกอะไร"], ["Harrastan uintia.", "ผมว่ายน้ำเป็นงานอดิเรก"]] },
-    { qa: [["Mitä teet viikonloppuna?", "สุดสัปดาห์คุณทำอะไร"], ["Käyn kaupassa ja vietän aikaa perheen kanssa.", "ผมไปซื้อของและใช้เวลากับครอบครัว"]] },
-    { qa: [["Mistä ruoasta pidät?", "คุณชอบอาหารอะไร"], ["Pidän thaimaalaisesta ruoasta.", "ผมชอบอาหารไทย"]] },
-    { qa: [["Juotko kahvia?", "คุณดื่มกาแฟไหม"], [["Kyllä, juon kahvia aamulla.", "ดื่มครับ ผมดื่มตอนเช้า"], ["En juo kahvia.", "ผมไม่ดื่มกาแฟ"]]] },
-    { qa: [["Pidätkö suomen kielestä?", "คุณชอบภาษาฟินแลนด์ไหม"], ["Kyllä. Suomen kieli on kiinnostava mutta vaikea.", "ชอบครับ ภาษาฟินแลนด์น่าสนใจแต่ยาก"]] },
-    { tip: "อาจารย์อาจถามต่อว่า Miksi? (ทำไม) ให้ตอบด้วย koska (เพราะว่า)", rows: [["Miksi?", "ทำไม"], ["Pidän thaimaalaisesta ruoasta, koska se on hyvää.", "ผมชอบอาหารไทยเพราะมันอร่อย"]] },
+  { fi: "Vapaa-aika ja ruoka", en: "Free time, food and likes", parts: [
+    { qa: [["Mitä teet vapaa-ajalla?", "What do you do in your free time?"], ["Vapaa-ajalla teen ruokaa ja kuuntelen musiikkia.", "In my free time I cook and listen to music."]] },
+    { qa: [["Mitä harrastat?", "What are your hobbies?"], ["Harrastan uintia.", "My hobby is swimming."]] },
+    { qa: [["Mitä teet viikonloppuna?", "What do you do at the weekend?"], ["Käyn kaupassa ja vietän aikaa perheen kanssa.", "I go shopping and spend time with my family."]] },
+    { qa: [["Mistä ruoasta pidät?", "What food do you like?"], ["Pidän thaimaalaisesta ruoasta.", "I like Thai food."]] },
+    { qa: [["Juotko kahvia?", "Do you drink coffee?"], [["Kyllä, juon kahvia aamulla.", "Yes, I drink coffee in the morning."], ["En juo kahvia.", "I don't drink coffee."]]] },
+    { qa: [["Pidätkö suomen kielestä?", "Do you like the Finnish language?"], ["Kyllä. Suomen kieli on kiinnostava mutta vaikea.", "Yes. Finnish is interesting but difficult."]] },
+    { tip: "The teacher may ask Miksi? (why?): answer with koska (because)", rows: [["Miksi?", "Why?"], ["Pidän thaimaalaisesta ruoasta, koska se on hyvää.", "I like Thai food because it is good."]] },
   ] },
-  { fi: "Mihin, missä, mistä", th: "ไปไหน อยู่ไหน มาจากไหน", en: "Where to, where, where from", lead: "สามคำนี้ต้องฟังแยกให้ออก เพราะคำตอบผันต่างกัน", parts: [
-    { qa: [["Mihin menet?", "คุณกำลังไปไหน"], ["Menen kirjastoon.", "ผมไปห้องสมุด"]] },
-    { qa: [["Missä olet?", "คุณอยู่ที่ไหน"], ["Olen kirjastossa.", "ผมอยู่ห้องสมุด"]] },
-    { qa: [["Mistä tulet?", "คุณมาจากไหน"], ["Tulen kirjastosta.", "ผมมาจากห้องสมุด"]] },
-    { qa: [["Missä käyt?", "คุณไปทำธุระที่ไหน"], ["Käyn kaupassa.", "ผมไปซื้อของที่ร้าน"]] },
-    { qa: [["Kuinka usein käyt kaupassa?", "คุณไปซื้อของบ่อยแค่ไหน"], ["Käyn kaupassa kaksi kertaa viikossa.", "ผมไปซื้อของสัปดาห์ละสองครั้ง"]] },
-    { tip: "ฝึกสถานที่เป็นชุด", table: [["", "ไปที่… Menen…", "อยู่ที่… Olen…", "มาจาก… Tulen…"],
-      ["บ้าน", "kotiin", "kotona", "kotoa"], ["ร้านค้า", "kauppaan", "kaupassa", "kaupasta"], ["ห้องสมุด", "kirjastoon", "kirjastossa", "kirjastosta"],
-      ["โรงเรียน", "kouluun", "koulussa", "koulusta"], ["ที่ทำงาน", "töihin", "töissä", "töistä"]] },
+  { fi: "Mihin, missä, mistä", en: "Where to, where, where from", lead: "Listen for these three words: each one needs a different ending in the answer.", parts: [
+    { qa: [["Mihin menet?", "Where are you going?"], ["Menen kirjastoon.", "I am going to the library."]] },
+    { qa: [["Missä olet?", "Where are you?"], ["Olen kirjastossa.", "I am at the library."]] },
+    { qa: [["Mistä tulet?", "Where are you coming from?"], ["Tulen kirjastosta.", "I am coming from the library."]] },
+    { qa: [["Missä käyt?", "Where do you go (and come back)?"], ["Käyn kaupassa.", "I go to the shop."]] },
+    { qa: [["Kuinka usein käyt kaupassa?", "How often do you go to the shop?"], ["Käyn kaupassa kaksi kertaa viikossa.", "I go to the shop twice a week."]] },
+    { tip: "Places in sets of three", table: [["", "to… Menen…", "at… Olen…", "from… Tulen…"],
+      ["home", "kotiin", "kotona", "kotoa"], ["shop", "kauppaan", "kaupassa", "kaupasta"], ["library", "kirjastoon", "kirjastossa", "kirjastosta"],
+      ["school", "kouluun", "koulussa", "koulusta"], ["work", "töihin", "töissä", "töistä"]] },
   ] },
-  { fi: "Tapaamisen sopiminen", th: "นัดหมาย", en: "Making a date", lead: "ฝึกทั้งการตอบรับและการเสนอเวลาใหม่", parts: [
-    { talk: [["q", "Haluatko mennä kahville?", "อยากไปดื่มกาแฟไหม"], ["a", "Joo, mielelläni. Milloin?", "ครับ ยินดีเลย เมื่อไรครับ"],
-      ["q", "Sopiiko sinulle tiistaina kello kaksi?", "วันอังคารบ่ายสองคุณสะดวกไหม"],
-      ["a", "Valitettavasti en pääse silloin, koska olen töissä. Sopiiko kello neljä?", "เสียดายครับ ตอนนั้นผมไปไม่ได้เพราะทำงานอยู่ สี่โมงเย็นสะดวกไหมครับ"],
-      ["q", "Kyllä, sopii. Missä tavataan?", "ได้ สะดวก เจอกันที่ไหนดี"], ["a", "Tavataan kahvilan edessä.", "เจอกันหน้าร้านกาแฟครับ"],
-      ["q", "Selvä. Nähdään tiistaina!", "ตกลง แล้วเจอกันวันอังคาร"], ["a", "Nähdään!", "แล้วเจอกันครับ"]] },
-    { tip: "วลีสำคัญ", rows: [["Minulle sopii.", "ผมสะดวก"], ["Minulle ei sovi.", "ผมไม่สะดวก"], ["En pääse silloin.", "ตอนนั้นผมไปไม่ได้"],
-      ["Entä keskiviikkona?", "แล้ววันพุธล่ะ"], ["Mihin aikaan?", "กี่โมง"], ["Missä tavataan?", "เจอกันที่ไหน"]] },
+  { fi: "Tapaamisen sopiminen", en: "Making a date", lead: "Practise saying yes, and suggesting another time.", parts: [
+    { talk: [["q", "Haluatko mennä kahville?", "Do you want to go for a coffee?"], ["a", "Joo, mielelläni. Milloin?", "Yes, I'd love to. When?"],
+      ["q", "Sopiiko sinulle tiistaina kello kaksi?", "Does Tuesday at two o'clock suit you?"],
+      ["a", "Valitettavasti en pääse silloin, koska olen töissä. Sopiiko kello neljä?", "Unfortunately I can't make it then, because I'm at work. Is four o'clock OK?"],
+      ["q", "Kyllä, sopii. Missä tavataan?", "Yes, that's fine. Where shall we meet?"], ["a", "Tavataan kahvilan edessä.", "Let's meet in front of the café."],
+      ["q", "Selvä. Nähdään tiistaina!", "OK. See you on Tuesday!"], ["a", "Nähdään!", "See you!"]] },
+    { tip: "Useful phrases", rows: [["Minulle sopii.", "That suits me."], ["Minulle ei sovi.", "That doesn't suit me."], ["En pääse silloin.", "I can't make it then."],
+      ["Entä keskiviikkona?", "What about Wednesday?"], ["Mihin aikaan?", "At what time?"], ["Missä tavataan?", "Where shall we meet?"]] },
   ] },
-  { fi: "Kerro itsestäsi", th: "ถ้าอาจารย์ให้พูดยาว ๆ", en: "Talking for longer", parts: [
-    { speech: ["Kerro itsestäsi.", "เล่าเกี่ยวกับตัวคุณ"], lines: [
-      ["Hei! Minun nimeni on Niran.", "สวัสดีครับ ผมชื่อนิรันดร์"], ["Olen kotoisin Thaimaasta, mutta asun nyt Tampereella.", "ผมมาจากประเทศไทย แต่ตอนนี้อยู่ตัมเปเร"],
-      ["Olen insinööri ja työskentelen IT-yrityksessä.", "ผมเป็นวิศวกรและทำงานที่บริษัทไอที"], ["Opiskelen suomea kielikurssilla.", "ผมเรียนภาษาฟินแลนด์ที่คอร์สภาษา"],
-      ["Puhun thaita, englantia ja vähän suomea.", "ผมพูดภาษาไทย อังกฤษ และฟินแลนด์ได้นิดหน่อย"], ["Minulla on vaimo ja yksi poika.", "ผมมีภรรยาและลูกชายหนึ่งคน"],
-      ["Vapaa-ajalla teen ruokaa ja käyn uimassa.", "เวลาว่างผมทำอาหารและไปว่ายน้ำ"],
-      ["Opiskelen suomea, koska asun Suomessa ja haluan puhua suomea.", "ผมเรียนภาษาฟินแลนด์เพราะอยู่ในฟินแลนด์และอยากพูดภาษาฟินแลนด์ได้"]] },
-    { speech: ["Kerro tavallisesta päivästäsi.", "เล่าเกี่ยวกับวันปกติของคุณ"], lines: [
-      ["Herään yleensä kuudelta.", "ปกติผมตื่นหกโมง"], ["Ensin syön aamupalaa ja juon kahvia.", "ก่อนอื่นกินอาหารเช้าและดื่มกาแฟ"],
-      ["Aamupalan jälkeen menen töihin.", "หลังอาหารเช้าผมไปทำงาน"], ["Menen töihin bussilla.", "ผมนั่งรถเมล์ไปทำงาน"],
-      ["Syön lounasta kello yksitoista.", "กินอาหารกลางวันสิบเอ็ดโมง"], ["Työn jälkeen käyn kaupassa ja menen kotiin.", "หลังเลิกงานผมไปซื้อของและกลับบ้าน"],
-      ["Illalla teen ruokaa ja opiskelen suomea.", "ตอนเย็นทำอาหารและเรียนภาษาฟินแลนด์"], ["Menen nukkumaan kymmeneltä.", "เข้านอนสี่ทุ่ม"]] },
-    { tip: "คำเชื่อมที่ช่วยให้พูดต่อเนื่อง", rows: [["ensin", "ก่อนอื่น"], ["sitten", "จากนั้น"], ["sen jälkeen", "หลังจากนั้น"]] },
+  { fi: "Kerro itsestäsi", en: "Talking for longer", parts: [
+    { speech: ["Kerro itsestäsi.", "Tell me about yourself."], lines: [
+      ["Hei! Minun nimeni on Niran.", "Hi! My name is Niran."], ["Olen kotoisin Thaimaasta, mutta asun nyt Tampereella.", "I am from Thailand, but now I live in Tampere."],
+      ["Olen insinööri ja työskentelen IT-yrityksessä.", "I am an engineer and I work at an IT company."], ["Opiskelen suomea kielikurssilla.", "I study Finnish on a language course."],
+      ["Puhun thaita, englantia ja vähän suomea.", "I speak Thai, English and a little Finnish."], ["Minulla on vaimo ja yksi poika.", "I have a wife and one son."],
+      ["Vapaa-ajalla teen ruokaa ja käyn uimassa.", "In my free time I cook and go swimming."],
+      ["Opiskelen suomea, koska asun Suomessa ja haluan puhua suomea.", "I study Finnish because I live in Finland and I want to speak Finnish."]] },
+    { speech: ["Kerro tavallisesta päivästäsi.", "Tell me about your normal day."], lines: [
+      ["Herään yleensä kuudelta.", "I usually wake up at six."], ["Ensin syön aamupalaa ja juon kahvia.", "First I eat breakfast and drink coffee."],
+      ["Aamupalan jälkeen menen töihin.", "After breakfast I go to work."], ["Menen töihin bussilla.", "I go to work by bus."],
+      ["Syön lounasta kello yksitoista.", "I eat lunch at eleven."], ["Työn jälkeen käyn kaupassa ja menen kotiin.", "After work I go to the shop and go home."],
+      ["Illalla teen ruokaa ja opiskelen suomea.", "In the evening I cook and study Finnish."], ["Menen nukkumaan kymmeneltä.", "I go to bed at ten."]] },
+    { tip: "Linking words keep you talking", rows: [["ensin", "first"], ["sitten", "then"], ["sen jälkeen", "after that"]] },
   ] },
-  { fi: "Jos et ymmärrä", th: "ประโยคช่วยเมื่อฟังไม่ทัน", en: "When you don't understand", lead: "ควรจำกลุ่มนี้ให้พูดออกมาได้ทันที", parts: [
-    { list: [["Anteeksi, en ymmärrä.", "ขอโทษครับ ผมไม่เข้าใจ"], ["Voitko toistaa?", "ช่วยพูดซ้ำได้ไหมครับ"], ["Voitko puhua hitaammin?", "ช่วยพูดช้าลงได้ไหมครับ"],
-      ["Mitä tämä sana tarkoittaa?", "คำนี้หมายความว่าอะไรครับ"], ["Hetkinen, mietin vähän.", "สักครู่ครับ ขอคิดนิดหนึ่ง"], ["En muista sanaa suomeksi.", "ผมจำคำศัพท์ภาษาฟินแลนด์ไม่ได้"]] },
+  { fi: "Jos et ymmärrä", en: "When you don't understand", lead: "Learn these so well that they come out at once.", parts: [
+    { list: [["Anteeksi, en ymmärrä.", "Sorry, I don't understand."], ["Voitko toistaa?", "Can you repeat that?"], ["Voitko puhua hitaammin?", "Can you speak more slowly?"],
+      ["Mitä tämä sana tarkoittaa?", "What does this word mean?"], ["Hetkinen, mietin vähän.", "Just a moment, let me think."], ["En muista sanaa suomeksi.", "I can't remember the word in Finnish."]] },
   ] },
 ];
 
@@ -239,23 +239,23 @@ const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;",
 const SPK = `<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>`;
 const SLOW = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 16c0-4 3-7 7-7s6 3 6 6v1H3zM16 13h2a3 3 0 0 0 3-3v-1M7 16v2M13 16v2"/></svg>`;
 const btns = fi => `<span class="btns"><button class="say" type="button" data-s="${esc(fi)}" aria-label="Play" title="Play">${SPK}</button><button class="say slow" type="button" data-s="${esc(fi)}" data-slow="1" aria-label="Play slowly" title="Slowly">${SLOW}</button></span>`;
-const line = ([fi, th]) => `<div class="line"><span><span class="fi" lang="fi">${esc(fi)}</span><span class="th" lang="th">${esc(th)}</span></span>${btns(fi)}</div>`;
+const line = ([fi, th]) => `<div class="line"><span><span class="fi" lang="fi">${esc(fi)}</span><span class="th">${esc(th)}</span></span>${btns(fi)}</div>`;
 // one side: a line, or alternatives ("or")
 const side = x => Array.isArray(x[0]) ? x.map((l, i) => (i ? `<span class="or">or</span>` : "") + line(l)).join("") : line(x);
 const msg = (who, x, cover) => `<div class="msg ${who}"><span class="who" aria-hidden="true">${who === "q" ? "Q" : "A"}</span><div class="bub">${side(x)}${cover ? `<button class="cover" type="button">Tap to show the answer</button>` : ""}</div></div>`;
-const cell = c => Array.isArray(c) ? `<td><span class="fi" lang="fi" style="font-size:1em">${esc(c[0])}</span> ${btns(c[0])}<span class="th" lang="th">${esc(c[1])}</span></td>`
+const cell = c => Array.isArray(c) ? `<td><span class="fi" lang="fi" style="font-size:1em">${esc(c[0])}</span> ${btns(c[0])}<span class="th">${esc(c[1])}</span></td>`
   : /^[a-zäöå -]+$/i.test(c) && !/^(Finnish)$/.test(c) ? `<td lang="fi">${esc(c)} ${btns(c)}</td>` : `<td>${esc(c)}</td>`;
 function part(p) {
   if (p.qa) return `<div class="card">${msg("q", p.qa[0])}${msg("a", p.qa[1], 1)}<button class="play" type="button">▶ Play both</button></div>`;
   if (p.talk) return `<div class="card wide">${p.talk.map(([w, fi, th]) => msg(w, [fi, th], w === "a")).join("")}<button class="play" type="button">▶ Play the conversation</button></div>`;
   if (p.speech) return `<div class="card wide">${msg("q", p.speech)}<div class="msg a"><span class="who" aria-hidden="true">A</span><div class="bub">${p.lines.map(line).join("")}<button class="cover" type="button">Tap to show the answer</button></div></div><button class="play" type="button">▶ Play all</button></div>`;
-  if (p.list) return `<div class="card wide"><div class="rows">${p.list.map(l => `<div class="row"><span class="w"><span class="fi" lang="fi">${esc(l[0])}</span><span class="th" lang="th">${esc(l[1])}</span></span>${btns(l[0])}</div>`).join("")}</div></div>`;
-  if (p.tip) return `<div class="tip card wide"><h3>${esc(p.tip)}</h3>${p.rows ? `<div class="rows">${p.rows.map(l => `<div class="row"><span class="w"><span class="fi" lang="fi">${esc(l[0])}</span><span class="th" lang="th">${esc(l[1])}</span></span>${/…$/.test(l[0]) ? "" : btns(l[0])}</div>`).join("")}</div>` : ""}${p.table
+  if (p.list) return `<div class="card wide"><div class="rows">${p.list.map(l => `<div class="row"><span class="w"><span class="fi" lang="fi">${esc(l[0])}</span><span class="th">${esc(l[1])}</span></span>${btns(l[0])}</div>`).join("")}</div></div>`;
+  if (p.tip) return `<div class="tip card wide"><h3>${esc(p.tip)}</h3>${p.rows ? `<div class="rows">${p.rows.map(l => `<div class="row"><span class="w"><span class="fi" lang="fi">${esc(l[0])}</span><span class="th">${esc(l[1])}</span></span>${/…$/.test(l[0]) ? "" : btns(l[0])}</div>`).join("")}</div>` : ""}${p.table
     ? `<div class="tblw"><table class="tbl"><tr>${p.table[0].map(h => `<th>${esc(h)}</th>`).join("")}</tr>${p.table.slice(1).map(r => `<tr>${r.map(cell).join("")}</tr>`).join("")}</table></div>` : ""}${p.note
-    ? `<p>${esc(p.note[0])}</p><div class="rows"><div class="row"><span class="w"><span class="fi" lang="fi">${esc(p.note[1][0])}</span><span class="th" lang="th">${esc(p.note[1][1])}</span></span>${btns(p.note[1][0])}</div></div>` : ""}</div>`;
+    ? `<p>${esc(p.note[0])}</p><div class="rows"><div class="row"><span class="w"><span class="fi" lang="fi">${esc(p.note[1][0])}</span><span class="th">${esc(p.note[1][1])}</span></span>${btns(p.note[1][0])}</div></div>` : ""}</div>`;
   return "";
 }
-document.getElementById("main").innerHTML = T.map((t, i) => `<section id="t${i + 1}"><h2><span class="n">${i + 1}.</span><span lang="fi">${esc(t.fi)}</span><span class="th">${esc(t.th)} · ${esc(t.en)}</span></h2>${t.lead ? `<p class="lead th" lang="th">${esc(t.lead)}</p>` : ""}<div class="cards">${t.parts.map(part).join("")}</div></section>`).join("");
+document.getElementById("main").innerHTML = T.map((t, i) => `<section id="t${i + 1}"><h2><span class="n">${i + 1}.</span><span lang="fi">${esc(t.fi)}</span><span class="th">${esc(t.en)}</span></h2>${t.lead ? `<p class="lead th">${esc(t.lead)}</p>` : ""}<div class="cards">${t.parts.map(part).join("")}</div></section>`).join("");
 const chips = document.getElementById("chips");
 chips.innerHTML = T.map((t, i) => `<a class="chip" href="#t${i + 1}"><b>${i + 1}</b><span lang="fi">${esc(t.fi)}</span></a>`).join("");
 
@@ -278,15 +278,18 @@ toggle("hide", "hide", store.get("hide") === "1");
 
 // ---------- sound: Google's voice through api/tts (Safari plays it); the browser's own voice if that fails (offline) ----------
 const player = new Audio();
-let queue = [], playing = null;
-function stop() { queue = []; player.pause(); speechSynthesis && speechSynthesis.cancel(); if (playing) playing.classList.remove("on"); playing = null; }
+let queue = [], playing = null, sayN = 0;
+function stop() { sayN++; queue = []; player.pause(); try { speechSynthesis.cancel(); } catch (e) {} if (playing) playing.classList.remove("on"); playing = null; }
 function speak(s, slow, btn) {
   return new Promise(done => {
     if (playing) playing.classList.remove("on");
     playing = btn || null; if (btn) btn.classList.add("on");
-    const end = () => { if (btn) btn.classList.remove("on"); done(); };
-    const fallback = () => { try { const u = new SpeechSynthesisUtterance(s); u.lang = "fi-FI"; u.rate = slow ? .65 : .95; u.onend = u.onerror = end; speechSynthesis.speak(u); } catch (e) { end(); } };
-    player.onended = end; player.onerror = fallback;
+    const n = ++sayN; let over = false;
+    const end = () => { if (over) return; over = true; if (btn) btn.classList.remove("on"); done(); };
+    // the error event and the refused play() both come when the mp3 fails: the browser's voice speaks once, and never over a newer tap
+    const fallback = e => { if (over || n !== sayN || (e && e.name === "AbortError")) return end();
+      over = true; try { const u = new SpeechSynthesisUtterance(s); u.lang = "fi-FI"; u.rate = slow ? .65 : .95; u.onend = u.onerror = () => { if (btn) btn.classList.remove("on"); done(); }; speechSynthesis.speak(u); } catch (x) { done(); } };
+    player.onended = end; player.onerror = () => fallback();
     player.src = `api/tts?tl=fi${slow ? "&slow=1" : ""}&q=${encodeURIComponent(s)}`;
     player.play().catch(fallback);
   });
