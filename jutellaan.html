@@ -121,7 +121,8 @@ body:not(.hide) .cover { display: none; }
 .tbl td[lang="fi"] { font-weight: 800; }
 .tblw { overflow-x: auto; }
 /* practice: hear a question, pick the answer that fits (as in 100 peruslausetta) */
-.tg.go { background: var(--spruce); color: #fff; }
+.tg.go { background: var(--berry); color: #fff; margin-left: auto; }
+.sw { flex: 1; }
 .ov { position: fixed; inset: 0; z-index: 30; display: grid; place-items: center; padding: 16px; background: rgba(20, 34, 33, .72); }
 .box { width: min(560px, 100%); max-height: 100%; overflow: auto; padding: 20px; text-align: center; background: var(--paper); border: 2.5px solid var(--ink); border-radius: 20px; }
 .bh { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 6px; }
@@ -151,7 +152,7 @@ body:not(.hide) .cover { display: none; }
 .score { font: 800 3em var(--font-display); margin: 6px 0; }
 .foot { text-align: center; color: var(--muted); font-size: .82em; margin-top: 26px; }
 @media (max-width: 600px) {
-  .bar { flex-wrap: wrap; padding: 10px 12px 6px; } .sw { width: 100%; justify-content: flex-start; margin-left: 0; }
+  .bar { flex-wrap: wrap; padding: 10px 12px 6px; } .sw { flex: 1 1 100%; flex-wrap: nowrap; justify-content: flex-start; margin-left: 0; }
   .top .sub { display: none; } section { padding: 18px 12px 4px; } h2 { font-size: 1.35em; }
  .msg { max-width: 100%; } .pnav { padding-left: 12px; padding-right: 12px; }
 }
