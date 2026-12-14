@@ -88,7 +88,6 @@ h2 .th { font: 700 .55em var(--font-body); color: var(--muted); }
 .qrow .msg { flex: 1; min-width: 0; }
 .pic { flex: none; width: 116px; aspect-ratio: 4 / 3; border-radius: 12px; border: 2px solid var(--ink); background: #fff; display: block; }
 .pic.pbig { width: 100%; height: 150px; aspect-ratio: auto; }
-.qpic { width: 100%; height: 130px; aspect-ratio: auto; margin: 0 0 8px; }
 @media (max-width: 520px) { .qrow { flex-direction: column; align-items: stretch; } .qrow .pic { width: 100%; height: 102px; aspect-ratio: auto; } }
 
 /* chat bubbles: the teacher's question on the left, the answer on the right */
@@ -433,7 +432,7 @@ function closePrac() { stop(); Q = null; $("ov").hidden = true; }
 function ask() {
   const p = Q.list[Q.i], n = Q.list.length; Q.done = false;
   const opts = shuffle([p, ...shuffle(Q.pool.filter(o => o.a[0] !== p.a[0])).slice(0, 3)]);
-  $("bx").innerHTML = `<div class="step">${Q.i + 1} / ${n}</div><div class="qbar"><i style="width:${Q.i / n * 100}%"></i></div>${pic(p.k).replace('class="pic"', 'class="pic qpic"')}
+  $("bx").innerHTML = `<div class="step">${Q.i + 1} / ${n}</div><div class="qbar"><i style="width:${Q.i / n * 100}%"></i></div>
     <div class="ears"><button class="big" type="button" data-q="hear" aria-label="Listen again">${SPK}</button><button class="big slow" type="button" data-q="slow" aria-label="Slowly">${SLOW}</button></div>
     <p class="qtx blur" data-q="show" title="Tap to see the question"><span lang="fi">${esc(p.q[0])}</span><small>${esc(p.q[1])}</small></p>
     <div class="opts">${opts.map(o => `<button class="opt" type="button" data-q="opt" data-a="${esc(o.a[0])}"><span lang="fi">${esc(o.a[0])}</span><small hidden>${esc(o.a[1])}</small></button>`).join("")}</div>
