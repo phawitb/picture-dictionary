@@ -176,6 +176,14 @@ footer { margin-top: 22px; color: var(--muted); font-size: .85em; text-align: ce
 .forms { margin: 2px 0 0; color: var(--muted); font-weight: 700; font-size: .9em; } .forms b { color: var(--ink); font-weight: 800; }
 .hom { margin: 16px 0 0; padding-top: 10px; border-top: 2px dashed #e6dccb; font: 800 1.15em var(--font-display); }
 .phr { margin: 0; padding-left: 1.2em; list-style: "· "; } .phr li { margin: 4px 0; font-weight: 600; line-height: 1.4; } .phr i { font-style: normal; font-weight: 800; color: var(--spruce); }
+.phr small { color: var(--muted); font-weight: 700; }
+.dmore { margin-top: 12px; } .dmore summary { cursor: pointer; font: 800 .8em var(--font-body); text-transform: uppercase; letter-spacing: .06em; color: var(--berry); }
+.dmore summary:focus-visible { outline: 3px solid var(--sun); outline-offset: 2px; }
+.mtabs { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 8px; }
+.mt { border-collapse: collapse; background: #fff; border: 2px solid #e6dccb; border-radius: 10px; font-size: .92em; }
+.mt caption { text-align: left; font-weight: 800; padding: 0 0 4px; }
+.mt th, .mt td { padding: 3px 9px; text-align: left; border-top: 1px solid #efe7d8; } .mt th { color: var(--muted); font-weight: 700; }
+.mt td { font-weight: 600; } .mt td b { color: var(--spruce); font-weight: 800; }
 .ex { display: block; margin-top: 3px; color: var(--muted); font-weight: 600; font-size: .92em; }
 .ex i { color: var(--ink); }
 .w { color: var(--spruce); font-weight: 800; text-decoration: underline dotted 1.5px; text-underline-offset: 3px; }
@@ -822,22 +830,31 @@ const kuvat = () => KUVAT_P ||= chapter("kuvat").then(d => { if (d) $("kdefs").i
 const pic = (e, cls) => `<svg class="${cls}" aria-hidden="true" data-k="${SANAT.indexOf(e)}"></svg>`;
 const bookWord = w => SANAT.find(v => fold(v[0]) === fold(w));
 // dict.com (Lingea's dictionary, through api/dict): the main meanings when it has the word; Wiktionary's are the fallback
-// the common words come from the copy in dc/ (made by dcfetch.mjs; it also works offline), split in 32 parts by a hash of the word;
+// the common words come from the copy in dict/ (made by dcfetch.mjs and dcmore.mjs; it also works offline), split in 64 parts by a hash of the word;
 // a form points to its basic word ("@omena"). Other words ask api/dict, which dict.com answers only on the local server
-const DC = {}, dcPart = k => { let h = 0; for (const c of k) h = (h * 31 + c.codePointAt(0)) >>> 0; return h % 32; };
-const dcGet = k => (DC[dcPart(k)] ||= fetch(`dc/${dcPart(k)}.json`).then(r => r.ok ? r.json() : {}).catch(() => ({}))).then(d => d[k]);
+const DC = {}, dcPart = k => { let h = 0; for (const c of k) h = (h * 31 + c.codePointAt(0)) >>> 0; return h % 64; };
+const dcGet = k => (DC[dcPart(k)] ||= fetch(`dict/${dcPart(k)}.json`).then(r => r.ok ? r.json() : {}).catch(() => ({}))).then(d => d[k]);
 const dictcom = async (w, saved) => {
   const k = w.trim().toLowerCase().normalize("NFC"); let v = await dcGet(k);
   if (typeof v === "string") v = await dcGet(v.slice(1));
   if (v !== undefined || saved) return v || null;
   return fetch(`api/dict?q=${encodeURIComponent(w)}`).then(r => r.ok ? r.json() : null).catch(() => null);
 };
-// one dict.com entry: pronunciation and forms, then its meanings by part of speech, then its phrases (Finnish first)
-const dcBody = (es, l) => es.map((e, i) => `${es.length > 1 ? `<p class="hom" lang="${l}">${esc(e.head)}<sup>${i + 1}</sup></p>` : ""}${e.pron || e.forms ? `<p class="forms">${e.pron ? `<b>[${esc(e.pron)}]</b> ` : ""}${esc(e.forms)}</p>` : ""}
+// a Finnish word's tables (e.m, see pwa/api/dict.js): a cell "talo|n$/talo|ja$" is two forms, the ending in bold
+const mCell = c => c.split("/").map(f => f.replace(/[$,\s]+$/, "")).filter(Boolean).map(f => { const [a, b = ""] = f.split("|"); return `${esc(a)}<b>${esc(b)}</b>`; }).join(" / ");
+const mTabs = m => `<details class="dmore"><summary>${m.some(t => t[0] === "Verb") ? "Conjugation" : "All forms"}</summary>${m.map(([tab, ts]) =>
+  `${m.length > 1 ? `<p class="pos">${esc(tab)}</p>` : ""}<div class="mtabs">${ts.map(([name, rows]) => `<table class="mt" lang="fi">${name ? `<caption>${esc(name)}</caption>` : ""}${rows.map((r, j) =>
+    `<tr>${r.map((c, k) => j && k ? `<td>${mCell(c)}</td>` : `<th>${esc(c)}</th>`).join("")}</tr>`).join("")}</table>`).join("")}</div>`).join("")}</details>`;
+// a phrase or example: the Finnish side highlighted
+const dcPhr = (x, l, from) => `<li>${l === "fi" ? `<i lang="fi">${esc(x[0])}</i> — ${esc(x[1])}` : `${esc(x[0])} — <i lang="fi">${esc(x[1])}</i>`}${from ? ` <small>(${esc(from)})</small>` : ""}</li>`;
+// one dict.com entry: pronunciation and forms, its tables, then its meanings by part of speech with all its phrases (Finnish first),
+// then the examples from other entries that use it
+const dcBody = (es, l) => es.map((e, i) => `${es.length > 1 ? `<p class="hom" lang="${l}">${esc(e.head)}<sup>${i + 1}</sup></p>` : ""}${e.pron || e.forms ? `<p class="forms">${e.pron ? `<b>[${esc(e.pron)}]</b> ` : ""}${esc(e.forms)}</p>` : ""}${e.m ? mTabs(e.m) : ""}
   ${e.blocks.map(b => `${b.pos ? `<p class="pos">${esc(b.pos)}</p>` : ""}${l === "fi"
     ? (b.senses.length ? `<ol class="defs">${b.senses.map(x => `<li>${esc(x.t)}</li>`).join("")}</ol>` : "")
     : b.senses.map(x => `<div class="tr">${x.n ? `<div class="gl">${esc(x.n)}</div>` : ""}<div class="chips">${x.w.map(w => chip({ w })).join("")}</div></div>`).join("")}${b.phr.length
-    ? `<ul class="phr">${b.phr.slice(0, 10).map(x => l === "fi" ? `<li><i lang="fi">${esc(x.a)}</i> — ${esc(x.b)}</li>` : `<li>${esc(x.a)} — <i lang="fi">${esc(x.b)}</i></li>`).join("")}</ul>` : ""}`).join("")}`).join("");
+    ? `<ul class="phr">${b.phr.map(x => dcPhr([x.a, x.b], l)).join("")}</ul>` : ""}`).join("")}${e.ft && e.ft.length
+    ? `<details class="dmore"><summary>More examples (${e.ft.length})</summary><ul class="phr">${e.ft.map(x => dcPhr(x.slice(1), l, x[0])).join("")}</ul></details>` : ""}`).join("");
 const dcGloss = es => [...new Set(es.flatMap(e => e.blocks.flatMap(b => b.senses.flatMap(x => x.w))))];
 const chip = x => { const e = x.e || bookWord(x.w); return `<span class="chip">${e ? pic(e, "ic") : ""}<a lang="fi" href="#dict/${encodeURIComponent(x.w)}">${esc(x.w)}</a>${x.q ? `<i>${esc(x.q)}</i>` : ""}${sndBtn(x.w, "fi", 1)}</span>`; };
 
