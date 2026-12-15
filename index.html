@@ -842,7 +842,7 @@ const dictcom = async (w, saved) => {
 };
 // a Finnish word's tables (e.m, see pwa/api/dict.js): a cell "talo|n$/talo|ja$" is two forms, the ending in bold
 const mCell = c => c.split("/").map(f => f.replace(/[$,\s]+$/, "")).filter(Boolean).map(f => { const [a, b = ""] = f.split("|"); return `${esc(a)}<b>${esc(b)}</b>`; }).join(" / ");
-const mTabs = m => `<details class="dmore"><summary>${m.some(t => t[0] === "Verb") ? "Conjugation" : "All forms"}</summary>${m.map(([tab, ts]) =>
+const mTabs = m => `<details class="dmore" open><summary>${m.some(t => t[0] === "Verb") ? "Conjugation" : "All forms"}</summary>${m.map(([tab, ts]) =>
   `${m.length > 1 ? `<p class="pos">${esc(tab)}</p>` : ""}<div class="mtabs">${ts.map(([name, rows]) => `<table class="mt" lang="fi">${name ? `<caption>${esc(name)}</caption>` : ""}${rows.map((r, j) =>
     `<tr>${r.map((c, k) => j && k ? `<td>${mCell(c)}</td>` : `<th>${esc(c)}</th>`).join("")}</tr>`).join("")}</table>`).join("")}</div>`).join("")}</details>`;
 // a phrase or example: the Finnish side highlighted
