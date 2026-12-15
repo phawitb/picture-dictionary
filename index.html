@@ -843,17 +843,17 @@ const dictcom = async (w, saved) => {
 // a Finnish word's tables (e.m, see pwa/api/dict.js): a cell "talo|n$/talo|ja$" is two forms, the ending in bold
 const mCell = c => c.split("/").map(f => f.replace(/[$,\s]+$/, "")).filter(Boolean).map(f => { const [a, b = ""] = f.split("|"); return `${esc(a)}<b>${esc(b)}</b>`; }).join(" / ");
 const mTabs = m => `<details class="dmore" open><summary>${m.some(t => t[0] === "Verb") ? "Conjugation" : "All forms"}</summary>${m.map(([tab, ts]) =>
-  `${m.length > 1 ? `<p class="pos">${esc(tab)}</p>` : ""}<div class="mtabs">${ts.map(([name, rows]) => `<table class="mt" lang="fi">${name ? `<caption>${esc(name)}</caption>` : ""}${rows.map((r, j) =>
+  `${m.length > 1 ? `<p class="pos">${esc(tab)}</p>` : ""}<div class="mtabs">${ts.map(([name, rows]) => `<table class="mt" lang="fi">${name ? `<caption>${esc(name)}</caption>` : ""}${rows.map((r, j) => !j && !r.some(Boolean) ? "" :
     `<tr>${r.map((c, k) => j && k ? `<td>${mCell(c)}</td>` : `<th>${esc(c)}</th>`).join("")}</tr>`).join("")}</table>`).join("")}</div>`).join("")}</details>`;
 // a phrase or example: the Finnish side highlighted
 const dcPhr = (x, l, from) => `<li>${l === "fi" ? `<i lang="fi">${esc(x[0])}</i> — ${esc(x[1])}` : `${esc(x[0])} — <i lang="fi">${esc(x[1])}</i>`}${from ? ` <small>(${esc(from)})</small>` : ""}</li>`;
-// one dict.com entry: pronunciation and forms, its tables, then its meanings by part of speech with all its phrases (Finnish first),
+// one dict.com entry: pronunciation and forms, its meanings by part of speech with all its phrases (Finnish first), its tables,
 // then the examples from other entries that use it
-const dcBody = (es, l) => es.map((e, i) => `${es.length > 1 ? `<p class="hom" lang="${l}">${esc(e.head)}<sup>${i + 1}</sup></p>` : ""}${e.pron || e.forms ? `<p class="forms">${e.pron ? `<b>[${esc(e.pron)}]</b> ` : ""}${esc(e.forms)}</p>` : ""}${e.m ? mTabs(e.m) : ""}
+const dcBody = (es, l) => es.map((e, i) => `${es.length > 1 ? `<p class="hom" lang="${l}">${esc(e.head)}<sup>${i + 1}</sup></p>` : ""}${e.pron || e.forms ? `<p class="forms">${e.pron ? `<b>[${esc(e.pron)}]</b> ` : ""}${esc(e.forms)}</p>` : ""}
   ${e.blocks.map(b => `${b.pos ? `<p class="pos">${esc(b.pos)}</p>` : ""}${l === "fi"
     ? (b.senses.length ? `<ol class="defs">${b.senses.map(x => `<li>${esc(x.t)}</li>`).join("")}</ol>` : "")
     : b.senses.map(x => `<div class="tr">${x.n ? `<div class="gl">${esc(x.n)}</div>` : ""}<div class="chips">${x.w.map(w => chip({ w })).join("")}</div></div>`).join("")}${b.phr.length
-    ? `<ul class="phr">${b.phr.map(x => dcPhr([x.a, x.b], l)).join("")}</ul>` : ""}`).join("")}${e.ft && e.ft.length
+    ? `<ul class="phr">${b.phr.map(x => dcPhr([x.a, x.b], l)).join("")}</ul>` : ""}`).join("")}${e.m ? mTabs(e.m) : ""}${e.ft && e.ft.length
     ? `<details class="dmore"><summary>More examples (${e.ft.length})</summary><ul class="phr">${e.ft.map(x => dcPhr(x.slice(1), l, x[0])).join("")}</ul></details>` : ""}`).join("");
 const dcGloss = es => [...new Set(es.flatMap(e => e.blocks.flatMap(b => b.senses.flatMap(x => x.w))))];
 const chip = x => { const e = x.e || bookWord(x.w); return `<span class="chip">${e ? pic(e, "ic") : ""}<a lang="fi" href="#dict/${encodeURIComponent(x.w)}">${esc(x.w)}</a>${x.q ? `<i>${esc(x.q)}</i>` : ""}${sndBtn(x.w, "fi", 1)}</span>`; };
